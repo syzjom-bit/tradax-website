@@ -13,7 +13,8 @@
   --shadow:0 18px 45px rgba(0,0,0,.22)
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 body{margin:0;background:var(--bg);color:var(--white);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
 /* Only the selected screen is visible; all other sections stay inside navigation flow. */
 .page{display:none!important;animation:pageEnter .28s ease both}
@@ -68,7 +69,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .menu-fab:active{transform:translateX(-50%) scale(.92)}
 .menu-overlay{position:fixed;z-index:39;inset:0;background:rgba(8,11,22,.72);backdrop-filter:blur(12px);display:flex;align-items:stretch;justify-content:center;padding:env(safe-area-inset-top) 0 calc(0px + env(safe-area-inset-bottom));opacity:0;visibility:hidden;pointer-events:none;transition:opacity .28s ease,visibility .28s}
 .menu-overlay.open{opacity:1;visibility:visible;pointer-events:auto}
-.menu-sheet{position:relative;width:min(720px,100%);height:100%;max-height:100%;overflow-y:auto;overscroll-behavior:contain;background:radial-gradient(ellipse at 100% 0%,#183b4b 0%,#20283b 40%,#171a2b 100%);padding:42px 30px 180px;transform:translateY(34px) scale(.985);opacity:.7;transition:transform .38s cubic-bezier(.18,.82,.22,1),opacity .28s ease;box-shadow:0 24px 70px rgba(0,0,0,.4)}
+.menu-sheet{position:relative;width:min(720px,100%);height:100%;max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:radial-gradient(ellipse at 100% 0%,#183b4b 0%,#20283b 40%,#171a2b 100%);padding:42px 30px 180px;transform:translateY(34px) scale(.985);opacity:.7;transition:transform .38s cubic-bezier(.18,.82,.22,1),opacity .28s ease;box-shadow:0 24px 70px rgba(0,0,0,.4)}
 .menu-overlay.open .menu-sheet{transform:translateY(0) scale(1);opacity:1}
 .menu-top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:24px;border-bottom:1px solid #39445a}
 .menu-kicker{font-size:11px;letter-spacing:3px;color:var(--teal);font-weight:900;margin-bottom:12px}
@@ -145,6 +146,28 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 @keyframes modalFade{from{opacity:0}to{opacity:1}}
 @keyframes modalRise{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 
+
+@media(max-width:700px){
+ .app{padding:16px 16px 120px}
+ .wallet{padding:24px 22px 26px;min-height:250px;border-radius:28px}
+ .wallet-head{gap:12px;flex-wrap:wrap}
+ .avatar{width:64px;height:64px;border-radius:20px}
+ .status{padding:9px 11px;font-size:10px;letter-spacing:1px}
+ .quick-actions{gap:6px;margin:24px 0 36px}
+ .quick{font-size:14px;gap:10px}
+ .quick-icon{width:clamp(68px,18vw,92px);height:clamp(68px,18vw,92px);font-size:32px}
+ .section-head h2{font-size:23px}
+ .plan-card{flex:0 0 min(88%,390px);width:min(88%,390px);min-width:0}
+ .plan-top{min-height:180px;padding:22px 20px 18px}
+ .menu-sheet{padding:28px 18px calc(145px + env(safe-area-inset-bottom))}
+ .menu-heading h2{font-size:32px}
+ .menu-round{width:48px;height:48px;flex-basis:48px}
+ .menu-items{gap:14px 8px}
+ .menu-item{font-size:12px}
+ .menu-item-icon{width:64px;height:64px}
+ .menu-close-hint{bottom:calc(20px + env(safe-area-inset-bottom))}
+ .modal{padding:20px;border-radius:22px}
+}
 </style>
 </head>
 <body>
@@ -215,6 +238,18 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
       <div class="content-card"><h3>Member details</h3><label class="field">Display name<input value="Member Name"></label><label class="field">Username<input value="@member"></label><p class="muted">Profile editing is a front-end preview only.</p></div>
     </section>
 
+    <section class="page" id="training">
+      <div class="section-head"><h2>Training Hub</h2><span>Learning center</span></div>
+      <div class="content-card"><h3>Zoom Meeting</h3><p class="muted">Meeting links and session access will appear here when configured by the administrator.</p><button class="primary" onclick="notify('No live session is currently configured.')">View live session</button></div>
+      <div class="content-card"><h3>Schedule &amp; Topics</h3><p class="muted">Training schedules, topics, and learning materials will be posted here.</p></div>
+    </section>
+    <section class="page" id="support">
+      <div class="section-head"><h2>Account &amp; Support</h2></div>
+      <div class="content-card"><h3>Support</h3><p class="muted">Support contact details can be configured by the administrator.</p></div>
+      <div class="content-card"><h3>Help Center</h3><p class="muted">Guides and frequently asked questions will appear here.</p></div>
+      <div class="content-card"><h3>Privacy &amp; Terms</h3><p class="muted">Review the applicable privacy notice and terms before using any live service.</p></div>
+    </section>
+
     <section class="page" id="admin">
       <div class="section-head"><h2>Admin Panel</h2><span>Local preview editor</span></div>
       <div class="content-card">
@@ -270,8 +305,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     <section class="menu-section">
       <div class="menu-section-head"><div><h3>Training Hub</h3><p>Join sessions and review learning topics</p></div><span class="menu-live-dot"></span></div>
       <div class="menu-items two">
-        <button class="menu-item" onclick="notify('Zoom Meeting details will be available soon.')"><span class="menu-item-icon">▣</span>Zoom Meeting</button>
-        <button class="menu-item" onclick="notify('Schedule & Topics will be available soon.')"><span class="menu-item-icon">▦</span>Schedule &amp; Topics</button>
+        <button class="menu-item" onclick="menuGo('training')"><span class="menu-item-icon">▣</span>Zoom Meeting</button>
+        <button class="menu-item" onclick="menuGo('training')"><span class="menu-item-icon">▦</span>Schedule &amp; Topics</button>
       </div>
     </section>
 
@@ -279,10 +314,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
       <div class="menu-section-head"><div><h3>Account &amp; support</h3><p>Settings, help, and policies</p></div></div>
       <div class="menu-items four">
         <button class="menu-item" onclick="menuGo('profile')"><span class="menu-item-icon">⚙</span>Settings</button>
-        <button class="menu-item" onclick="notify('Support information will be available soon.')"><span class="menu-item-icon">☏</span>Support</button>
-        <button class="menu-item" onclick="notify('Help Center will be available soon.')"><span class="menu-item-icon">ⓘ</span>Help Center</button>
-        <button class="menu-item" onclick="notify('Privacy information will be available soon.')"><span class="menu-item-icon">♢</span>Privacy</button>
-        <button class="menu-item" onclick="notify('Terms will be available soon.')"><span class="menu-item-icon">▤</span>Terms</button>
+        <button class="menu-item" onclick="menuGo('support')"><span class="menu-item-icon">☏</span>Support</button>
+        <button class="menu-item" onclick="menuGo('support')"><span class="menu-item-icon">ⓘ</span>Help Center</button>
+        <button class="menu-item" onclick="menuGo('support')"><span class="menu-item-icon">♢</span>Privacy</button>
+        <button class="menu-item" onclick="menuGo('support')"><span class="menu-item-icon">▤</span>Terms</button>
         <button class="menu-item" onclick="menuGo('admin')"><span class="menu-item-icon">⚙</span>Admin</button>
       </div>
     </section>
@@ -309,6 +344,19 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     <div class="modal-panel"><p>No real funds or payout requests can be submitted from this page.</p><button class="primary" onclick="closeModal('withdrawModal')">Got it</button></div>
   </div>
 </div>
+<div class="modal-backdrop" id="planDetailsModal" onclick="backdropClose(event,'planDetailsModal')">
+  <div class="modal">
+    <div class="modal-head"><h2 id="detailTitle">Plan details</h2><button class="close" onclick="closeModal('planDetailsModal')">×</button></div>
+    <p class="muted" id="detailDescription"></p>
+    <div class="modal-panel">
+      <h3>Plan overview</h3>
+      <p><strong>Status:</strong> <span id="detailStatus">Inactive</span></p>
+      <p><strong>Display figure:</strong> <span id="detailRate">—</span></p>
+      <p><strong>Term:</strong> <span id="detailTerm">—</span></p>
+      <p class="muted">Preview information only. This interface does not execute trades, hold funds, or guarantee returns. Verify any real financial product and its risks independently.</p>
+    </div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -322,7 +370,7 @@ let hiddenBalance = false;
 function readPlans(){try{const saved=localStorage.getItem("tradax_demo_plans");return saved?JSON.parse(saved):structuredClone(defaultPlans)}catch(e){return JSON.parse(JSON.stringify(defaultPlans))}}
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function renderPlans(){
- const html=plans.map(p=>`<article class="plan-card"><div class="plan-top"><div class="plan-name">${escapeHTML(p.name)}</div><div class="plan-desc">${escapeHTML(p.desc)}</div><div class="plan-status"><span class="dot"></span>${escapeHTML(p.status)}</div></div><div class="plan-stats"><div class="stat"><span>▣　Capital</span><strong>${escapeHTML(p.capital)}</strong></div><div class="stat"><span>↗　${escapeHTML(p.returnLabel)}</span><strong>${escapeHTML(p.rate)}</strong></div><div class="stat"><span>◷　Term</span><strong>${escapeHTML(p.term)}</strong></div></div><div class="plan-footer"><button class="details-btn" onclick="notify('Plan information preview only.')">View details　→</button></div></article>`).join("");
+ const html=plans.map(p=>`<article class="plan-card"><div class="plan-top"><div class="plan-name">${escapeHTML(p.name)}</div><div class="plan-desc">${escapeHTML(p.desc)}</div><div class="plan-status"><span class="dot"></span>${escapeHTML(p.status)}</div></div><div class="plan-stats"><div class="stat"><span>▣　Capital</span><strong>${escapeHTML(p.capital)}</strong></div><div class="stat"><span>↗　${escapeHTML(p.returnLabel)}</span><strong>${escapeHTML(p.rate)}</strong></div><div class="stat"><span>◷　Term</span><strong>${escapeHTML(p.term)}</strong></div></div><div class="plan-footer"><button class="details-btn" onclick="openPlanDetails('${p.id}')">View details　→</button></div></article>`).join("");
  document.getElementById("homePlans").innerHTML=html;
  document.getElementById("allPlans").innerHTML=html;
  const select=document.getElementById("adminPlan"),old=select.value;
@@ -334,13 +382,14 @@ function loadPlanEditor(){const p=plans.find(x=>x.id===document.getElementById("
 function savePlan(){const p=plans.find(x=>x.id===document.getElementById("adminPlan").value);if(!p)return;p.name=document.getElementById("editName").value.trim()||p.name;p.desc=document.getElementById("editDesc").value.trim();p.rate=document.getElementById("editRate").value.trim();p.term=document.getElementById("editTerm").value.trim();p.status=document.getElementById("editStatus").value;localStorage.setItem("tradax_demo_plans",JSON.stringify(plans));renderPlans();document.getElementById("adminPlan").value=p.id;loadPlanEditor();notify("Plan updated in this browser.") }
 function resetPlans(){if(!confirm("Reset all sample plans?"))return;plans=JSON.parse(JSON.stringify(defaultPlans));localStorage.removeItem("tradax_demo_plans");renderPlans();notify("Sample plans restored.")}
 function openPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));const page=document.getElementById(id);if(page)page.classList.add("active");window.scrollTo({top:0,behavior:"smooth"});toggleMenu(false);}
-function toggleMenu(force){const overlay=document.getElementById("menuOverlay");const open=typeof force==="boolean"?force:!overlay.classList.contains("open");overlay.classList.toggle("open",open);document.getElementById("menuFab").setAttribute("aria-expanded",String(open));document.getElementById("menuFab").classList.toggle("is-open",open);document.body.style.overflow=open?"hidden":"";}
+function toggleMenu(force){const overlay=document.getElementById("menuOverlay");const open=typeof force==="boolean"?force:!overlay.classList.contains("open");overlay.classList.toggle("open",open);document.getElementById("menuFab").setAttribute("aria-expanded",String(open));document.getElementById("menuFab").classList.toggle("is-open",open);document.getElementById("menuFab").textContent=open?"Close":"Menu";document.body.style.overflow=open?"hidden":"";}
 function menuGo(id){openPage(id);}
 function setCurrency(currency){document.getElementById("phpCurrency").classList.toggle("active",currency==="PHP");document.getElementById("usdCurrency").classList.toggle("active",currency==="USD");document.getElementById("menuBalance").textContent=currency==="PHP"?"₱0.00":"$0.00";}
 function menuBackdrop(e){if(e.target.id==="menuOverlay")toggleMenu(false);}
-document.addEventListener("keydown",e=>{if(e.key==="Escape")toggleMenu(false);});
-function openModal(id){document.getElementById(id).classList.add("open")}
-function closeModal(id){document.getElementById(id).classList.remove("open")}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){toggleMenu(false);document.querySelectorAll(".modal-backdrop.open").forEach(m=>closeModal(m.id));}});
+function openModal(id){const el=document.getElementById(id);if(!el)return;el.classList.add("open");document.body.style.overflow="hidden"}
+function closeModal(id){const el=document.getElementById(id);if(!el)return;el.classList.remove("open");if(!document.querySelector(".modal-backdrop.open")&&!document.getElementById("menuOverlay").classList.contains("open"))document.body.style.overflow=""}
+function openPlanDetails(id){const p=plans.find(x=>x.id===id);if(!p)return;document.getElementById("detailTitle").textContent=p.name;document.getElementById("detailDescription").textContent=p.desc;document.getElementById("detailStatus").textContent=p.status;document.getElementById("detailRate").textContent=p.rate;document.getElementById("detailTerm").textContent=p.term;openModal("planDetailsModal")}
 function backdropClose(e,id){if(e.target.id===id)closeModal(id)}
 function notify(message){const t=document.getElementById("toast");t.textContent=message;t.classList.add("show");clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.remove("show"),2600)}
 function toggleBalance(){hiddenBalance=!hiddenBalance;document.getElementById("fundAmount").textContent=hiddenBalance?"••••••":"₱0.00";document.getElementById("toggleFunds").textContent=hiddenBalance?"◎":"◉"}

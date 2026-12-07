@@ -1,0 +1,267 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TRADAX | Trading Platform</title>
+<style>
+:root {
+  --bg:#101827;
+  --panel:#192438;
+  --panel2:#202e43;
+  --accent:#60d5d0;
+  --text:#f5f7fb;
+  --muted:#9ba9bd;
+  --border:#2b3a50;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:Arial, sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+button{font:inherit;cursor:pointer}
+.layout{display:flex;min-height:100vh}
+.sidebar{
+  width:245px;background:#131f31;
+  border-right:1px solid var(--border);
+  padding:30px 18px;position:fixed;
+  inset:0 auto 0 0;
+}
+.logo{
+  font-size:27px;font-weight:900;
+  letter-spacing:2px;color:var(--accent);
+  padding:8px 12px 35px;
+}
+.logo small{
+  display:block;font-size:9px;
+  color:var(--muted);letter-spacing:4px;
+  margin-top:5px;
+}
+.nav-label{
+  color:var(--muted);font-size:10px;
+  letter-spacing:2px;margin:20px 12px 10px;
+}
+.nav button{
+  width:100%;padding:14px 13px;
+  margin:3px 0;border:0;border-radius:10px;
+  background:transparent;color:var(--muted);
+  text-align:left;font-size:14px;
+}
+.nav button.active,.nav button:hover{
+  background:#26394c;color:var(--accent);
+}
+.main{margin-left:245px;width:calc(100% - 245px);padding:30px 4%}
+.topbar{
+  display:flex;align-items:center;
+  justify-content:space-between;margin-bottom:35px;
+}
+.topbar h2{font-size:23px}
+.user{color:var(--muted);font-size:13px}
+.welcome{margin-bottom:25px}
+.welcome p{color:var(--muted);margin-top:8px}
+.grid{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:16px;margin-bottom:22px;
+}
+.card{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:17px;padding:22px;
+}
+.card .label{color:var(--muted);font-size:12px}
+.card .amount{font-size:25px;font-weight:700;margin-top:15px}
+.card .sub{font-size:11px;color:var(--accent);margin-top:8px}
+.section-title{font-size:17px;margin-bottom:17px}
+.two{display:grid;grid-template-columns:1.4fr 1fr;gap:18px}
+.action-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.action{
+  border:1px solid var(--border);background:var(--panel2);
+  color:var(--text);padding:12px 18px;border-radius:10px;
+}
+.action.primary{background:var(--accent);color:#102332;border:0;font-weight:bold}
+.activity{display:flex;justify-content:space-between;
+  padding:15px 0;border-bottom:1px solid var(--border);
+  color:var(--muted);font-size:13px}
+.activity:last-child{border:0}
+.status{color:var(--accent)}
+.notice{color:var(--muted);font-size:12px;line-height:1.7;margin-top:20px}
+.mobile-nav{display:none}
+.page{display:none}
+.page.active{display:block}
+input{
+  width:100%;padding:13px;border-radius:9px;
+  border:1px solid var(--border);background:var(--bg);
+  color:white;margin:10px 0 18px;
+}
+@media(max-width:950px){
+ .grid{grid-template-columns:repeat(2,1fr)}
+ .two{grid-template-columns:1fr}
+}
+@media(max-width:650px){
+ .sidebar{display:none}
+ .main{margin:0;width:100%;padding:22px 17px 105px}
+ .topbar{margin-bottom:27px}
+ .topbar h2{font-size:20px}
+ .grid{grid-template-columns:repeat(2,1fr);gap:10px}
+ .card{padding:16px;border-radius:13px}
+ .card .amount{font-size:20px}
+ .mobile-nav{
+  display:flex;position:fixed;bottom:0;left:0;right:0;
+  background:#172438;border-top:1px solid var(--border);
+  justify-content:space-around;padding:13px 4px;
+  padding-bottom:max(13px,env(safe-area-inset-bottom));
+ }
+ .mobile-nav button{
+  border:0;background:none;color:var(--muted);
+  font-size:11px;display:flex;flex-direction:column;
+  align-items:center;gap:5px;
+ }
+ .mobile-nav button.active{color:var(--accent)}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+  <div class="logo">TRADAX<small>TRADING PLATFORM</small></div>
+  <div class="nav-label">MAIN MENU</div>
+  <nav class="nav">
+    <button class="active" onclick="showPage('dashboard',this)">▦ Dashboard</button>
+    <button onclick="showPage('plans',this)">◈ Trading Plans</button>
+    <button onclick="showPage('wallet',this)">▣ My Wallet</button>
+    <button onclick="showPage('history',this)">↗ Transactions</button>
+    <button onclick="showPage('referral',this)">♧ Referrals</button>
+  </nav>
+  <div class="nav-label">ACCOUNT</div>
+  <nav class="nav">
+    <button onclick="showPage('profile',this)">◎ My Profile</button>
+    <button onclick="showPage('support',this)">? Support</button>
+  </nav>
+</aside>
+
+<main class="main">
+<header class="topbar">
+  <h2 id="pageTitle">Dashboard</h2>
+  <div class="user">Welcome, Member</div>
+</header>
+
+<section class="page active" id="dashboard">
+  <div class="welcome">
+    <h2>Welcome to TRADAX</h2>
+    <p>Your account overview at a glance.</p>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <div class="label">Available Balance</div>
+      <div class="amount">₱0.00</div>
+      <div class="sub">Demo account</div>
+    </div>
+    <div class="card">
+      <div class="label">Portfolio Value</div>
+      <div class="amount">₱0.00</div>
+      <div class="sub">Demo account</div>
+    </div>
+    <div class="card">
+      <div class="label">Total Deposits</div>
+      <div class="amount">₱0.00</div>
+      <div class="sub">Demo records</div>
+    </div>
+    <div class="card">
+      <div class="label">Total Withdrawals</div>
+      <div class="amount">₱0.00</div>
+      <div class="sub">Demo records</div>
+    </div>
+  </div>
+  <div class="two">
+    <div class="card">
+      <h3 class="section-title">Account Overview</h3>
+      <p class="notice">Your portfolio and account activity will appear here once connected to the database.</p>
+      <div class="action-row">
+        <button class="action primary" onclick="showPage('wallet')">View Wallet</button>
+        <button class="action" onclick="showPage('plans')">Explore Plans</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3 class="section-title">Recent Activity</h3>
+      <div class="activity"><span>Account created</span><span class="status">Demo</span></div>
+      <div class="activity"><span>Latest transaction</span><span>—</span></div>
+      <div class="activity"><span>Account status</span><span class="status">Preview</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="plans">
+  <h3 class="section-title">Trading Plans</h3>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))">
+    <div class="card"><h3>Scalp Strategy</h3><p class="notice">Short-term trading strategy overview.</p></div>
+    <div class="card"><h3>Intraday Strategy</h3><p class="notice">Intraday trading strategy overview.</p></div>
+    <div class="card"><h3>Swing Strategy</h3><p class="notice">Longer-term trading strategy overview.</p></div>
+  </div>
+</section>
+
+<section class="page" id="wallet">
+  <h3 class="section-title">My Wallet</h3>
+  <div class="card">
+    <div class="label">Demo Available Balance</div>
+    <div class="amount">₱0.00</div>
+    <p class="notice">Wallet interface preview. No real funds are accepted.</p>
+  </div>
+</section>
+
+<section class="page" id="history">
+  <h3 class="section-title">Transaction History</h3>
+  <div class="card">
+    <div class="activity"><span>Transaction</span><span>Status</span></div>
+    <p class="notice">No demo transactions yet.</p>
+  </div>
+</section>
+
+<section class="page" id="referral">
+  <h3 class="section-title">Referral Center</h3>
+  <div class="card">
+    <p>Invite link preview</p>
+    <input value="https://tradax.example/invite/demo" readonly>
+    <p class="notice">Referral tracking will be connected later.</p>
+  </div>
+</section>
+
+<section class="page" id="profile">
+  <h3 class="section-title">My Profile</h3>
+  <div class="card">
+    <label>Full Name</label><input placeholder="Member name">
+    <label>Email Address</label><input placeholder="Email address">
+    <button class="action primary">Demo Profile</button>
+  </div>
+</section>
+
+<section class="page" id="support">
+  <h3 class="section-title">Support</h3>
+  <div class="card"><p>TRADAX Member Support</p><p class="notice">Support information will be added here.</p></div>
+</section>
+
+<p class="notice">TRADAX is currently a demonstration interface. Displayed information is not live trading data or a promise of investment returns.</p>
+</main>
+</div>
+
+<nav class="mobile-nav">
+ <button class="active" onclick="showPage('dashboard',this)">▦<span>Home</span></button>
+ <button onclick="showPage('plans',this)">◈<span>Plans</span></button>
+ <button onclick="showPage('wallet',this)">▣<span>Wallet</span></button>
+ <button onclick="showPage('referral',this)">♧<span>Referral</span></button>
+ <button onclick="showPage('profile',this)">◎<span>Profile</span></button>
+</nav>
+
+<script>
+function showPage(id,button){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.getElementById('pageTitle').textContent=
+ id.charAt(0).toUpperCase()+id.slice(1);
+ document.querySelectorAll('.nav button,.mobile-nav button')
+ .forEach(b=>b.classList.remove('active'));
+ if(button)button.classList.add('active');
+}
+</script>
+</body>
+</html>

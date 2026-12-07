@@ -45,7 +45,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 4px 18px}
 .section-head h2{font-size:25px;margin:0}
 .section-head span{font-size:13px;color:var(--muted)}
-.plan-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.plan-grid{display:flex!important;flex-flow:row nowrap!important;align-items:stretch;gap:16px;overflow-x:auto!important;overflow-y:hidden!important;padding:2px 2px 16px;scroll-snap-type:x mandatory;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x pan-y;cursor:grab}.plan-grid::-webkit-scrollbar{display:none}.plan-card{display:block;flex:0 0 calc((100% - 32px)/3);width:calc((100% - 32px)/3);min-width:280px;scroll-snap-align:start}.plan-grid:active{cursor:grabbing}
 .plan-card{border:1px solid #4a5268;border-radius:26px;overflow:hidden;background:linear-gradient(145deg,#252b40,#1c2132);box-shadow:var(--shadow)}
 .plan-top{padding:22px 22px 17px;position:relative;min-height:175px}
 .plan-top:after{content:"";position:absolute;width:170px;height:170px;border:18px solid rgba(98,211,208,.10);border-radius:50%;right:-80px;top:20px}
@@ -60,9 +60,20 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .plan-footer{padding:15px 18px}
 .details-btn{width:100%;padding:12px;border-radius:13px;border:1px solid #4b566d;background:#2b3349;color:var(--teal);font-weight:750}
 .info-note{font-size:11px;line-height:1.6;color:#9da7b9;margin:22px 4px 0}
-.bottom-nav{position:fixed;z-index:10;left:50%;transform:translateX(-50%);bottom:14px;width:min(680px,calc(100% - 24px));display:flex;justify-content:space-around;gap:4px;padding:10px 8px calc(10px + env(safe-area-inset-bottom));border:1px solid #465069;border-radius:24px;background:rgba(25,30,47,.94);backdrop-filter:blur(18px);box-shadow:0 10px 35px rgba(0,0,0,.3)}
-.bottom-nav button{border:0;background:transparent;color:#a6b0c2;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;padding:5px 12px;border-radius:14px}
-.bottom-nav button.active{color:var(--teal);background:#30384d}
+.menu-fab{position:fixed;z-index:25;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);width:82px;height:82px;border-radius:50%;border:6px solid var(--teal);background:var(--bg);color:var(--teal);font-size:17px;font-weight:850;box-shadow:0 12px 35px rgba(0,0,0,.38),0 0 24px rgba(98,211,208,.16);transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s;touch-action:manipulation}
+.menu-fab:active{transform:translateX(-50%) scale(.93)}
+.menu-overlay{position:fixed;z-index:24;inset:0;background:rgba(10,13,24,.88);backdrop-filter:blur(18px);display:flex;align-items:flex-end;justify-content:center;padding:18px 18px calc(122px + env(safe-area-inset-bottom));opacity:0;visibility:hidden;transition:opacity .24s ease,visibility .24s}
+.menu-overlay.open{opacity:1;visibility:visible}
+.menu-sheet{width:min(620px,100%);max-height:min(78vh,720px);overflow:auto;border:1px solid #45516a;border-radius:28px;background:linear-gradient(155deg,#263149,#171d2e);padding:24px;transform:translateY(24px) scale(.98);transition:transform .28s cubic-bezier(.2,.8,.2,1);box-shadow:0 24px 70px rgba(0,0,0,.4)}
+.menu-overlay.open .menu-sheet{transform:translateY(0) scale(1)}
+.menu-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.menu-heading h2{margin:0;font-size:27px}
+.menu-close{border:1px solid #4b566d;background:#30384d;color:white;border-radius:50%;width:42px;height:42px;font-size:24px}
+.menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.menu-link{min-height:104px;border:1px solid #46516a;border-radius:18px;background:#222a3e;color:#f5f7fb;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-weight:700;transition:transform .18s cubic-bezier(.2,.8,.2,1),background .18s,border-color .18s;touch-action:manipulation}
+.menu-link:active{transform:scale(.96);background:#303c53;border-color:var(--teal)}
+.menu-link .menu-icon{font-size:27px;color:var(--teal)}
+
 .page{display:none}.page.active{display:block}
 .content-card{background:#1c2234;border:1px solid var(--line);border-radius:24px;padding:22px;margin-bottom:16px}
 .content-card h3{margin:0 0 14px;font-size:20px}
@@ -87,9 +98,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .choice{width:100%;text-align:left;padding:16px;border-radius:14px;border:1px solid #4b5368;background:#30364b;color:white;margin-top:10px}
 .toast{position:fixed;z-index:50;left:50%;bottom:100px;transform:translateX(-50%);background:#111827;color:white;padding:12px 18px;border-radius:12px;display:none;box-shadow:var(--shadow);font-size:13px}
 .toast.show{display:block}
-@media(max-width:850px){.plan-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:850px){.plan-card{flex:0 0 78%;width:78%;min-width:0}}
 @media(max-width:600px){
- .app{padding:16px 16px 115px}
+ .app{padding:16px 16px 130px}
  .topbar{height:66px;margin-bottom:18px}
  .wallet{padding:24px 22px 25px;border-radius:30px;min-height:270px}
  .avatar{width:64px;height:64px;border-radius:20px}
@@ -99,10 +110,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
  .quick{font-size:14px;gap:10px}
  .quick-icon{width:clamp(72px,19vw,94px);height:clamp(72px,19vw,94px);font-size:32px}
  .section-head h2{font-size:22px}
- .plan-grid{grid-template-columns:1fr}
+ .plan-card{flex:0 0 88%;width:88%;min-width:0}
  .plan-top{min-height:155px}
- .bottom-nav{bottom:8px}
- .bottom-nav button{padding:6px 9px;font-size:10px}
+ .menu-fab{width:82px;height:82px;bottom:calc(18px + env(safe-area-inset-bottom))}
+ .menu-grid{grid-template-columns:repeat(3,1fr);gap:9px}
+ .menu-link{min-height:92px;font-size:12px}
 }
 </style>
 </head>
@@ -148,7 +160,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     </section>
 
     <section class="page" id="plans">
-      <div class="section-head"><h2>Trading Plans</h2><span>Plan overview</span></div>
+      <div class="section-head"><h2>Trading Plans</h2><span>Swipe to explore →</span></div>
       <div class="plan-grid" id="allPlans"></div>
       <p class="info-note">Plan descriptions and percentages are editable display settings. Any financial product, rate, or offer must be independently verified and properly disclosed before being presented to members.</p>
     </section>
@@ -192,14 +204,21 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   </main>
 </div>
 
-<nav class="bottom-nav" aria-label="Main navigation">
-  <button class="active" data-page="home" onclick="openPage('home',this)">▦<span>Home</span></button>
-  <button data-page="plans" onclick="openPage('plans',this)">◇<span>Plans</span></button>
-  <button data-page="walletPage" onclick="openPage('walletPage',this)">▣<span>Wallet</span></button>
-  <button data-page="referral" onclick="openPage('referral',this)">♧<span>Referral</span></button>
-  <button data-page="profile" onclick="openPage('profile',this)">◎<span>Profile</span></button>
-  <button data-page="admin" onclick="openPage('admin',this)">⚙<span>Admin</span></button>
-</nav>
+<button class="menu-fab" id="menuFab" aria-label="Open menu" aria-expanded="false" onclick="toggleMenu()">Menu</button>
+<div class="menu-overlay" id="menuOverlay" onclick="menuBackdrop(event)">
+  <div class="menu-sheet">
+    <div class="menu-heading"><h2>Member Menu</h2><button class="menu-close" aria-label="Close menu" onclick="toggleMenu(false)">×</button></div>
+    <div class="menu-grid">
+      <button class="menu-link" onclick="menuGo('home')"><span class="menu-icon">▦</span>Dashboard</button>
+      <button class="menu-link" onclick="menuGo('plans')"><span class="menu-icon">◇</span>Trading Plans</button>
+      <button class="menu-link" onclick="menuGo('walletPage')"><span class="menu-icon">▣</span>My Wallet</button>
+      <button class="menu-link" onclick="menuGo('transactions')"><span class="menu-icon">↗</span>Transactions</button>
+      <button class="menu-link" onclick="menuGo('referral')"><span class="menu-icon">♧</span>Referrals</button>
+      <button class="menu-link" onclick="menuGo('profile')"><span class="menu-icon">◎</span>My Profile</button>
+      <button class="menu-link" onclick="menuGo('admin')"><span class="menu-icon">⚙</span>Admin Panel</button>
+    </div>
+  </div>
+</div>
 
 <div class="modal-backdrop" id="depositModal" onclick="backdropClose(event,'depositModal')">
   <div class="modal">
@@ -244,7 +263,11 @@ function renderPlans(){
 function loadPlanEditor(){const p=plans.find(x=>x.id===document.getElementById("adminPlan").value)||plans[0];if(!p)return;document.getElementById("editName").value=p.name;document.getElementById("editDesc").value=p.desc;document.getElementById("editRate").value=p.rate;document.getElementById("editTerm").value=p.term;document.getElementById("editStatus").value=p.status}
 function savePlan(){const p=plans.find(x=>x.id===document.getElementById("adminPlan").value);if(!p)return;p.name=document.getElementById("editName").value.trim()||p.name;p.desc=document.getElementById("editDesc").value.trim();p.rate=document.getElementById("editRate").value.trim();p.term=document.getElementById("editTerm").value.trim();p.status=document.getElementById("editStatus").value;localStorage.setItem("tradax_demo_plans",JSON.stringify(plans));renderPlans();document.getElementById("adminPlan").value=p.id;loadPlanEditor();notify("Plan updated in this browser.") }
 function resetPlans(){if(!confirm("Reset all sample plans?"))return;plans=JSON.parse(JSON.stringify(defaultPlans));localStorage.removeItem("tradax_demo_plans");renderPlans();notify("Sample plans restored.")}
-function openPage(id,button){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));const page=document.getElementById(id);if(page)page.classList.add("active");document.querySelectorAll(".bottom-nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));window.scrollTo({top:0,behavior:"smooth"});}
+function openPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));const page=document.getElementById(id);if(page)page.classList.add("active");window.scrollTo({top:0,behavior:"smooth"});toggleMenu(false);}
+function toggleMenu(force){const overlay=document.getElementById("menuOverlay");const open=typeof force==="boolean"?force:!overlay.classList.contains("open");overlay.classList.toggle("open",open);document.getElementById("menuFab").setAttribute("aria-expanded",String(open));document.getElementById("menuFab").textContent=open?"Close":"Menu";document.body.style.overflow=open?"hidden":"";}
+function menuGo(id){openPage(id);}
+function menuBackdrop(e){if(e.target.id==="menuOverlay")toggleMenu(false);}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")toggleMenu(false);});
 function openModal(id){document.getElementById(id).classList.add("open")}
 function closeModal(id){document.getElementById(id).classList.remove("open")}
 function backdropClose(e,id){if(e.target.id===id)closeModal(id)}

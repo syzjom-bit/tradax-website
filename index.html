@@ -60,44 +60,43 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .plan-footer{padding:15px 18px}
 .details-btn{width:100%;padding:12px;border-radius:13px;border:1px solid #4b566d;background:#2b3349;color:var(--teal);font-weight:750}
 .info-note{font-size:11px;line-height:1.6;color:#9da7b9;margin:22px 4px 0}
-.menu-fab{position:fixed;z-index:25;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);width:82px;height:82px;border-radius:50%;border:6px solid var(--teal);background:var(--bg);color:var(--teal);font-size:17px;font-weight:850;box-shadow:0 12px 35px rgba(0,0,0,.38),0 0 24px rgba(98,211,208,.16);transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s;touch-action:manipulation}
-.menu-fab:active{transform:translateX(-50%) scale(.93)}
-.menu-overlay{position:fixed;z-index:24;inset:0;background:rgba(10,13,24,.88);backdrop-filter:blur(18px);display:flex;align-items:flex-end;justify-content:center;padding:18px 18px calc(122px + env(safe-area-inset-bottom));opacity:0;visibility:hidden;transition:opacity .24s ease,visibility .24s}
-.menu-overlay.open{opacity:1;visibility:visible}
-.menu-sheet{width:min(620px,100%);max-height:min(78vh,720px);overflow:auto;border:1px solid #45516a;border-radius:28px;background:linear-gradient(155deg,#263149,#171d2e);padding:24px;transform:translateY(24px) scale(.98);transition:transform .28s cubic-bezier(.2,.8,.2,1);box-shadow:0 24px 70px rgba(0,0,0,.4)}
-.menu-overlay.open .menu-sheet{transform:translateY(0) scale(1)}
-.menu-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
-.menu-heading h2{margin:0;font-size:27px}
-.menu-close{border:1px solid #4b566d;background:#30384d;color:white;border-radius:50%;width:42px;height:42px;font-size:24px}
-.menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.menu-link{min-height:104px;border:1px solid #46516a;border-radius:18px;background:#222a3e;color:#f5f7fb;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-weight:700;transition:transform .18s cubic-bezier(.2,.8,.2,1),background .18s,border-color .18s;touch-action:manipulation}
-.menu-link:active{transform:scale(.96);background:#303c53;border-color:var(--teal)}
-.menu-link .menu-icon{font-size:27px;color:var(--teal)}
-
-.page{display:none}.page.active{display:block}
-.content-card{background:#1c2234;border:1px solid var(--line);border-radius:24px;padding:22px;margin-bottom:16px}
-.content-card h3{margin:0 0 14px;font-size:20px}
-.muted{color:var(--muted);line-height:1.6}
-.row{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
-.row:last-child{border:0}
-.primary,.secondary{border:0;border-radius:13px;padding:14px 18px;font-weight:800}
-.primary{background:var(--teal);color:#173344}
-.secondary{background:#30384d;color:white;border:1px solid #4a536a}
-.field{display:block;margin:14px 0;color:#aab4c5;font-size:13px;font-weight:700}
-.field input,.field select{display:block;width:100%;margin-top:7px;padding:13px 14px;background:#111727;color:white;border:1px solid #465069;border-radius:12px}
-.modal-backdrop{display:none;position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.68);padding:18px;align-items:center;justify-content:center}
-.modal-backdrop.open{display:flex}
-.modal{width:min(560px,100%);max-height:88vh;overflow:auto;background:#fff;color:var(--ink);border-radius:26px;padding:25px;box-shadow:0 25px 80px rgba(0,0,0,.4)}
-.modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.modal-head h2{margin:0;font-size:24px}
-.close{border:0;background:transparent;color:#687184;font-size:28px}
-.modal-panel{background:#24283b;color:white;border-radius:20px;padding:20px;margin-top:18px}
-.modal-panel p{color:#aab4c5;line-height:1.5}
-.modal .field{color:#697386}
-.modal .field input,.modal .field select{background:#f7f8fa;color:#202638;border-color:#dce1e8}
-.choice{width:100%;text-align:left;padding:16px;border-radius:14px;border:1px solid #4b5368;background:#30364b;color:white;margin-top:10px}
-.toast{position:fixed;z-index:50;left:50%;bottom:100px;transform:translateX(-50%);background:#111827;color:white;padding:12px 18px;border-radius:12px;display:none;box-shadow:var(--shadow);font-size:13px}
-.toast.show{display:block}
+.menu-fab{position:fixed;z-index:40;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);width:82px;height:82px;border-radius:50%;border:6px solid var(--teal);background:var(--bg);color:var(--teal);font-size:17px;font-weight:850;box-shadow:0 12px 35px rgba(0,0,0,.38),0 0 24px rgba(98,211,208,.16);transition:transform .24s cubic-bezier(.2,.8,.2,1),box-shadow .24s;touch-action:manipulation}
+.menu-fab:active{transform:translateX(-50%) scale(.92)}
+.menu-overlay{position:fixed;z-index:39;inset:0;background:rgba(8,11,22,.72);backdrop-filter:blur(12px);display:flex;align-items:stretch;justify-content:center;padding:env(safe-area-inset-top) 0 calc(0px + env(safe-area-inset-bottom));opacity:0;visibility:hidden;pointer-events:none;transition:opacity .28s ease,visibility .28s}
+.menu-overlay.open{opacity:1;visibility:visible;pointer-events:auto}
+.menu-sheet{position:relative;width:min(720px,100%);height:100%;max-height:100%;overflow-y:auto;overscroll-behavior:contain;background:radial-gradient(ellipse at 100% 0%,#183b4b 0%,#20283b 40%,#171a2b 100%);padding:42px 30px 180px;transform:translateY(34px) scale(.985);opacity:.7;transition:transform .38s cubic-bezier(.18,.82,.22,1),opacity .28s ease;box-shadow:0 24px 70px rgba(0,0,0,.4)}
+.menu-overlay.open .menu-sheet{transform:translateY(0) scale(1);opacity:1}
+.menu-top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:24px;border-bottom:1px solid #39445a}
+.menu-kicker{font-size:11px;letter-spacing:3px;color:var(--teal);font-weight:900;margin-bottom:12px}
+.menu-heading h2{font-size:clamp(30px,7vw,46px);line-height:1.05;letter-spacing:-1.5px;margin:0}
+.menu-top-actions{display:flex;gap:12px}
+.menu-round{width:58px;height:58px;flex:0 0 58px;border-radius:50%;border:1px solid #4a586b;background:rgba(255,255,255,.045);color:#f5f7fb;font-size:25px}
+.menu-round.info{color:var(--teal);border-color:#168c91;box-shadow:inset 0 0 0 5px rgba(19,201,198,.08)}
+.menu-balance{display:flex;justify-content:space-between;align-items:center;padding:22px 4px;border-bottom:1px solid #39445a;color:#aab4c5;font-size:14px;font-weight:700}
+.menu-balance strong{color:white;font-family:monospace;font-size:17px}
+.menu-currency{margin:20px 0 22px;padding:12px 14px;border:1px solid #46516a;border-radius:24px;display:flex;align-items:center;justify-content:space-between;gap:12px;color:#aab4c5;font-size:13px}
+.currency-switch{display:flex;padding:4px;border-radius:22px;background:#252d40;gap:3px}
+.currency-switch button{border:0;border-radius:20px;padding:10px 14px;background:transparent;color:#aab4c5;font-weight:800}
+.currency-switch button.active{background:#12c9c6;color:#122338}
+.menu-section{background:rgba(14,16,29,.72);border:1px solid #343b50;border-radius:28px;padding:24px;margin:18px 0;box-shadow:0 12px 30px rgba(0,0,0,.12)}
+.menu-section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:18px;border-bottom:1px solid #343b50;margin-bottom:18px}
+.menu-section-head h3{font-size:25px;margin:0 0 5px}
+.menu-section-head p{font-size:13px;color:#8792a7;margin:0}
+.menu-live-dot{width:12px;height:12px;border-radius:50%;background:#13d6d0;box-shadow:0 0 15px #13d6d0;flex:0 0 12px}
+.menu-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 8px}
+.menu-item{border:0;background:transparent;color:#e7eaf2;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px;min-width:0;padding:10px 3px;border-radius:18px;font-size:12px;font-weight:700;transition:background .2s,transform .2s;touch-action:manipulation}
+.menu-item:active{background:rgba(98,211,208,.12);transform:scale(.94)}
+.menu-item-icon{width:82px;height:82px;border-radius:50%;display:grid;place-items:center;background:#282b3c;border:1px solid #393e50;color:#f5f7fb;font-size:29px;line-height:1}
+.menu-item.selected .menu-item-icon{border-color:#13c9c6;background:rgba(13,201,198,.12);color:#13d6d0;box-shadow:0 0 0 1px rgba(19,201,198,.18)}
+.menu-items.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.menu-items.four .menu-item-icon{width:68px;height:68px;font-size:25px}
+.menu-items.two{grid-template-columns:repeat(2,minmax(0,1fr));max-width:440px;margin:auto}
+.menu-items.two .menu-item-icon{width:76px;height:76px}
+.menu-close-hint{position:fixed;z-index:41;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);width:128px;height:128px;border-radius:50%;border:5px solid #12c9c6;background:#20283b;color:white;font-weight:900;line-height:1.1;box-shadow:0 0 0 12px rgba(18,201,198,.04);display:none}
+.menu-overlay.open .menu-close-hint{display:block;animation:menuPulse 2.2s ease-in-out infinite}
+@keyframes menuPulse{0%,100%{box-shadow:0 0 0 10px rgba(18,201,198,.04),0 0 18px rgba(18,201,198,.12)}50%{box-shadow:0 0 0 18px rgba(18,201,198,.025),0 0 30px rgba(18,201,198,.24)}}
+.menu-fab.is-open{opacity:0;pointer-events:none}
+@media(max-width:520px){.menu-sheet{padding:35px 20px 185px}.menu-round{width:50px;height:50px;flex-basis:50px}.menu-section{padding:19px 15px;border-radius:24px}.menu-item-icon{width:68px;height:68px}.menu-items{gap:12px 4px}.menu-items.four .menu-item-icon{width:58px;height:58px}.menu-section-head h3{font-size:23px}.menu-close-hint{width:116px;height:116px}}
 @media(max-width:850px){.plan-card{flex:0 0 78%;width:78%;min-width:0}}
 @media(max-width:600px){
  .app{padding:16px 16px 130px}
@@ -207,17 +206,58 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <button class="menu-fab" id="menuFab" aria-label="Open menu" aria-expanded="false" onclick="toggleMenu()">Menu</button>
 <div class="menu-overlay" id="menuOverlay" onclick="menuBackdrop(event)">
   <div class="menu-sheet">
-    <div class="menu-heading"><h2>Member Menu</h2><button class="menu-close" aria-label="Close menu" onclick="toggleMenu(false)">×</button></div>
-    <div class="menu-grid">
-      <button class="menu-link" onclick="menuGo('home')"><span class="menu-icon">▦</span>Dashboard</button>
-      <button class="menu-link" onclick="menuGo('plans')"><span class="menu-icon">◇</span>Trading Plans</button>
-      <button class="menu-link" onclick="menuGo('walletPage')"><span class="menu-icon">▣</span>My Wallet</button>
-      <button class="menu-link" onclick="menuGo('transactions')"><span class="menu-icon">↗</span>Transactions</button>
-      <button class="menu-link" onclick="menuGo('referral')"><span class="menu-icon">♧</span>Referrals</button>
-      <button class="menu-link" onclick="menuGo('profile')"><span class="menu-icon">◎</span>My Profile</button>
-      <button class="menu-link" onclick="menuGo('admin')"><span class="menu-icon">⚙</span>Admin Panel</button>
+    <div class="menu-top">
+      <div class="menu-heading"><div class="menu-kicker">MEMBER CONTROL CENTER</div><h2>What do you need?</h2></div>
+      <div class="menu-top-actions">
+        <button class="menu-round info" onclick="notify('Member control center')">ⓘ</button>
+        <button class="menu-round" aria-label="Close menu" onclick="toggleMenu(false)">×</button>
+      </div>
     </div>
+    <div class="menu-balance"><span>▣　Total balance</span><strong id="menuBalance">₱0.00</strong></div>
+    <div class="menu-currency"><span>Display amounts in</span><div class="currency-switch"><button class="active" id="phpCurrency" onclick="setCurrency('PHP')">PHP ₱</button><button id="usdCurrency" onclick="setCurrency('USD')">USD</button></div></div>
+
+    <section class="menu-section">
+      <div class="menu-section-head"><div><h3>Transact</h3><p>Move funds and manage activity</p></div><span class="menu-live-dot"></span></div>
+      <div class="menu-items">
+        <button class="menu-item" onclick="menuGo('walletPage')"><span class="menu-item-icon">↓</span>Deposit</button>
+        <button class="menu-item" onclick="menuGo('walletPage')"><span class="menu-item-icon">↑</span>Withdraw</button>
+        <button class="menu-item" onclick="menuGo('plans')"><span class="menu-item-icon">↗</span>Trade</button>
+        <button class="menu-item" onclick="menuGo('transactions')"><span class="menu-item-icon">◷</span>Transactions</button>
+        <button class="menu-item" onclick="menuGo('referral')"><span class="menu-item-icon">♧</span>Referrals</button>
+        <button class="menu-item selected" onclick="menuGo('home')"><span class="menu-item-icon">▦</span>Dashboard</button>
+      </div>
+    </section>
+
+    <section class="menu-section">
+      <div class="menu-section-head"><div><h3>My Trade</h3><p>View your trade history by strategy</p></div><span style="color:var(--teal);font-size:25px">↗</span></div>
+      <div class="menu-items three">
+        <button class="menu-item" onclick="menuGo('plans')"><span class="menu-item-icon">↗</span>Scalp Trade</button>
+        <button class="menu-item" onclick="menuGo('plans')"><span class="menu-item-icon">↗</span>Intra Trade</button>
+        <button class="menu-item" onclick="menuGo('plans')"><span class="menu-item-icon">↗</span>Swing Trade</button>
+      </div>
+    </section>
+
+    <section class="menu-section">
+      <div class="menu-section-head"><div><h3>Training Hub</h3><p>Join sessions and review learning topics</p></div><span class="menu-live-dot"></span></div>
+      <div class="menu-items two">
+        <button class="menu-item" onclick="notify('Zoom Meeting details will be available soon.')"><span class="menu-item-icon">▣</span>Zoom Meeting</button>
+        <button class="menu-item" onclick="notify('Schedule & Topics will be available soon.')"><span class="menu-item-icon">▦</span>Schedule &amp; Topics</button>
+      </div>
+    </section>
+
+    <section class="menu-section">
+      <div class="menu-section-head"><div><h3>Account &amp; support</h3><p>Settings, help, and policies</p></div></div>
+      <div class="menu-items four">
+        <button class="menu-item" onclick="menuGo('profile')"><span class="menu-item-icon">⚙</span>Settings</button>
+        <button class="menu-item" onclick="notify('Support information will be available soon.')"><span class="menu-item-icon">☏</span>Support</button>
+        <button class="menu-item" onclick="notify('Help Center will be available soon.')"><span class="menu-item-icon">ⓘ</span>Help Center</button>
+        <button class="menu-item" onclick="notify('Privacy information will be available soon.')"><span class="menu-item-icon">♢</span>Privacy</button>
+        <button class="menu-item" onclick="notify('Terms will be available soon.')"><span class="menu-item-icon">▤</span>Terms</button>
+        <button class="menu-item" onclick="menuGo('admin')"><span class="menu-item-icon">⚙</span>Admin</button>
+      </div>
+    </section>
   </div>
+  <button class="menu-close-hint" onclick="toggleMenu(false)">Tap to<br>Close</button>
 </div>
 
 <div class="modal-backdrop" id="depositModal" onclick="backdropClose(event,'depositModal')">
@@ -264,8 +304,9 @@ function loadPlanEditor(){const p=plans.find(x=>x.id===document.getElementById("
 function savePlan(){const p=plans.find(x=>x.id===document.getElementById("adminPlan").value);if(!p)return;p.name=document.getElementById("editName").value.trim()||p.name;p.desc=document.getElementById("editDesc").value.trim();p.rate=document.getElementById("editRate").value.trim();p.term=document.getElementById("editTerm").value.trim();p.status=document.getElementById("editStatus").value;localStorage.setItem("tradax_demo_plans",JSON.stringify(plans));renderPlans();document.getElementById("adminPlan").value=p.id;loadPlanEditor();notify("Plan updated in this browser.") }
 function resetPlans(){if(!confirm("Reset all sample plans?"))return;plans=JSON.parse(JSON.stringify(defaultPlans));localStorage.removeItem("tradax_demo_plans");renderPlans();notify("Sample plans restored.")}
 function openPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));const page=document.getElementById(id);if(page)page.classList.add("active");window.scrollTo({top:0,behavior:"smooth"});toggleMenu(false);}
-function toggleMenu(force){const overlay=document.getElementById("menuOverlay");const open=typeof force==="boolean"?force:!overlay.classList.contains("open");overlay.classList.toggle("open",open);document.getElementById("menuFab").setAttribute("aria-expanded",String(open));document.getElementById("menuFab").textContent=open?"Close":"Menu";document.body.style.overflow=open?"hidden":"";}
+function toggleMenu(force){const overlay=document.getElementById("menuOverlay");const open=typeof force==="boolean"?force:!overlay.classList.contains("open");overlay.classList.toggle("open",open);document.getElementById("menuFab").setAttribute("aria-expanded",String(open));document.getElementById("menuFab").classList.toggle("is-open",open);document.body.style.overflow=open?"hidden":"";}
 function menuGo(id){openPage(id);}
+function setCurrency(currency){document.getElementById("phpCurrency").classList.toggle("active",currency==="PHP");document.getElementById("usdCurrency").classList.toggle("active",currency==="USD");document.getElementById("menuBalance").textContent=currency==="PHP"?"₱0.00":"$0.00";}
 function menuBackdrop(e){if(e.target.id==="menuOverlay")toggleMenu(false);}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")toggleMenu(false);});
 function openModal(id){document.getElementById(id).classList.add("open")}

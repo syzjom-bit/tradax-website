@@ -1,267 +1,257 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TRADAX | Trading Platform</title>
+<meta name="theme-color" content="#24283b">
+<title>TRADAX | Member Dashboard</title>
 <style>
-:root {
-  --bg:#101827;
-  --panel:#192438;
-  --panel2:#202e43;
-  --accent:#60d5d0;
-  --text:#f5f7fb;
-  --muted:#9ba9bd;
-  --border:#2b3a50;
+:root{
+  --bg:#24283b;--bg2:#191d2d;--panel:#20263a;--panel2:#2b3045;
+  --teal:#62d3d0;--teal-dark:#287f7d;--white:#fff;--ink:#25293b;
+  --muted:#a1aabd;--line:#3b4258;--soft:#f5f7fa;--danger:#e16c78;
+  --shadow:0 18px 45px rgba(0,0,0,.22)
 }
-*{box-sizing:border-box;margin:0;padding:0}
-body{
-  font-family:Arial, sans-serif;
-  background:var(--bg);
-  color:var(--text);
-}
-button{font:inherit;cursor:pointer}
-.layout{display:flex;min-height:100vh}
-.sidebar{
-  width:245px;background:#131f31;
-  border-right:1px solid var(--border);
-  padding:30px 18px;position:fixed;
-  inset:0 auto 0 0;
-}
-.logo{
-  font-size:27px;font-weight:900;
-  letter-spacing:2px;color:var(--accent);
-  padding:8px 12px 35px;
-}
-.logo small{
-  display:block;font-size:9px;
-  color:var(--muted);letter-spacing:4px;
-  margin-top:5px;
-}
-.nav-label{
-  color:var(--muted);font-size:10px;
-  letter-spacing:2px;margin:20px 12px 10px;
-}
-.nav button{
-  width:100%;padding:14px 13px;
-  margin:3px 0;border:0;border-radius:10px;
-  background:transparent;color:var(--muted);
-  text-align:left;font-size:14px;
-}
-.nav button.active,.nav button:hover{
-  background:#26394c;color:var(--accent);
-}
-.main{margin-left:245px;width:calc(100% - 245px);padding:30px 4%}
-.topbar{
-  display:flex;align-items:center;
-  justify-content:space-between;margin-bottom:35px;
-}
-.topbar h2{font-size:23px}
-.user{color:var(--muted);font-size:13px}
-.welcome{margin-bottom:25px}
-.welcome p{color:var(--muted);margin-top:8px}
-.grid{
-  display:grid;grid-template-columns:repeat(4,1fr);
-  gap:16px;margin-bottom:22px;
-}
-.card{
-  background:var(--panel);border:1px solid var(--border);
-  border-radius:17px;padding:22px;
-}
-.card .label{color:var(--muted);font-size:12px}
-.card .amount{font-size:25px;font-weight:700;margin-top:15px}
-.card .sub{font-size:11px;color:var(--accent);margin-top:8px}
-.section-title{font-size:17px;margin-bottom:17px}
-.two{display:grid;grid-template-columns:1.4fr 1fr;gap:18px}
-.action-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-.action{
-  border:1px solid var(--border);background:var(--panel2);
-  color:var(--text);padding:12px 18px;border-radius:10px;
-}
-.action.primary{background:var(--accent);color:#102332;border:0;font-weight:bold}
-.activity{display:flex;justify-content:space-between;
-  padding:15px 0;border-bottom:1px solid var(--border);
-  color:var(--muted);font-size:13px}
-.activity:last-child{border:0}
-.status{color:var(--accent)}
-.notice{color:var(--muted);font-size:12px;line-height:1.7;margin-top:20px}
-.mobile-nav{display:none}
-.page{display:none}
-.page.active{display:block}
-input{
-  width:100%;padding:13px;border-radius:9px;
-  border:1px solid var(--border);background:var(--bg);
-  color:white;margin:10px 0 18px;
-}
-@media(max-width:950px){
- .grid{grid-template-columns:repeat(2,1fr)}
- .two{grid-template-columns:1fr}
-}
-@media(max-width:650px){
- .sidebar{display:none}
- .main{margin:0;width:100%;padding:22px 17px 105px}
- .topbar{margin-bottom:27px}
- .topbar h2{font-size:20px}
- .grid{grid-template-columns:repeat(2,1fr);gap:10px}
- .card{padding:16px;border-radius:13px}
- .card .amount{font-size:20px}
- .mobile-nav{
-  display:flex;position:fixed;bottom:0;left:0;right:0;
-  background:#172438;border-top:1px solid var(--border);
-  justify-content:space-around;padding:13px 4px;
-  padding-bottom:max(13px,env(safe-area-inset-bottom));
- }
- .mobile-nav button{
-  border:0;background:none;color:var(--muted);
-  font-size:11px;display:flex;flex-direction:column;
-  align-items:center;gap:5px;
- }
- .mobile-nav button.active{color:var(--accent)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--white);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid rgba(98,211,208,.45);outline-offset:2px}
+.app{max-width:1180px;margin:auto;min-height:100vh;padding:26px 24px 110px}
+.topbar{height:76px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-bottom:24px}
+.icon-btn{border:0;background:transparent;color:white;font-size:25px;padding:10px;width:48px}
+.icon-btn:last-child{justify-self:end}
+.brand{text-align:center;font-family:Georgia,serif;font-size:clamp(30px,5vw,46px);font-weight:700;letter-spacing:2px;color:#f5ffff;text-shadow:0 0 18px rgba(98,211,208,.18)}
+.brand small{display:block;font:700 10px/1.4 Arial,sans-serif;letter-spacing:6px;color:var(--teal);margin-top:1px}
+.wallet{background:linear-gradient(120deg,#fff 0%,#f9ffff 100%);color:var(--ink);border:1px solid #b8e8e5;border-radius:34px;padding:28px 34px 30px;position:relative;overflow:hidden;box-shadow:0 16px 35px rgba(51,207,200,.08);min-height:275px}
+.wallet:after{content:"";position:absolute;width:420px;height:420px;border:38px solid rgba(98,211,208,.11);border-radius:50%;right:-50px;bottom:-300px;pointer-events:none}
+.wallet-head{display:flex;align-items:center;gap:18px;position:relative;z-index:1}
+.avatar{width:76px;height:76px;border-radius:24px;background:#e8fafa;border:1px solid #b4eeeb;display:grid;place-items:center;color:#25293b;font-size:30px;flex:none}
+.member{flex:1;min-width:0}
+.eyebrow{font-size:12px;letter-spacing:3px;font-weight:800;color:#398783}
+.member-name{font-size:clamp(22px,4vw,30px);font-weight:800;margin:7px 0 3px;overflow-wrap:anywhere}
+.handle{color:#788195;font-size:17px}
+.status{border:1px solid #e0e4e9;background:#f4f5f7;color:#596174;border-radius:30px;padding:12px 17px;font-size:12px;letter-spacing:2px;font-weight:800;white-space:nowrap}
+.funds{margin-top:34px;position:relative;z-index:1}
+.funds-label{font-size:13px;letter-spacing:3px;color:#9aa3b2;font-weight:800}
+.funds-row{display:flex;align-items:center;gap:12px;margin-top:4px}
+.fund-amount{font-size:clamp(42px,9vw,68px);font-weight:850;letter-spacing:-3px;line-height:1.2}
+.eye{border:1px solid #e6e9ee;background:white;border-radius:18px;width:58px;height:58px;color:var(--ink);font-size:22px}
+.quick-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:30px 0 44px}
+.quick{border:0;background:transparent;color:white;display:flex;align-items:center;flex-direction:column;gap:13px;font-weight:750;font-size:16px}
+.quick-icon{width:clamp(76px,13vw,112px);height:clamp(76px,13vw,112px);border-radius:50%;background:var(--teal);color:#173344;display:grid;place-items:center;font-size:39px;box-shadow:0 10px 25px rgba(98,211,208,.12);transition:transform .18s}
+.quick:hover .quick-icon{transform:translateY(-3px)}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 4px 18px}
+.section-head h2{font-size:25px;margin:0}
+.section-head span{font-size:13px;color:var(--muted)}
+.plan-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.plan-card{border:1px solid #4a5268;border-radius:26px;overflow:hidden;background:linear-gradient(145deg,#252b40,#1c2132);box-shadow:var(--shadow)}
+.plan-top{padding:22px 22px 17px;position:relative;min-height:175px}
+.plan-top:after{content:"";position:absolute;width:170px;height:170px;border:18px solid rgba(98,211,208,.10);border-radius:50%;right:-80px;top:20px}
+.plan-name{font-size:23px;font-weight:850;position:relative;z-index:1}
+.plan-desc{color:var(--muted);font-size:13px;line-height:1.55;margin-top:10px;max-width:90%;position:relative;z-index:1}
+.plan-status{display:inline-flex;align-items:center;gap:7px;border:1px solid #50596d;border-radius:30px;padding:8px 12px;color:#c2cad8;font-size:12px;font-weight:700;margin-top:15px}
+.dot{width:8px;height:8px;border-radius:50%;background:#9ba6b7}
+.plan-stats{background:white;color:var(--ink)}
+.stat{padding:14px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e8ebef;font-size:13px;color:#737c8d;font-weight:650;gap:10px}
+.stat:last-child{border:0}
+.stat strong{font-size:16px;color:var(--ink);white-space:nowrap}
+.plan-footer{padding:15px 18px}
+.details-btn{width:100%;padding:12px;border-radius:13px;border:1px solid #4b566d;background:#2b3349;color:var(--teal);font-weight:750}
+.info-note{font-size:11px;line-height:1.6;color:#9da7b9;margin:22px 4px 0}
+.bottom-nav{position:fixed;z-index:10;left:50%;transform:translateX(-50%);bottom:14px;width:min(680px,calc(100% - 24px));display:flex;justify-content:space-around;gap:4px;padding:10px 8px calc(10px + env(safe-area-inset-bottom));border:1px solid #465069;border-radius:24px;background:rgba(25,30,47,.94);backdrop-filter:blur(18px);box-shadow:0 10px 35px rgba(0,0,0,.3)}
+.bottom-nav button{border:0;background:transparent;color:#a6b0c2;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;padding:5px 12px;border-radius:14px}
+.bottom-nav button.active{color:var(--teal);background:#30384d}
+.page{display:none}.page.active{display:block}
+.content-card{background:#1c2234;border:1px solid var(--line);border-radius:24px;padding:22px;margin-bottom:16px}
+.content-card h3{margin:0 0 14px;font-size:20px}
+.muted{color:var(--muted);line-height:1.6}
+.row{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.primary,.secondary{border:0;border-radius:13px;padding:14px 18px;font-weight:800}
+.primary{background:var(--teal);color:#173344}
+.secondary{background:#30384d;color:white;border:1px solid #4a536a}
+.field{display:block;margin:14px 0;color:#aab4c5;font-size:13px;font-weight:700}
+.field input,.field select{display:block;width:100%;margin-top:7px;padding:13px 14px;background:#111727;color:white;border:1px solid #465069;border-radius:12px}
+.modal-backdrop{display:none;position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.68);padding:18px;align-items:center;justify-content:center}
+.modal-backdrop.open{display:flex}
+.modal{width:min(560px,100%);max-height:88vh;overflow:auto;background:#fff;color:var(--ink);border-radius:26px;padding:25px;box-shadow:0 25px 80px rgba(0,0,0,.4)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.modal-head h2{margin:0;font-size:24px}
+.close{border:0;background:transparent;color:#687184;font-size:28px}
+.modal-panel{background:#24283b;color:white;border-radius:20px;padding:20px;margin-top:18px}
+.modal-panel p{color:#aab4c5;line-height:1.5}
+.modal .field{color:#697386}
+.modal .field input,.modal .field select{background:#f7f8fa;color:#202638;border-color:#dce1e8}
+.choice{width:100%;text-align:left;padding:16px;border-radius:14px;border:1px solid #4b5368;background:#30364b;color:white;margin-top:10px}
+.toast{position:fixed;z-index:50;left:50%;bottom:100px;transform:translateX(-50%);background:#111827;color:white;padding:12px 18px;border-radius:12px;display:none;box-shadow:var(--shadow);font-size:13px}
+.toast.show{display:block}
+@media(max-width:850px){.plan-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){
+ .app{padding:16px 16px 115px}
+ .topbar{height:66px;margin-bottom:18px}
+ .wallet{padding:24px 22px 25px;border-radius:30px;min-height:270px}
+ .avatar{width:64px;height:64px;border-radius:20px}
+ .status{padding:10px 12px;font-size:10px;letter-spacing:1px}
+ .funds{margin-top:38px}
+ .quick-actions{gap:5px;margin:28px 0 40px}
+ .quick{font-size:14px;gap:10px}
+ .quick-icon{width:clamp(72px,19vw,94px);height:clamp(72px,19vw,94px);font-size:32px}
+ .section-head h2{font-size:22px}
+ .plan-grid{grid-template-columns:1fr}
+ .plan-top{min-height:155px}
+ .bottom-nav{bottom:8px}
+ .bottom-nav button{padding:6px 9px;font-size:10px}
 }
 </style>
 </head>
 <body>
-<div class="layout">
-<aside class="sidebar">
-  <div class="logo">TRADAX<small>TRADING PLATFORM</small></div>
-  <div class="nav-label">MAIN MENU</div>
-  <nav class="nav">
-    <button class="active" onclick="showPage('dashboard',this)">▦ Dashboard</button>
-    <button onclick="showPage('plans',this)">◈ Trading Plans</button>
-    <button onclick="showPage('wallet',this)">▣ My Wallet</button>
-    <button onclick="showPage('history',this)">↗ Transactions</button>
-    <button onclick="showPage('referral',this)">♧ Referrals</button>
-  </nav>
-  <div class="nav-label">ACCOUNT</div>
-  <nav class="nav">
-    <button onclick="showPage('profile',this)">◎ My Profile</button>
-    <button onclick="showPage('support',this)">? Support</button>
-  </nav>
-</aside>
+<div class="app">
+  <header class="topbar">
+    <button class="icon-btn" aria-label="Profile" onclick="openPage('profile')">♙</button>
+    <div class="brand">TRADAX<small>TRADING HUB</small></div>
+    <button class="icon-btn" aria-label="Notifications" onclick="notify('No new notifications.')">♧</button>
+  </header>
 
-<main class="main">
-<header class="topbar">
-  <h2 id="pageTitle">Dashboard</h2>
-  <div class="user">Welcome, Member</div>
-</header>
+  <main>
+    <section class="page active" id="home">
+      <article class="wallet">
+        <div class="wallet-head">
+          <div class="avatar">♜</div>
+          <div class="member">
+            <div class="eyebrow">MEMBER WALLET</div>
+            <div class="member-name" id="memberName">Member Name</div>
+            <div class="handle" id="memberHandle">@member</div>
+          </div>
+          <div class="status">● INACTIVE</div>
+        </div>
+        <div class="funds">
+          <div class="funds-label">AVAILABLE FUNDS</div>
+          <div class="funds-row">
+            <div class="fund-amount" id="fundAmount">₱0.00</div>
+            <button class="eye" id="toggleFunds" aria-label="Hide balance" onclick="toggleBalance()">◉</button>
+          </div>
+        </div>
+      </article>
 
-<section class="page active" id="dashboard">
-  <div class="welcome">
-    <h2>Welcome to TRADAX</h2>
-    <p>Your account overview at a glance.</p>
-  </div>
-  <div class="grid">
-    <div class="card">
-      <div class="label">Available Balance</div>
-      <div class="amount">₱0.00</div>
-      <div class="sub">Demo account</div>
-    </div>
-    <div class="card">
-      <div class="label">Portfolio Value</div>
-      <div class="amount">₱0.00</div>
-      <div class="sub">Demo account</div>
-    </div>
-    <div class="card">
-      <div class="label">Total Deposits</div>
-      <div class="amount">₱0.00</div>
-      <div class="sub">Demo records</div>
-    </div>
-    <div class="card">
-      <div class="label">Total Withdrawals</div>
-      <div class="amount">₱0.00</div>
-      <div class="sub">Demo records</div>
-    </div>
-  </div>
-  <div class="two">
-    <div class="card">
-      <h3 class="section-title">Account Overview</h3>
-      <p class="notice">Your portfolio and account activity will appear here once connected to the database.</p>
-      <div class="action-row">
-        <button class="action primary" onclick="showPage('wallet')">View Wallet</button>
-        <button class="action" onclick="showPage('plans')">Explore Plans</button>
+      <div class="quick-actions">
+        <button class="quick" onclick="openModal('depositModal')"><span class="quick-icon">＋</span><span>Deposit</span></button>
+        <button class="quick" onclick="openModal('withdrawModal')"><span class="quick-icon">↗</span><span>Withdraw</span></button>
+        <button class="quick" onclick="openPage('referral')"><span class="quick-icon">♧</span><span>Invite</span></button>
+        <button class="quick" onclick="openPage('plans')"><span class="quick-icon">♜</span><span>Trade</span></button>
       </div>
-    </div>
-    <div class="card">
-      <h3 class="section-title">Recent Activity</h3>
-      <div class="activity"><span>Account created</span><span class="status">Demo</span></div>
-      <div class="activity"><span>Latest transaction</span><span>—</span></div>
-      <div class="activity"><span>Account status</span><span class="status">Preview</span></div>
-    </div>
-  </div>
-</section>
 
-<section class="page" id="plans">
-  <h3 class="section-title">Trading Plans</h3>
-  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))">
-    <div class="card"><h3>Scalp Strategy</h3><p class="notice">Short-term trading strategy overview.</p></div>
-    <div class="card"><h3>Intraday Strategy</h3><p class="notice">Intraday trading strategy overview.</p></div>
-    <div class="card"><h3>Swing Strategy</h3><p class="notice">Longer-term trading strategy overview.</p></div>
-  </div>
-</section>
+      <div class="section-head"><h2>Trading Plans</h2><span>Swipe to explore →</span></div>
+      <div class="plan-grid" id="homePlans"></div>
+      <p class="info-note">TRADAX preview interface. Balances, plan figures, and activity shown here are sample display data only. This page does not process deposits, withdrawals, or trades and does not promise investment returns.</p>
+    </section>
 
-<section class="page" id="wallet">
-  <h3 class="section-title">My Wallet</h3>
-  <div class="card">
-    <div class="label">Demo Available Balance</div>
-    <div class="amount">₱0.00</div>
-    <p class="notice">Wallet interface preview. No real funds are accepted.</p>
-  </div>
-</section>
+    <section class="page" id="plans">
+      <div class="section-head"><h2>Trading Plans</h2><span>Plan overview</span></div>
+      <div class="plan-grid" id="allPlans"></div>
+      <p class="info-note">Plan descriptions and percentages are editable display settings. Any financial product, rate, or offer must be independently verified and properly disclosed before being presented to members.</p>
+    </section>
 
-<section class="page" id="history">
-  <h3 class="section-title">Transaction History</h3>
-  <div class="card">
-    <div class="activity"><span>Transaction</span><span>Status</span></div>
-    <p class="notice">No demo transactions yet.</p>
-  </div>
-</section>
+    <section class="page" id="walletPage">
+      <div class="section-head"><h2>My Wallet</h2></div>
+      <div class="content-card"><div class="eyebrow">AVAILABLE FUNDS</div><div class="fund-amount">₱0.00</div><p class="muted">This is a visual preview. No real funds are held or processed by this demo.</p></div>
+      <div class="content-card"><h3>Wallet actions</h3><button class="primary" onclick="openModal('depositModal')">Deposit</button> <button class="secondary" onclick="openModal('withdrawModal')">Withdraw</button></div>
+    </section>
 
-<section class="page" id="referral">
-  <h3 class="section-title">Referral Center</h3>
-  <div class="card">
-    <p>Invite link preview</p>
-    <input value="https://tradax.example/invite/demo" readonly>
-    <p class="notice">Referral tracking will be connected later.</p>
-  </div>
-</section>
+    <section class="page" id="transactions">
+      <div class="section-head"><h2>Transactions</h2></div>
+      <div class="content-card"><h3>Recent activity</h3><p class="muted">No transactions to display in this demo.</p></div>
+    </section>
 
-<section class="page" id="profile">
-  <h3 class="section-title">My Profile</h3>
-  <div class="card">
-    <label>Full Name</label><input placeholder="Member name">
-    <label>Email Address</label><input placeholder="Email address">
-    <button class="action primary">Demo Profile</button>
-  </div>
-</section>
+    <section class="page" id="referral">
+      <div class="section-head"><h2>Referral Center</h2></div>
+      <div class="content-card"><h3>Invite friends</h3><p class="muted">Your referral link will appear here once connected to a member database.</p><label class="field">Referral link<input id="refLink" value="https://example.com/invite/demo" readonly></label><button class="primary" onclick="copyReferral()">Copy invite link</button></div>
+    </section>
 
-<section class="page" id="support">
-  <h3 class="section-title">Support</h3>
-  <div class="card"><p>TRADAX Member Support</p><p class="notice">Support information will be added here.</p></div>
-</section>
+    <section class="page" id="profile">
+      <div class="section-head"><h2>My Profile</h2></div>
+      <div class="content-card"><h3>Member details</h3><label class="field">Display name<input value="Member Name"></label><label class="field">Username<input value="@member"></label><p class="muted">Profile editing is a front-end preview only.</p></div>
+    </section>
 
-<p class="notice">TRADAX is currently a demonstration interface. Displayed information is not live trading data or a promise of investment returns.</p>
-</main>
+    <section class="page" id="admin">
+      <div class="section-head"><h2>Admin Panel</h2><span>Local preview editor</span></div>
+      <div class="content-card">
+        <h3>Edit trading plans</h3>
+        <p class="muted">Changes are saved in this browser using local storage. They are not shared with other members or connected to a server yet.</p>
+        <label class="field">Select plan<select id="adminPlan" onchange="loadPlanEditor()"></select></label>
+        <label class="field">Plan name<input id="editName" maxlength="40"></label>
+        <label class="field">Plan description<input id="editDesc" maxlength="120"></label>
+        <label class="field">Display rate / headline<input id="editRate" maxlength="30"></label>
+        <label class="field">Term / schedule<input id="editTerm" maxlength="60"></label>
+        <label class="field">Status<select id="editStatus"><option>Inactive</option><option>Active</option></select></label>
+        <button class="primary" onclick="savePlan()">Save plan changes</button>
+        <button class="secondary" onclick="resetPlans()">Reset sample plans</button>
+      </div>
+    </section>
+  </main>
 </div>
 
-<nav class="mobile-nav">
- <button class="active" onclick="showPage('dashboard',this)">▦<span>Home</span></button>
- <button onclick="showPage('plans',this)">◈<span>Plans</span></button>
- <button onclick="showPage('wallet',this)">▣<span>Wallet</span></button>
- <button onclick="showPage('referral',this)">♧<span>Referral</span></button>
- <button onclick="showPage('profile',this)">◎<span>Profile</span></button>
+<nav class="bottom-nav" aria-label="Main navigation">
+  <button class="active" data-page="home" onclick="openPage('home',this)">▦<span>Home</span></button>
+  <button data-page="plans" onclick="openPage('plans',this)">◇<span>Plans</span></button>
+  <button data-page="walletPage" onclick="openPage('walletPage',this)">▣<span>Wallet</span></button>
+  <button data-page="referral" onclick="openPage('referral',this)">♧<span>Referral</span></button>
+  <button data-page="profile" onclick="openPage('profile',this)">◎<span>Profile</span></button>
+  <button data-page="admin" onclick="openPage('admin',this)">⚙<span>Admin</span></button>
 </nav>
 
+<div class="modal-backdrop" id="depositModal" onclick="backdropClose(event,'depositModal')">
+  <div class="modal">
+    <div class="modal-head"><h2>Deposit Funds</h2><button class="close" onclick="closeModal('depositModal')">×</button></div>
+    <p class="muted">Choose a method to view the demo flow.</p>
+    <div class="modal-panel">
+      <h3>Select deposit method</h3>
+      <button class="choice" onclick="notify('Demo only: payment provider is not connected.')">▣　Instant Deposit <small>GCash · Maya · GoTyme · QRPh</small></button>
+      <button class="choice" onclick="notify('Demo only: manual payment is not connected.')">▤　Manual Deposit</button>
+      <button class="choice" onclick="notify('Demo only: crypto payments are not connected.')">◇　USDT</button>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop" id="withdrawModal" onclick="backdropClose(event,'withdrawModal')">
+  <div class="modal">
+    <div class="modal-head"><h2>Withdraw Funds</h2><button class="close" onclick="closeModal('withdrawModal')">×</button></div>
+    <p class="muted">Withdrawal is not enabled in this visual demo.</p>
+    <div class="modal-panel"><p>No real funds or payout requests can be submitted from this page.</p><button class="primary" onclick="closeModal('withdrawModal')">Got it</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
 <script>
-function showPage(id,button){
- document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
- document.getElementById(id).classList.add('active');
- document.getElementById('pageTitle').textContent=
- id.charAt(0).toUpperCase()+id.slice(1);
- document.querySelectorAll('.nav button,.mobile-nav button')
- .forEach(b=>b.classList.remove('active'));
- if(button)button.classList.add('active');
+const defaultPlans = [
+ {id:"scalp",name:"Scalp Trade",desc:"Short-term strategy overview. Review the terms before participating.",rate:"2.0% display rate",term:"30-day term",status:"Inactive",capital:"₱0.00",returnLabel:"Illustrative return",earned:"₱0.00"},
+ {id:"intra",name:"Intra Trade",desc:"Intraday strategy overview. Details and terms are subject to review.",rate:"75% display figure",term:"30-day term",status:"Inactive",capital:"₱0.00",returnLabel:"Illustrative total",earned:"₱0.00"},
+ {id:"swing",name:"Swing Trade",desc:"Longer-term strategy overview. Review all risks and conditions.",rate:"90% display figure",term:"30-day term",status:"Inactive",capital:"₱0.00",returnLabel:"Illustrative total",earned:"₱0.00"}
+];
+let plans = readPlans();
+let hiddenBalance = false;
+function readPlans(){try{const saved=localStorage.getItem("tradax_demo_plans");return saved?JSON.parse(saved):structuredClone(defaultPlans)}catch(e){return JSON.parse(JSON.stringify(defaultPlans))}}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderPlans(){
+ const html=plans.map(p=>`<article class="plan-card"><div class="plan-top"><div class="plan-name">${escapeHTML(p.name)}</div><div class="plan-desc">${escapeHTML(p.desc)}</div><div class="plan-status"><span class="dot"></span>${escapeHTML(p.status)}</div></div><div class="plan-stats"><div class="stat"><span>▣　Capital</span><strong>${escapeHTML(p.capital)}</strong></div><div class="stat"><span>↗　${escapeHTML(p.returnLabel)}</span><strong>${escapeHTML(p.rate)}</strong></div><div class="stat"><span>◷　Term</span><strong>${escapeHTML(p.term)}</strong></div></div><div class="plan-footer"><button class="details-btn" onclick="notify('Plan information preview only.')">View details　→</button></div></article>`).join("");
+ document.getElementById("homePlans").innerHTML=html;
+ document.getElementById("allPlans").innerHTML=html;
+ const select=document.getElementById("adminPlan"),old=select.value;
+ select.innerHTML=plans.map(p=>`<option value="${p.id}">${escapeHTML(p.name)}</option>`).join("");
+ if(plans.some(p=>p.id===old))select.value=old;
+ loadPlanEditor();
 }
+function loadPlanEditor(){const p=plans.find(x=>x.id===document.getElementById("adminPlan").value)||plans[0];if(!p)return;document.getElementById("editName").value=p.name;document.getElementById("editDesc").value=p.desc;document.getElementById("editRate").value=p.rate;document.getElementById("editTerm").value=p.term;document.getElementById("editStatus").value=p.status}
+function savePlan(){const p=plans.find(x=>x.id===document.getElementById("adminPlan").value);if(!p)return;p.name=document.getElementById("editName").value.trim()||p.name;p.desc=document.getElementById("editDesc").value.trim();p.rate=document.getElementById("editRate").value.trim();p.term=document.getElementById("editTerm").value.trim();p.status=document.getElementById("editStatus").value;localStorage.setItem("tradax_demo_plans",JSON.stringify(plans));renderPlans();document.getElementById("adminPlan").value=p.id;loadPlanEditor();notify("Plan updated in this browser.") }
+function resetPlans(){if(!confirm("Reset all sample plans?"))return;plans=JSON.parse(JSON.stringify(defaultPlans));localStorage.removeItem("tradax_demo_plans");renderPlans();notify("Sample plans restored.")}
+function openPage(id,button){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));const page=document.getElementById(id);if(page)page.classList.add("active");document.querySelectorAll(".bottom-nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));window.scrollTo({top:0,behavior:"smooth"});}
+function openModal(id){document.getElementById(id).classList.add("open")}
+function closeModal(id){document.getElementById(id).classList.remove("open")}
+function backdropClose(e,id){if(e.target.id===id)closeModal(id)}
+function notify(message){const t=document.getElementById("toast");t.textContent=message;t.classList.add("show");clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.remove("show"),2600)}
+function toggleBalance(){hiddenBalance=!hiddenBalance;document.getElementById("fundAmount").textContent=hiddenBalance?"••••••":"₱0.00";document.getElementById("toggleFunds").textContent=hiddenBalance?"◎":"◉"}
+async function copyReferral(){const value=document.getElementById("refLink").value;try{await navigator.clipboard.writeText(value);notify("Referral link copied.")}catch(e){notify("Copy is unavailable in this browser.")}}
+renderPlans();
 </script>
 </body>
 </html>

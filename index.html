@@ -148,6 +148,89 @@
 }
 @media(min-width:900px){.app{padding-left:24px;padding-right:24px}.plan-card{flex-basis:355px}}
 
+/* Plan overview -> trade list -> trading desk flow */
+.plan-card-clickable{display:block;text-align:left;color:inherit;padding:0;cursor:pointer;transition:transform .18s,border-color .18s;outline-offset:4px}
+.plan-card-clickable:active{transform:scale(.985)}
+.plan-card-clickable:hover{border-color:#62d3d0}
+.plan-card .plan-top{min-height:112px;padding-bottom:13px}
+.plan-card .plan-desc{max-width:78%}
+.plan-activity{display:flex;align-items:center;justify-content:space-between;padding:10px 18px 12px;border-top:1px solid #ffffff20;color:#c2cad8;font-size:12px;font-weight:750}
+.plan-activity strong{font-size:23px;color:#fff;margin-right:7px;vertical-align:-2px}
+.plan-activity .arrow{color:var(--teal);font-size:23px}
+.plan-card .plan-stats{display:block}
+.plan-card .stat{padding:11px 16px;font-size:12px}
+.plan-card .stat strong{font-size:15px}
+.plan-card .plan-footer{display:none}
+.back-link{display:inline-flex;align-items:center;gap:9px;margin:5px 2px 20px;padding:4px 0;border:0;background:transparent;color:#c4cad5;font-size:15px;font-weight:750}
+.back-link span{font-size:27px;line-height:1}
+.plan-detail-hero{position:relative;overflow:hidden;margin:0 0 18px;padding:27px 24px 25px;border:1px solid #ffffff20;border-radius:29px;background:radial-gradient(circle at 93% 0%,#164c58 0,transparent 34%),linear-gradient(145deg,#252b40,#1b2032);box-shadow:0 14px 35px #080d1d35}
+.plan-detail-hero:after{content:"";position:absolute;width:185px;height:185px;border:18px solid #62d3d014;border-radius:50%;right:-68px;top:-85px;pointer-events:none}
+.plan-detail-hero-top{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:1}
+.plan-detail-hero .eyebrow{color:#8ce6e3;font-size:11px;letter-spacing:2.5px}
+.active-count-pill{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid #62d3d055;border-radius:99px;background:#62d3d015;color:#91e6e3;font-size:11px;font-weight:850;letter-spacing:1px;white-space:nowrap}
+.active-count-pill i{width:8px;height:8px;border-radius:50%;background:var(--teal)}
+.plan-detail-hero h1{position:relative;z-index:1;margin:18px 0 7px;font-size:clamp(29px,7vw,42px);letter-spacing:-1.2px}
+.plan-detail-hero p{position:relative;z-index:1;margin:0;color:#c0c9d7;font-size:15px;line-height:1.55;font-weight:700}
+.plan-detail-metrics{overflow:hidden;margin:0 0 35px;background:#fff;border:1px solid #e7ebef;border-radius:27px;color:var(--ink);box-shadow:0 10px 28px #080d1d18}
+.plan-detail-metric{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 20px;border-bottom:1px solid #e9edf1}
+.plan-detail-metric:last-child{border-bottom:0}
+.plan-detail-metric span{display:flex;align-items:center;gap:10px;color:#737d8d;font-size:14px;font-weight:750}
+.plan-detail-metric .line-icon{width:19px;height:19px;color:#397f7c}
+.plan-detail-metric strong{font-size:19px;color:var(--ink);white-space:nowrap}
+.plan-trades-heading{margin:0 3px 13px}
+.plan-trades-heading h2{margin:0 0 5px;font-size:23px}
+.plan-trades-heading p{margin:0;color:#b1bbca;font-size:13px;line-height:1.5}
+.trade-tabs{display:inline-flex;gap:4px;margin:0 0 15px;padding:4px;border-radius:14px;background:#3a4053}
+.trade-tab{border:0;border-radius:10px;padding:9px 13px;background:transparent;color:#c4ccda;font-size:11px;font-weight:850;letter-spacing:.7px}
+.trade-tab.active{background:var(--teal);color:#183344}
+.plan-trade-empty{padding:27px 18px;text-align:center;background:#fff;color:var(--ink);border-radius:27px;box-shadow:0 10px 28px #080d1d18}
+.plan-trade-empty .empty-lock{width:40px;height:40px;margin:0 auto 14px;color:#397f7c}
+.plan-trade-empty h3{margin:0 0 7px;font-size:20px}
+.plan-trade-empty p{margin:0 auto 17px;max-width:290px;color:#788293;font-size:13px;line-height:1.5}
+.plan-trade-empty .btn{min-width:190px}
+.plan-trade-record{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0;padding:15px 16px;border:1px solid #e7ebef;border-radius:17px;background:#fff;color:var(--ink)}
+.plan-trade-record strong{display:block;font-size:14px}
+.plan-trade-record small{display:block;margin-top:5px;color:#7b8492;font-size:11px}
+.plan-trade-record .record-value{text-align:right;font-size:15px;font-weight:850;white-space:nowrap}
+.trade-desk-modal{padding:0;overflow:hidden}
+.trade-desk-hero{padding:22px 22px 19px;background:radial-gradient(circle at 95% 0%,#164c58 0,transparent 35%),linear-gradient(145deg,#252b40,#1b2032);color:#fff}
+.trade-desk-hero .modal-head{margin:0 0 15px}
+.desk-kicker{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid #62d3d055;border-radius:99px;background:#62d3d015;color:#8ce6e3;font-size:10px;font-weight:850;letter-spacing:1.5px}
+.desk-kicker .line-icon{width:16px;height:16px}
+.desk-close{background:#ffffff10;color:#e7edf5;border:1px solid #ffffff25}
+.trade-desk-hero h2{margin:0 0 9px;font-size:27px}
+.trade-desk-hero>p{margin:0;color:#b8c2d2;font-size:13px;line-height:1.6}
+.desk-balance{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:17px;padding:13px 14px;border:1px solid #ffffff20;border-radius:15px;background:#ffffff0b;color:#c4ccda;font-size:12px;font-weight:750}
+.desk-balance span{display:flex;align-items:center;gap:9px}
+.desk-balance .line-icon{color:var(--teal)}
+.desk-balance strong{color:#fff;font-family:monospace;font-size:15px}
+.trade-desk-body{padding:18px 20px 20px;max-height:58dvh;overflow:auto}
+.desk-strategy-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:19px 0 11px;color:#929baa;font-size:10px;font-weight:850;letter-spacing:2px}
+.desk-strategy-heading small{font-size:10px;letter-spacing:0}
+.desk-strategies{display:grid;gap:11px}
+.desk-strategy{display:block;width:100%;padding:17px 16px;text-align:left;border:1px solid #e1e6eb;border-radius:19px;background:#f8fafc;color:var(--ink);transition:border-color .18s,transform .18s}
+.desk-strategy:active{transform:scale(.99)}
+.desk-strategy.selected{border:2px solid var(--teal2);background:linear-gradient(120deg,#252b40,#1c2234);color:#fff;box-shadow:0 8px 20px #0b17221c}
+.desk-strategy-top{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#7b8492;font-size:10px;font-weight:850;letter-spacing:1.2px}
+.desk-strategy.selected .desk-strategy-top{color:#c4ccda}
+.desk-strategy-check{color:var(--teal);font-size:19px}
+.desk-strategy-rate{display:block;margin:11px 0 4px;color:#287f7d;font-size:27px;font-weight:900}
+.desk-strategy.selected .desk-strategy-rate{color:var(--teal)}
+.desk-strategy-desc{display:block;color:#687386;font-size:11px;line-height:1.5;font-weight:650}
+.desk-strategy.selected .desk-strategy-desc{color:#c2cad8}
+.desk-strategy:disabled{opacity:.55}
+@media(max-width:650px){
+ .plan-card{flex-basis:min(355px,94%)}
+ .plan-detail-hero{padding:23px 19px 21px;border-radius:25px}
+ .plan-detail-hero h1{font-size:34px}
+ .plan-detail-metric{padding:16px 17px}
+ .plan-detail-metric strong{font-size:18px}
+ .plan-trade-empty{padding:24px 14px}
+ .trade-desk-hero{padding:19px 17px 16px}
+ .trade-desk-body{padding:16px 16px 18px}
+ .trade-desk-hero h2{font-size:24px}
+}
+
 </style>
 </head>
 <body>
@@ -167,7 +250,7 @@
 <button class="quick" onclick="openDeposit()"><span class="quick-icon"><svg class="line-icon" viewBox="0 0 24 24"><path d="M12 3v13"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg></span><span>Deposit</span></button>
 <button class="quick" onclick="openWithdraw()"><span class="quick-icon"><svg class="line-icon" viewBox="0 0 24 24"><path d="M12 21V8"/><path d="m7 13 5-5 5 5"/><path d="M5 3h14"/></svg></span><span>Withdraw</span></button>
 <button class="quick" onclick="go('referral')"><span class="quick-icon"><svg class="line-icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg></span><span>Invite</span></button>
-<button class="quick" onclick="go('plans')"><span class="quick-icon"><svg class="line-icon" viewBox="0 0 24 24"><path d="M4 19V5M10 19V9M16 19V3M22 19V7"/><path d="M2 19h21"/></svg></span><span>Trade</span></button>
+<button class="quick" onclick="openTradingDesk()"><span class="quick-icon"><svg class="line-icon" viewBox="0 0 24 24"><path d="M4 19V5M10 19V9M16 19V3M22 19V7"/><path d="M2 19h21"/></svg></span><span>Trade</span></button>
 </div>
 <div class="section-title"><h2>Trading Plans</h2><span>Swipe to explore →</span></div><div class="plan-grid" id="homePlans"></div>
 <div class="grid-2"><div class="metric"><small>ACTIVE TRADES</small><strong id="activeTradeCount">0</strong></div><div class="metric"><small>TOTAL REFERRALS</small><strong id="refCount">0</strong></div></div>
@@ -178,6 +261,26 @@
 <div class="page-head"><div><h1>Trading Plans</h1><p>Review strategy details and illustrative terms</p></div></div>
 <div class="plan-grid" id="allPlans"></div>
 <div class="light-card"><h3>Before you trade</h3><p class="muted">Review all terms, fees, maturity conditions and risks. The projection is a mathematical illustration only and does not represent a guaranteed or verified return.</p></div>
+</section>
+
+<section class="page" id="planDetailPage">
+<button class="back-link" type="button" onclick="go('home')"><span aria-hidden="true">‹</span> Dashboard</button>
+<div class="plan-detail-hero">
+  <div class="plan-detail-hero-top"><span class="eyebrow">ACTIVE TRADE LIST</span><span class="active-count-pill"><i></i><span id="planDetailActiveCount">0 ACTIVE</span></span></div>
+  <h1 id="planDetailName">Scalp Trade</h1>
+  <p id="planDetailSubtitle">Illustrative return · fixed term</p>
+</div>
+<div class="plan-detail-metrics">
+  <div class="plan-detail-metric"><span><svg class="line-icon" viewBox="0 0 24 24"><path d="M4 7h16v13H4z"/><path d="M4 7V5a2 2 0 0 1 2-2h12"/><path d="M16 13h4"/></svg>Capital</span><strong id="planDetailCapital">₱0.00</strong></div>
+  <div class="plan-detail-metric"><span><svg class="line-icon" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-9"/><path d="M15 6h6v6"/></svg>Projected profit</span><strong id="planDetailProjected">₱0.00</strong></div>
+  <div class="plan-detail-metric"><span><svg class="line-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Total earned</span><strong id="planDetailEarned">₱0.00</strong></div>
+</div>
+<div class="plan-trades-heading"><h2>Your trades</h2><p>View active and completed demo trades for this strategy.</p></div>
+<div class="trade-tabs" role="tablist" aria-label="Trade status">
+  <button type="button" id="planTabActive" class="trade-tab active" role="tab" aria-selected="true" onclick="setPlanTradeTab('Active')">ACTIVE (<span id="planTabActiveCount">0</span>)</button>
+  <button type="button" id="planTabCompleted" class="trade-tab" role="tab" aria-selected="false" onclick="setPlanTradeTab('Completed')">COMPLETED (<span id="planTabCompletedCount">0</span>)</button>
+</div>
+<div id="planTradeList"></div>
 </section>
 
 <section class="page" id="myTrade">
@@ -270,6 +373,22 @@
 <div id="withdrawRequest" hidden><div class="light-card"><div class="metric"><small>AVAILABLE BALANCE</small><strong id="withdrawAvailable">₱0.00</strong></div><label class="field">Amount (PHP)<input type="number" id="withdrawAmount" min="1" step=".01" placeholder="100"></label><label class="field">Select saved destination<select id="withdrawDestinationSelect"></select></label><label class="field">Withdrawal PIN<input type="password" id="withdrawPinInput" inputmode="numeric" maxlength="8" placeholder="Enter PIN"></label><p class="muted small" id="withdrawLimits"></p></div><div class="modal-actions"><button class="btn btn-outline" onclick="showWithdrawSetup()">Back</button><button class="btn btn-primary" onclick="submitWithdrawal()">Submit request</button></div></div>
 </div></div>
 
+<!-- Trading desk: choose a strategy before entering the amount -->
+<div class="modal-backdrop" id="tradeDeskModal" onclick="modalBackdrop(event,'tradeDeskModal')"><div class="modal trade-desk-modal">
+<div class="trade-desk-hero">
+  <div class="modal-head"><span class="desk-kicker"><svg class="line-icon" viewBox="0 0 24 24"><path d="M4 19V5M10 19V9M16 19V3M22 19V7"/><path d="M2 19h21"/></svg> MEMBER TRADING DESK</span><button class="modal-close desk-close" onclick="closeModal('tradeDeskModal')" aria-label="Close">×</button></div>
+  <h2>Start a New Trade</h2>
+  <p>Choose a strategy and review its terms before opening the demo trade calculator.</p>
+  <div class="desk-balance"><span><svg class="line-icon" viewBox="0 0 24 24"><path d="M4 7h16v13H4z"/><path d="M4 7V5a2 2 0 0 1 2-2h12"/><path d="M16 13h4"/></svg>Available to trade</span><strong id="deskAvailableBalance">₱0.00</strong></div>
+</div>
+<div class="trade-desk-body">
+  <div class="notice info">PHP is the account currency. USD is a display conversion only using the configured fixed display rate.</div>
+  <div class="desk-strategy-heading"><span>CHOOSE STRATEGY</span><small>Review the displayed terms</small></div>
+  <div id="tradeDeskStrategies" class="desk-strategies"></div>
+  <p class="muted small">All figures are illustrative demo calculations only. No real investment, payment or return is processed or guaranteed.</p>
+</div>
+</div></div>
+
 <!-- Trade modal -->
 <div class="modal-backdrop" id="tradeModal" onclick="modalBackdrop(event,'tradeModal')"><div class="modal">
 <div class="modal-head"><h2 id="tradeTitle">Execute Trade</h2><button class="modal-close" onclick="closeModal('tradeModal')">×</button></div><p class="modal-sub" id="tradeDesc"></p><div class="dark-panel"><div class="projection-head"><strong id="tradePlanName">SWING TRADE</strong><span class="pill" style="background:#62d3d01c;color:#8be5e2;border-color:#62d3d044" id="tradeRateBadge">0%</span></div><h1 id="tradeRateBig" style="color:var(--teal);font-size:48px;margin:20px 0 3px">0%</h1><p>Illustrative profit at maturity · capital included</p></div>
@@ -322,7 +441,7 @@ function setDisplayCurrency(currency){state.displayCurrency=currency==="USD"?"US
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function save(){localStorage.setItem(STORE_KEY,JSON.stringify(state));renderAll()}
 function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(window.__toastTimer);window.__toastTimer=setTimeout(()=>t.classList.remove("show"),2600)}
-function go(id){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));const page=$(id);if(page)page.classList.add("active");window.scrollTo({top:0,behavior:"smooth"});toggleMenu(false);if(id==="admin")renderAdmin();if(id==="myTrade")renderTradeHistory()}
+function go(id){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));const page=$(id);if(page)page.classList.add("active");window.scrollTo({top:0,behavior:"smooth"});toggleMenu(false);if(id==="admin")renderAdmin();if(id==="myTrade")renderTradeHistory();if(id==="planDetailPage")renderPlanDetail()}
 function menuGo(id){go(id)}
 function toggleMenu(force){const o=$("menuOverlay"),open=typeof force==="boolean"?force:!o.classList.contains("open");o.classList.toggle("open",open);$("menuFab").setAttribute("aria-expanded",String(open));$("menuFab").style.visibility=open?"hidden":"visible";document.body.style.overflow=open?"hidden":""}
 function menuBackdrop(e){if(e.target.id==="menuOverlay")toggleMenu(false)}
@@ -332,8 +451,15 @@ function modalBackdrop(e,id){if(e.target.id===id)closeModal(id)}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){toggleMenu(false);document.querySelectorAll(".modal-backdrop.open").forEach(m=>closeModal(m.id))}});
 function toggleBalance(){hiddenBalance=!hiddenBalance;$("fundAmount").textContent=hiddenBalance?"••••••":money(state.balance);$("toggleFunds").textContent=hiddenBalance?"◎":"◉"}
 function showNotifications(){const count=state.deposits.filter(x=>x.status==="Pending Review").length+state.withdrawals.filter(x=>x.status==="Pending Review").length;toast(count?count+" request(s) awaiting demo review.":"No new notifications.")}
-function renderPlans(){const cards=state.plans.map(p=>`<article class="plan-card"><div class="plan-top"><div class="plan-name">${esc(p.name)}</div><div class="plan-desc">${esc(p.desc)}</div><div class="plan-status"><span class="status-dot"></span>${esc(p.status)}</div></div><div class="plan-stats"><div class="stat"><span>▣ Strategy</span><strong>${esc(p.name)}</strong></div><div class="stat"><span>↗ Illustrative rate</span><strong>${Number(p.rate)}%</strong></div><div class="stat"><span>◷ Term</span><strong>${Number(p.term)} days</strong></div></div><div class="plan-footer"><button class="btn btn-block btn-outline" onclick="openPlanDetails('${esc(p.id)}')">View details →</button></div></article>`).join("");$("homePlans").innerHTML=cards;$("allPlans").innerHTML=cards}
-function openPlanDetails(id){const p=state.plans.find(x=>x.id===id);if(!p)return;$("detailTitle").textContent=p.name;$("detailDescription").textContent=p.desc;$("detailRate").textContent=p.rate+"%";$("detailTerm").textContent=p.term+" days";$("detailTradeBtn").onclick=()=>{closeModal("planDetailsModal");openTrade(p.id)};openModal("planDetailsModal")}
+let currentPlanDetailId=null,planTradeTab="Active";
+function getPlanStats(p){const rows=state.trades.filter(t=>t.planId===p.id),active=rows.filter(t=>t.status==="Active"),done=rows.filter(t=>t.status==="Completed");return{rows,active,done,capital:active.reduce((s,t)=>s+Number(t.amount||0),0),projected:active.reduce((s,t)=>s+Number(t.profit||0),0),earned:done.reduce((s,t)=>s+Number(t.profit||0),0)}}
+function renderPlans(){const cards=state.plans.map(p=>{const s=getPlanStats(p);return `<article class="plan-card plan-card-clickable" role="button" tabindex="0" aria-label="Open ${esc(p.name)} trade list" onclick="openPlanPage('${esc(p.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openPlanPage('${esc(p.id)}')}"><div class="plan-top"><div class="plan-name">${esc(p.name)}</div><div class="plan-desc">${Number(p.rate)}% illustrative return · ${Number(p.term)}-day term</div><div class="plan-status"><span class="status-dot"></span>${esc(p.status)}</div></div><div class="plan-activity"><span><strong>${s.active.length}</strong> active trades</span><span class="arrow" aria-hidden="true">→</span></div><div class="plan-stats"><div class="stat"><span>▣ Capital</span><strong>${money(s.capital)}</strong></div><div class="stat"><span>↗ Projected profit</span><strong>${money(s.projected)}</strong></div><div class="stat"><span>◷ Total earned</span><strong>${money(s.earned)}</strong></div></div></article>`}).join("");$("homePlans").innerHTML=cards;$("allPlans").innerHTML=cards}
+function openPlanPage(id){if(!state.plans.some(p=>p.id===id))return;currentPlanDetailId=id;planTradeTab="Active";go("planDetailPage")}
+function setPlanTradeTab(tab){planTradeTab=tab==="Completed"?"Completed":"Active";renderPlanDetail()}
+function renderPlanDetail(){if(!currentPlanDetailId)return;const p=state.plans.find(x=>x.id===currentPlanDetailId);if(!p){go("home");return}const s=getPlanStats(p);$("planDetailName").textContent=p.name;$("planDetailSubtitle").textContent=Number(p.rate)+"% illustrative return · "+Number(p.term)+"-day term";$("planDetailActiveCount").textContent=s.active.length+" ACTIVE";$("planDetailCapital").textContent=money(s.capital);$("planDetailProjected").textContent=money(s.projected);$("planDetailEarned").textContent=money(s.earned);$("planTabActiveCount").textContent=s.active.length;$("planTabCompletedCount").textContent=s.done.length;$("planTabActive").classList.toggle("active",planTradeTab==="Active");$("planTabCompleted").classList.toggle("active",planTradeTab==="Completed");$("planTabActive").setAttribute("aria-selected",String(planTradeTab==="Active"));$("planTabCompleted").setAttribute("aria-selected",String(planTradeTab==="Completed"));const rows=planTradeTab==="Active"?s.active:s.done;const target=$("planTradeList");if(!rows.length){const label=planTradeTab==="Active"?"active":"completed";target.innerHTML=`<div class="plan-trade-empty"><svg class="empty-lock line-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><h3>No ${label} ${esc(p.name)} trades</h3><p>${planTradeTab==="Active"?"Start a demo trade to see its progress here.":"Completed trades will appear here after their demo term ends."}</p>${planTradeTab==="Active"?'<button class="btn btn-primary" onclick="openTradingDesk()">Open trading desk</button>':""}</div>`;return}target.innerHTML=rows.map(t=>`<div class="plan-trade-record"><div><strong>${esc(t.id)}</strong><small>${esc(t.status)} · ${new Date(t.createdAt).toLocaleDateString()}</small></div><div class="record-value">${money(t.amount)}<small>${planTradeTab==="Active"?"Projected "+money(t.profit):"Earned "+money(t.profit)}</small></div></div>`).join("")}
+function openTradingDesk(){renderTradeDesk();openModal("tradeDeskModal")}
+function renderTradeDesk(){ $("deskAvailableBalance").textContent=money(state.balance);const firstActive=state.plans.find(p=>p.status==="Active")?.id;$("tradeDeskStrategies").innerHTML=state.plans.map(p=>`<button type="button" class="desk-strategy ${p.id===firstActive?"selected":""}" onclick="selectDeskStrategy('${esc(p.id)}')" ${p.status!=="Active"?"disabled":""}><span class="desk-strategy-top"><span>${esc(p.name).toUpperCase()}</span><span class="desk-strategy-check">${p.status==="Active"?(p.id===firstActive?"✓":"○"):"—"}</span></span><strong class="desk-strategy-rate">${Number(p.rate)}%</strong><span class="desk-strategy-desc">${esc(p.desc)} · ${Number(p.term)}-day term</span></button>`).join("")}
+function selectDeskStrategy(id){closeModal("tradeDeskModal");openTrade(id)}
 function openTrade(id){const p=state.plans.find(x=>x.id===id);if(!p||p.status!=="Active"){toast("This plan is currently inactive.");return}currentTradePlan=p;$("tradeTitle").textContent=p.name;$("tradeDesc").textContent=p.desc;$("tradePlanName").textContent=p.name.toUpperCase();$("tradeRateBadge").textContent=p.rate+"%";$("tradeRateBig").textContent=p.rate+"%";$("tradeMinimum").textContent="MINIMUM "+money(state.settings.minTrade);$("projectionPlan").textContent=p.name.toUpperCase();$("tradeAmount").value="";updateProjection();openModal("tradeModal")}
 function updateProjection(){const amount=Math.max(0,Number($("tradeAmount").value)||0),rate=currentTradePlan?Number(currentTradePlan.rate):0,profit=amount*rate/100;$("projectionProfit").textContent="+"+money(profit);$("projectionCapital").textContent=money(amount);$("projectionTotal").textContent=money(amount+profit);$("executeTradeBtn").disabled=amount<state.settings.minTrade||amount>state.balance}
 function setTradeMax(){$("tradeAmount").value=state.balance.toFixed(2);updateProjection()}
@@ -388,7 +514,7 @@ function resetDemo(){if(!confirm("Reset all TRADAX prototype data in this browse
 function renderRequests(){const d=state.deposits.filter(x=>x.status==="Pending Review"),w=state.withdrawals.filter(x=>x.status==="Pending Review");$("adminDeposits").innerHTML=d.length?`<div class="table-wrap"><table class="data-table"><thead><tr><th>ID</th><th>AMOUNT</th><th>METHOD</th><th>PROOF</th><th>ACTION</th></tr></thead><tbody>${d.map(x=>`<tr><td>${esc(x.id)}</td><td>${money(x.amount)}</td><td>${esc(x.method)}</td><td>${esc(x.receiptName)}</td><td><button class="btn btn-primary btn-sm" onclick="reviewDeposit('${esc(x.id)}','Approved')">Approve</button> <button class="btn btn-danger btn-sm" onclick="reviewDeposit('${esc(x.id)}','Rejected')">Reject</button></td></tr>`).join("")}</tbody></table></div>`:"<div class='empty'>No pending deposits.</div>";$("adminWithdrawals").innerHTML=w.length?`<div class="table-wrap"><table class="data-table"><thead><tr><th>ID</th><th>AMOUNT</th><th>DESTINATION</th><th>ACTION</th></tr></thead><tbody>${w.map(x=>`<tr><td>${esc(x.id)}</td><td>${money(x.amount)}</td><td>${esc(x.destination)}</td><td><button class="btn btn-primary btn-sm" onclick="reviewWithdrawal('${esc(x.id)}','Approved')">Approve</button> <button class="btn btn-danger btn-sm" onclick="reviewWithdrawal('${esc(x.id)}','Rejected')">Reject</button></td></tr>`).join("")}</tbody></table></div>`:"<div class='empty'>No pending withdrawals.</div>"}
 function reviewDeposit(id,status){const d=state.deposits.find(x=>x.id===id);if(!d||d.status!=="Pending Review")return;d.status=status;if(status==="Approved"){state.balance+=d.amount;const tx=state.transactions.find(t=>t.id===id);if(tx)tx.status="Approved"}else{const tx=state.transactions.find(t=>t.id===id);if(tx)tx.status="Rejected"}save();renderAdmin();toast("Deposit marked "+status.toLowerCase()+" in local demo.")}
 function reviewWithdrawal(id,status){const w=state.withdrawals.find(x=>x.id===id);if(!w||w.status!=="Pending Review")return;w.status=status;if(status==="Rejected"){state.balance+=w.amount}const tx=state.transactions.find(t=>t.id===id);if(tx)tx.status=status;save();renderAdmin();toast("Withdrawal marked "+status.toLowerCase()+" in local demo.")}
-function renderAll(){processMaturities();if($("currencyPHP")){$("currencyPHP").classList.toggle("active",state.displayCurrency!=="USD");$("currencyUSD").classList.toggle("active",state.displayCurrency==="USD")}$("memberName").textContent=state.profile.name;$("memberHandle").textContent=state.profile.username;$("profileName").value=state.profile.name;$("profileUsername").value=state.profile.username;renderPlans();renderWallet();renderTransactions();renderReferrals();renderTradeHistory();renderContent();if($("admin").classList.contains("active"))renderAdmin()}
+function renderAll(){processMaturities();if($("currencyPHP")){$("currencyPHP").classList.toggle("active",state.displayCurrency!=="USD");$("currencyUSD").classList.toggle("active",state.displayCurrency==="USD")}$("memberName").textContent=state.profile.name;$("memberHandle").textContent=state.profile.username;$("profileName").value=state.profile.name;$("profileUsername").value=state.profile.username;renderPlans();renderWallet();renderTransactions();renderReferrals();renderTradeHistory();renderContent();if($("planDetailPage").classList.contains("active"))renderPlanDetail();if($("admin").classList.contains("active"))renderAdmin()}
 function init(){renderAll();renderAdmin();$("refLink").textContent="https://tradax.example/invite/"+encodeURIComponent(state.profile.username.replace(/^@/,"").toUpperCase()||"DEMO01");$("inviteLink").textContent=$("refLink").textContent;$("inviteCode").textContent=(state.profile.username.replace(/^@/,"").toUpperCase()||"DEMO01").slice(0,12);setInterval(()=>{const before=state.trades.filter(t=>t.status==="Active").length;processMaturities();const after=state.trades.filter(t=>t.status==="Active").length;if(before!==after)renderAll()},30000)}
 init();
 </script>

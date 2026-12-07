@@ -2,399 +2,104 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#24283b">
-<title>TRADAX | Member Dashboard</title>
+<title>TRADAX | Trading Hub</title>
 <style>
-:root{
-  --bg:#24283b;--bg2:#191d2d;--panel:#20263a;--panel2:#2b3045;
-  --teal:#62d3d0;--teal-dark:#287f7d;--white:#fff;--ink:#25293b;
-  --muted:#a1aabd;--line:#3b4258;--soft:#f5f7fa;--danger:#e16c78;
-  --shadow:0 18px 45px rgba(0,0,0,.22)
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
-body{margin:0;background:var(--bg);color:var(--white);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
-/* Only the selected screen is visible; all other sections stay inside navigation flow. */
-.page{display:none!important;animation:pageEnter .28s ease both}
-.page.active{display:block!important}
-@keyframes pageEnter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-button,input,select{font:inherit}
-button{cursor:pointer}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid rgba(98,211,208,.45);outline-offset:2px}
-.app{max-width:1180px;margin:auto;min-height:100vh;padding:26px 24px 110px}
-.topbar{height:76px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-bottom:24px}
-.icon-btn{border:0;background:transparent;color:white;font-size:25px;padding:10px;width:48px}
-.icon-btn:last-child{justify-self:end}
-.brand{text-align:center;font-family:Georgia,serif;font-size:clamp(30px,5vw,46px);font-weight:700;letter-spacing:2px;color:#f5ffff;text-shadow:0 0 18px rgba(98,211,208,.18)}
-.brand small{display:block;font:700 10px/1.4 Arial,sans-serif;letter-spacing:6px;color:var(--teal);margin-top:1px}
-.wallet{background:linear-gradient(120deg,#fff 0%,#f9ffff 100%);color:var(--ink);border:1px solid #b8e8e5;border-radius:34px;padding:28px 34px 30px;position:relative;overflow:hidden;box-shadow:0 16px 35px rgba(51,207,200,.08);min-height:275px}
-.wallet:after{content:"";position:absolute;width:420px;height:420px;border:38px solid rgba(98,211,208,.11);border-radius:50%;right:-50px;bottom:-300px;pointer-events:none}
-.wallet-head{display:flex;align-items:center;gap:18px;position:relative;z-index:1}
-.avatar{width:76px;height:76px;border-radius:24px;background:#e8fafa;border:1px solid #b4eeeb;display:grid;place-items:center;color:#25293b;font-size:30px;flex:none}
-.member{flex:1;min-width:0}
-.eyebrow{font-size:12px;letter-spacing:3px;font-weight:800;color:#398783}
-.member-name{font-size:clamp(22px,4vw,30px);font-weight:800;margin:7px 0 3px;overflow-wrap:anywhere}
-.handle{color:#788195;font-size:17px}
-.status{border:1px solid #e0e4e9;background:#f4f5f7;color:#596174;border-radius:30px;padding:12px 17px;font-size:12px;letter-spacing:2px;font-weight:800;white-space:nowrap}
-.funds{margin-top:34px;position:relative;z-index:1}
-.funds-label{font-size:13px;letter-spacing:3px;color:#9aa3b2;font-weight:800}
-.funds-row{display:flex;align-items:center;gap:12px;margin-top:4px}
-.fund-amount{font-size:clamp(42px,9vw,68px);font-weight:850;letter-spacing:-3px;line-height:1.2}
-.eye{border:1px solid #e6e9ee;background:white;border-radius:18px;width:58px;height:58px;color:var(--ink);font-size:22px}
-.quick-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:30px 0 44px}
-.quick{border:0;background:transparent;color:white;display:flex;align-items:center;flex-direction:column;gap:13px;font-weight:750;font-size:16px}
-.quick-icon{width:clamp(76px,13vw,112px);height:clamp(76px,13vw,112px);border-radius:50%;background:var(--teal);color:#173344;display:grid;place-items:center;font-size:39px;box-shadow:0 10px 25px rgba(98,211,208,.12);transition:transform .18s}
-.quick:hover .quick-icon{transform:translateY(-3px)}
-.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 4px 18px}
-.section-head h2{font-size:25px;margin:0}
-.section-head span{font-size:13px;color:var(--muted)}
-.plan-grid{display:flex!important;flex-flow:row nowrap!important;align-items:stretch;gap:16px;overflow-x:auto!important;overflow-y:hidden!important;padding:2px 2px 16px;scroll-snap-type:x mandatory;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x pan-y;cursor:grab}.plan-grid::-webkit-scrollbar{display:none}.plan-card{display:block;flex:0 0 calc((100% - 32px)/3);width:calc((100% - 32px)/3);min-width:280px;scroll-snap-align:start}.plan-grid:active{cursor:grabbing}
-.plan-card{border:1px solid #4a5268;border-radius:26px;overflow:hidden;background:linear-gradient(145deg,#252b40,#1c2132);box-shadow:var(--shadow)}
-.plan-top{padding:22px 22px 17px;position:relative;min-height:175px}
-.plan-top:after{content:"";position:absolute;width:170px;height:170px;border:18px solid rgba(98,211,208,.10);border-radius:50%;right:-80px;top:20px}
-.plan-name{font-size:23px;font-weight:850;position:relative;z-index:1}
-.plan-desc{color:var(--muted);font-size:13px;line-height:1.55;margin-top:10px;max-width:90%;position:relative;z-index:1}
-.plan-status{display:inline-flex;align-items:center;gap:7px;border:1px solid #50596d;border-radius:30px;padding:8px 12px;color:#c2cad8;font-size:12px;font-weight:700;margin-top:15px}
-.dot{width:8px;height:8px;border-radius:50%;background:#9ba6b7}
-.plan-stats{background:white;color:var(--ink)}
-.stat{padding:14px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e8ebef;font-size:13px;color:#737c8d;font-weight:650;gap:10px}
-.stat:last-child{border:0}
-.stat strong{font-size:16px;color:var(--ink);white-space:nowrap}
-.plan-footer{padding:15px 18px}
-.details-btn{width:100%;padding:12px;border-radius:13px;border:1px solid #4b566d;background:#2b3349;color:var(--teal);font-weight:750}
-.info-note{font-size:11px;line-height:1.6;color:#9da7b9;margin:22px 4px 0}
-.menu-fab{position:fixed;z-index:40;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);width:82px;height:82px;border-radius:50%;border:6px solid var(--teal);background:var(--bg);color:var(--teal);font-size:17px;font-weight:850;box-shadow:0 12px 35px rgba(0,0,0,.38),0 0 24px rgba(98,211,208,.16);transition:transform .24s cubic-bezier(.2,.8,.2,1),box-shadow .24s;touch-action:manipulation}
-.menu-fab:active{transform:translateX(-50%) scale(.92)}
-.menu-overlay{position:fixed;z-index:39;inset:0;background:rgba(8,11,22,.72);backdrop-filter:blur(12px);display:flex;align-items:stretch;justify-content:center;padding:env(safe-area-inset-top) 0 calc(0px + env(safe-area-inset-bottom));opacity:0;visibility:hidden;pointer-events:none;transition:opacity .28s ease,visibility .28s}
-.menu-overlay.open{opacity:1;visibility:visible;pointer-events:auto}
-.menu-sheet{position:relative;width:min(720px,100%);height:100%;max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:radial-gradient(ellipse at 100% 0%,#183b4b 0%,#20283b 40%,#171a2b 100%);padding:42px 30px 180px;transform:translateY(34px) scale(.985);opacity:.7;transition:transform .38s cubic-bezier(.18,.82,.22,1),opacity .28s ease;box-shadow:0 24px 70px rgba(0,0,0,.4)}
-.menu-overlay.open .menu-sheet{transform:translateY(0) scale(1);opacity:1}
-.menu-top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:24px;border-bottom:1px solid #39445a}
-.menu-kicker{font-size:11px;letter-spacing:3px;color:var(--teal);font-weight:900;margin-bottom:12px}
-.menu-heading h2{font-size:clamp(30px,7vw,46px);line-height:1.05;letter-spacing:-1.5px;margin:0}
-.menu-top-actions{display:flex;gap:12px}
-.menu-round{width:58px;height:58px;flex:0 0 58px;border-radius:50%;border:1px solid #4a586b;background:rgba(255,255,255,.045);color:#f5f7fb;font-size:25px}
-.menu-round.info{color:var(--teal);border-color:#168c91;box-shadow:inset 0 0 0 5px rgba(19,201,198,.08)}
-.menu-balance{display:flex;justify-content:space-between;align-items:center;padding:22px 4px;border-bottom:1px solid #39445a;color:#aab4c5;font-size:14px;font-weight:700}
-.menu-balance strong{color:white;font-family:monospace;font-size:17px}
-.menu-currency{margin:20px 0 22px;padding:12px 14px;border:1px solid #46516a;border-radius:24px;display:flex;align-items:center;justify-content:space-between;gap:12px;color:#aab4c5;font-size:13px}
-.currency-switch{display:flex;padding:4px;border-radius:22px;background:#252d40;gap:3px}
-.currency-switch button{border:0;border-radius:20px;padding:10px 14px;background:transparent;color:#aab4c5;font-weight:800}
-.currency-switch button.active{background:#12c9c6;color:#122338}
-.menu-section{background:rgba(14,16,29,.72);border:1px solid #343b50;border-radius:28px;padding:24px;margin:18px 0;box-shadow:0 12px 30px rgba(0,0,0,.12)}
-.menu-section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:18px;border-bottom:1px solid #343b50;margin-bottom:18px}
-.menu-section-head h3{font-size:25px;margin:0 0 5px}
-.menu-section-head p{font-size:13px;color:#8792a7;margin:0}
-.menu-live-dot{width:12px;height:12px;border-radius:50%;background:#13d6d0;box-shadow:0 0 15px #13d6d0;flex:0 0 12px}
-.menu-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 8px}
-.menu-item{border:0;background:transparent;color:#e7eaf2;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px;min-width:0;padding:10px 3px;border-radius:18px;font-size:12px;font-weight:700;transition:background .2s,transform .2s;touch-action:manipulation}
-.menu-item:active{background:rgba(98,211,208,.12);transform:scale(.94)}
-.menu-item-icon{width:82px;height:82px;border-radius:50%;display:grid;place-items:center;background:#282b3c;border:1px solid #393e50;color:#f5f7fb;font-size:29px;line-height:1}
-.menu-item.selected .menu-item-icon{border-color:#13c9c6;background:rgba(13,201,198,.12);color:#13d6d0;box-shadow:0 0 0 1px rgba(19,201,198,.18)}
-.menu-items.four{grid-template-columns:repeat(4,minmax(0,1fr))}
-.menu-items.four .menu-item-icon{width:68px;height:68px;font-size:25px}
-.menu-items.two{grid-template-columns:repeat(2,minmax(0,1fr));max-width:440px;margin:auto}
-.menu-items.two .menu-item-icon{width:76px;height:76px}
-.menu-close-hint{position:fixed;z-index:41;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);width:128px;height:128px;border-radius:50%;border:5px solid #12c9c6;background:#20283b;color:white;font-weight:900;line-height:1.1;box-shadow:0 0 0 12px rgba(18,201,198,.04);display:none}
-.menu-overlay.open .menu-close-hint{display:block;animation:menuPulse 2.2s ease-in-out infinite}
-@keyframes menuPulse{0%,100%{box-shadow:0 0 0 10px rgba(18,201,198,.04),0 0 18px rgba(18,201,198,.12)}50%{box-shadow:0 0 0 18px rgba(18,201,198,.025),0 0 30px rgba(18,201,198,.24)}}
-.menu-fab.is-open{opacity:0;pointer-events:none}
-@media(max-width:520px){.menu-sheet{padding:35px 20px 185px}.menu-round{width:50px;height:50px;flex-basis:50px}.menu-section{padding:19px 15px;border-radius:24px}.menu-item-icon{width:68px;height:68px}.menu-items{gap:12px 4px}.menu-items.four .menu-item-icon{width:58px;height:58px}.menu-section-head h3{font-size:23px}.menu-close-hint{width:116px;height:116px}}
-@media(max-width:850px){.plan-card{flex:0 0 78%;width:78%;min-width:0}}
-@media(max-width:600px){
- .app{padding:16px 16px 130px}
- .topbar{height:66px;margin-bottom:18px}
- .wallet{padding:24px 22px 25px;border-radius:30px;min-height:270px}
- .avatar{width:64px;height:64px;border-radius:20px}
- .status{padding:10px 12px;font-size:10px;letter-spacing:1px}
- .funds{margin-top:38px}
- .quick-actions{gap:5px;margin:28px 0 40px}
- .quick{font-size:14px;gap:10px}
- .quick-icon{width:clamp(72px,19vw,94px);height:clamp(72px,19vw,94px);font-size:32px}
- .section-head h2{font-size:22px}
- .plan-card{flex:0 0 88%;width:88%;min-width:0}
- .plan-top{min-height:155px}
- .menu-fab{width:82px;height:82px;bottom:calc(18px + env(safe-area-inset-bottom))}
- .menu-grid{grid-template-columns:repeat(3,1fr);gap:9px}
- .menu-link{min-height:92px;font-size:12px}
-}
-
-/* Modal windows: hidden until the matching action is tapped. */
-.modal-backdrop{
-  position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;
-  padding:18px;background:rgba(5,8,18,.78);backdrop-filter:blur(8px);
-  overflow-y:auto;overscroll-behavior:contain;
-}
-.modal-backdrop.open{display:flex;animation:modalFade .2s ease both}
-.modal{
-  width:min(100%,620px);max-height:min(88vh,900px);overflow-y:auto;
-  background:#f8fafc;color:#202638;border-radius:26px;padding:24px;
-  box-shadow:0 24px 80px rgba(0,0,0,.42);animation:modalRise .24s cubic-bezier(.2,.8,.2,1) both;
-}
-.modal-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:12px}
-.modal-head h2{margin:0;font-size:clamp(23px,5vw,30px);color:#202638}
-.modal-head .close{width:42px;height:42px;border:0;border-radius:50%;background:#edf0f4;color:#596273;font-size:27px}
-.modal .muted{color:#687386;line-height:1.55}
-.modal-panel{margin-top:22px;padding:20px;border-radius:22px;background:#202638;color:#fff}
-.modal-panel h3{margin:0 0 14px;font-size:20px}
-.modal-panel p{line-height:1.55;color:#c1cada}
-.choice{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;padding:16px;border:1px solid #465166;border-radius:15px;background:#2b3448;color:#fff;text-align:left;font-weight:700}
-.choice small{display:block;margin-left:auto;color:#aeb9ca;font-weight:500;text-align:right}
-.modal .primary{border:0;border-radius:13px;padding:13px 20px;background:var(--teal);color:#152338;font-weight:800}
-@keyframes modalFade{from{opacity:0}to{opacity:1}}
-@keyframes modalRise{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
-
-
-@media(max-width:700px){
- .app{padding:16px 16px 120px}
- .wallet{padding:24px 22px 26px;min-height:250px;border-radius:28px}
- .wallet-head{gap:12px;flex-wrap:wrap}
- .avatar{width:64px;height:64px;border-radius:20px}
- .status{padding:9px 11px;font-size:10px;letter-spacing:1px}
- .quick-actions{gap:6px;margin:24px 0 36px}
- .quick{font-size:14px;gap:10px}
- .quick-icon{width:clamp(68px,18vw,92px);height:clamp(68px,18vw,92px);font-size:32px}
- .section-head h2{font-size:23px}
- .plan-card{flex:0 0 min(88%,390px);width:min(88%,390px);min-width:0}
- .plan-top{min-height:180px;padding:22px 20px 18px}
- .menu-sheet{padding:28px 18px calc(145px + env(safe-area-inset-bottom))}
- .menu-heading h2{font-size:32px}
- .menu-round{width:48px;height:48px;flex-basis:48px}
- .menu-items{gap:14px 8px}
- .menu-item{font-size:12px}
- .menu-item-icon{width:64px;height:64px}
- .menu-close-hint{bottom:calc(20px + env(safe-area-inset-bottom))}
- .modal{padding:20px;border-radius:22px}
-}
+:root{--bg:#24283b;--bg2:#191d2d;--panel:#20263a;--panel2:#2b3045;--teal:#62d3d0;--teal2:#18c9c5;--ink:#202638;--muted:#98a2b5;--line:#e3e7ed;--soft:#f6f8fa;--danger:#d95f70;--success:#238b70;--shadow:0 18px 45px rgba(0,0,0,.2)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}body{margin:0;background:var(--bg);color:#fff;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(98,211,208,.5);outline-offset:2px}button:disabled{opacity:.45;cursor:not-allowed}.app{max-width:1180px;min-height:100vh;margin:auto;padding:20px 22px 120px}.topbar{height:70px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-bottom:22px}.icon-btn{border:0;background:transparent;color:#fff;font-size:25px;padding:10px;width:48px}.icon-btn:last-child{justify-self:end}.brand{text-align:center;font:700 clamp(30px,5vw,45px)/1 Georgia,serif;letter-spacing:2px}.brand small{display:block;font:800 10px/1.5 Arial,sans-serif;letter-spacing:6px;color:var(--teal);margin-top:5px}.page{display:none!important;animation:enter .22s ease}.page.active{display:block!important}@keyframes enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.wallet{background:linear-gradient(120deg,#fff,#f7ffff);color:var(--ink);border:1px solid #b8e8e5;border-radius:30px;padding:26px 30px;min-height:255px;box-shadow:0 16px 35px rgba(51,207,200,.08);position:relative;overflow:hidden}.wallet:after{content:"";position:absolute;width:400px;height:400px;border:35px solid rgba(98,211,208,.1);border-radius:50%;right:-60px;bottom:-300px;pointer-events:none}.wallet-head{display:flex;align-items:center;gap:16px;position:relative;z-index:1}.avatar{width:68px;height:68px;border-radius:21px;background:#e8fafa;border:1px solid #b4eeeb;display:grid;place-items:center;color:#25293b;font-size:28px}.member{flex:1;min-width:0}.eyebrow{font-size:11px;letter-spacing:2.5px;font-weight:850;color:#398783}.member-name{font-size:clamp(21px,4vw,29px);font-weight:850;margin:6px 0 2px;overflow-wrap:anywhere}.handle{color:#788195;font-size:15px}.status{border:1px solid #e0e4e9;background:#f4f5f7;color:#596174;border-radius:30px;padding:10px 14px;font-size:11px;letter-spacing:1.4px;font-weight:850;white-space:nowrap}.funds{margin-top:28px;position:relative;z-index:1}.funds-label{font-size:12px;letter-spacing:2.5px;color:#9aa3b2;font-weight:850}.funds-row{display:flex;align-items:center;gap:12px;margin-top:3px}.fund-amount{font-size:clamp(40px,8vw,64px);font-weight:900;letter-spacing:-2px;line-height:1.2}.eye{border:1px solid #e6e9ee;background:white;border-radius:15px;width:48px;height:48px;color:var(--ink);font-size:20px}.quick-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:27px 0 40px}.quick{border:0;background:transparent;color:white;display:flex;align-items:center;flex-direction:column;gap:10px;font-weight:750;font-size:15px}.quick-icon{width:clamp(70px,12vw,102px);height:clamp(70px,12vw,102px);border-radius:50%;background:var(--teal);color:#173344;display:grid;place-items:center;font-size:34px;box-shadow:0 10px 25px rgba(98,211,208,.12);transition:transform .18s}.quick:hover .quick-icon{transform:translateY(-3px)}.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 4px 17px}.section-head h2{font-size:24px;margin:0}.section-head span{font-size:12px;color:var(--muted)}.plan-grid{display:flex;flex-flow:row nowrap;align-items:stretch;gap:16px;overflow-x:auto;padding:2px 2px 16px;scroll-snap-type:x mandatory;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;scrollbar-width:none}.plan-grid::-webkit-scrollbar{display:none}.plan-card{flex:0 0 min(360px,86%);scroll-snap-align:start;border:1px solid #4a5268;border-radius:24px;overflow:hidden;background:linear-gradient(145deg,#252b40,#1c2132);box-shadow:var(--shadow)}.plan-top{padding:21px;min-height:154px;position:relative}.plan-top:after{content:"";position:absolute;width:160px;height:160px;border:17px solid rgba(98,211,208,.1);border-radius:50%;right:-75px;top:20px}.plan-name,.plan-desc,.plan-status{position:relative;z-index:1}.plan-name{font-size:22px;font-weight:850}.plan-desc{font-size:13px;color:var(--muted);line-height:1.5;margin-top:9px;max-width:90%}.plan-status{display:inline-flex;align-items:center;gap:7px;border:1px solid #50596d;border-radius:30px;padding:7px 11px;color:#c2cad8;font-size:11px;font-weight:750;margin-top:13px}.dot{width:8px;height:8px;border-radius:50%;background:#9ba6b7}.plan-stats{background:#fff;color:var(--ink)}.stat{padding:12px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e8ebef;font-size:12px;color:#737c8d;font-weight:650;gap:10px}.stat strong{font-size:14px;color:var(--ink);white-space:nowrap}.plan-footer{padding:14px 16px}.details-btn,.secondary{width:100%;padding:12px;border-radius:12px;border:1px solid #4b566d;background:#2b3349;color:var(--teal);font-weight:800}.info-note{font-size:11px;line-height:1.6;color:#9da7b9;margin:20px 4px}.menu-fab{position:fixed;z-index:40;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);width:78px;height:78px;border-radius:50%;border:5px solid var(--teal);background:var(--bg);color:var(--teal);font-size:16px;font-weight:850;box-shadow:0 12px 35px rgba(0,0,0,.38);transition:transform .2s}.menu-fab:active{transform:translateX(-50%) scale(.94)}.menu-overlay{position:fixed;z-index:39;inset:0;background:rgba(8,11,22,.76);backdrop-filter:blur(12px);display:flex;justify-content:center;opacity:0;visibility:hidden;pointer-events:none;transition:.25s}.menu-overlay.open{opacity:1;visibility:visible;pointer-events:auto}.menu-sheet{width:min(720px,100%);height:100%;overflow-y:auto;background:radial-gradient(ellipse at 100% 0%,#183b4b,#20283b 40%,#171a2b);padding:35px 24px 130px;transform:translateY(25px);transition:.3s}.menu-overlay.open .menu-sheet{transform:none}.menu-top{display:flex;justify-content:space-between;gap:12px;padding-bottom:20px;border-bottom:1px solid #39445a}.menu-kicker{font-size:10px;letter-spacing:3px;color:var(--teal);font-weight:900;margin-bottom:10px}.menu-heading h2{font-size:clamp(28px,7vw,42px);margin:0}.menu-round{width:48px;height:48px;border-radius:50%;border:1px solid #4a586b;background:#ffffff0b;color:#fff;font-size:24px}.menu-balance{display:flex;justify-content:space-between;padding:20px 3px;border-bottom:1px solid #39445a;color:#aab4c5;font-size:13px}.menu-balance strong{color:#fff;font-family:monospace}.menu-section{background:#0e101dbb;border:1px solid #343b50;border-radius:24px;padding:20px;margin:17px 0}.menu-section-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:15px;border-bottom:1px solid #343b50;margin-bottom:14px}.menu-section-head h3{font-size:22px;margin:0 0 4px}.menu-section-head p{font-size:12px;color:#8792a7;margin:0}.menu-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 6px}.menu-items.two{grid-template-columns:repeat(2,minmax(0,1fr));max-width:420px;margin:auto}.menu-items.four{grid-template-columns:repeat(4,minmax(0,1fr))}.menu-item{border:0;background:transparent;color:#e7eaf2;display:flex;flex-direction:column;align-items:center;gap:9px;padding:9px 2px;border-radius:16px;font-size:11px;font-weight:750}.menu-item:active{background:#62d3d01f}.menu-item-icon{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;background:#282b3c;border:1px solid #393e50;color:#f5f7fb;font-size:25px}.menu-item:hover .menu-item-icon{border-color:var(--teal);color:var(--teal)}
+.content-card{background:#fff;color:var(--ink);border-radius:24px;padding:22px;margin:15px 0;box-shadow:var(--shadow)}.content-card h3{margin:0 0 10px;font-size:20px}.muted{color:#778195;line-height:1.55}.primary{border:0;border-radius:13px;padding:14px 18px;background:var(--teal);color:#14283b;font-weight:850}.primary.block,.secondary.block{width:100%;display:block}.secondary.light{background:#fff;color:var(--ink);border:1px solid #dce2ea}.field{display:block;margin:15px 0;color:#6f7a8d;font-size:11px;letter-spacing:1px;font-weight:850;text-transform:uppercase}.field input,.field select,.field textarea,.input{display:block;width:100%;margin-top:8px;padding:14px;border:1px solid #dfe4ea;border-radius:13px;background:#fff;color:var(--ink);font-size:15px;letter-spacing:normal;text-transform:none}.field textarea{min-height:90px;resize:vertical}.field input[type=file]{font-size:13px}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.pill{display:inline-flex;padding:6px 10px;border-radius:30px;background:#e8f8f5;color:#247b68;font-size:11px;font-weight:850}.notice{padding:13px 15px;border-radius:13px;background:#fff8e9;color:#8a5217;border:1px solid #f5e6bd;line-height:1.5;font-size:13px;margin:14px 0}.dark-panel{background:#222638;color:#fff;border-radius:22px;padding:19px;margin:15px 0}.dark-panel h3{margin:0 0 8px}.dark-panel p{color:#aab4c5;font-size:13px;line-height:1.5}.choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.choice{border:1px solid #454d62;border-radius:12px;background:#2b3045;color:#dce4ef;padding:13px 10px;font-weight:800}.choice.active{background:var(--teal);color:#16283b;border-color:var(--teal)}.method-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px;border:1px solid #454d62;border-radius:14px;background:#2b3045;color:#fff;text-align:left;width:100%;margin-top:10px}.method-row small{display:block;color:#aab4c5;margin-top:4px}.qr-preview{max-width:220px;max-height:220px;object-fit:contain;display:block;margin:12px auto;background:#fff;border-radius:12px;padding:8px}.copy-row{display:flex;gap:8px;align-items:center}.copy-row input{flex:1;min-width:0}.copy-btn{border:1px solid #dce2ea;background:#fff;color:#278d8b;border-radius:12px;padding:12px}.data-list{display:grid;gap:9px}.data-row{display:flex;justify-content:space-between;gap:12px;padding:13px;border-bottom:1px solid #edf0f3;color:#596477;font-size:13px}.data-row strong{color:var(--ink);text-align:right;overflow-wrap:anywhere}.table-wrap{overflow-x:auto}.table{width:100%;border-collapse:collapse;color:var(--ink);font-size:12px;min-width:520px}.table th,.table td{padding:11px 9px;border-bottom:1px solid #e8edf1;text-align:left;vertical-align:top}.table th{color:#758095;font-size:10px;text-transform:uppercase;letter-spacing:.8px}.small-btn{border:0;border-radius:9px;padding:8px 10px;background:#e8f8f5;color:#207a68;font-weight:800;font-size:11px;margin:2px}.small-btn.danger{background:#fff0f1;color:#b33d50}.empty{padding:22px;text-align:center;color:#8993a4;background:#f7f9fb;border-radius:14px;font-size:13px}.modal-backdrop{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:14px;background:#050812c9;backdrop-filter:blur(8px)}.modal-backdrop.open{display:flex;animation:fade .18s}.modal{width:min(100%,680px);max-height:90dvh;overflow-y:auto;background:#f8fafc;color:var(--ink);border-radius:26px;padding:22px;box-shadow:0 24px 80px #0007}.modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.modal-head h2{margin:0;font-size:26px}.close{width:42px;height:42px;border:0;border-radius:50%;background:#edf0f4;color:#596273;font-size:26px}.modal-sub{color:#778195;line-height:1.5;margin:0 0 18px}.toast{position:fixed;z-index:100;left:50%;bottom:112px;transform:translate(-50%,15px);background:#fff;color:#202638;border-radius:14px;padding:12px 17px;box-shadow:0 12px 35px #0004;font-size:13px;font-weight:750;opacity:0;pointer-events:none;transition:.2s;max-width:calc(100% - 32px);text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}.projection{background:#222638;color:#fff;border-radius:24px;padding:22px;margin:18px 0}.projection-head{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #40465a;padding-bottom:14px;margin-bottom:12px}.projection-line{display:flex;justify-content:space-between;gap:12px;padding:9px 0;color:#aab4c5}.projection-line strong{color:#fff}.projection-total{border-top:1px solid #40465a;margin-top:8px;padding-top:15px;font-size:18px}.projection-total strong{font-size:27px;color:var(--teal)}.ref-hero{background:radial-gradient(circle at 90% 5%,#12616b,#20283b 55%);border-radius:26px;padding:25px;margin:10px 0 18px}.ref-hero h2{font-size:30px;margin:15px 0 8px}.ref-rates{padding:15px;border:1px solid #ffffff2c;border-radius:16px;margin-top:20px;color:#d8e0ec}.ref-rates strong{display:block;margin-top:8px;font-size:20px;letter-spacing:2px}.admin-tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px}.admin-tab{white-space:nowrap;border:1px solid #dce2ea;border-radius:30px;padding:10px 14px;background:#fff;color:#596477;font-weight:800;font-size:12px}.admin-tab.active{background:#222638;color:var(--teal);border-color:#222638}.hidden{display:none!important}
+@media(max-width:650px){.app{padding:13px 14px 115px}.topbar{height:62px;margin-bottom:17px}.wallet{padding:22px 19px;border-radius:26px;min-height:235px}.wallet-head{gap:11px;flex-wrap:wrap}.avatar{width:58px;height:58px}.status{margin-left:auto;padding:8px 10px;font-size:9px}.funds{margin-top:27px}.quick-actions{gap:4px;margin:23px 0 34px}.quick{font-size:13px}.quick-icon{width:clamp(65px,18vw,88px);height:clamp(65px,18vw,88px);font-size:29px}.section-head h2{font-size:21px}.menu-sheet{padding:27px 16px 120px}.menu-section{padding:17px 12px}.menu-item-icon{width:59px;height:59px;font-size:23px}.menu-items.four{grid-template-columns:repeat(3,minmax(0,1fr))}.content-card{padding:18px;border-radius:20px}.grid2{grid-template-columns:1fr}.modal{padding:18px;border-radius:22px}.modal-head h2{font-size:23px}.choice-grid{gap:7px}.choice{font-size:13px;padding:12px 6px}.fund-amount{font-size:42px}}
 </style>
 </head>
 <body>
 <div class="app">
-  <header class="topbar">
-    <button class="icon-btn" aria-label="Profile" onclick="openPage('profile')">♙</button>
-    <div class="brand">TRADAX<small>TRADING HUB</small></div>
-    <button class="icon-btn" aria-label="Notifications" onclick="notify('No new notifications.')">♧</button>
-  </header>
-
-  <main>
-    <section class="page active" id="home">
-      <article class="wallet">
-        <div class="wallet-head">
-          <div class="avatar">♜</div>
-          <div class="member">
-            <div class="eyebrow">MEMBER WALLET</div>
-            <div class="member-name" id="memberName">Member Name</div>
-            <div class="handle" id="memberHandle">@member</div>
-          </div>
-          <div class="status">● INACTIVE</div>
-        </div>
-        <div class="funds">
-          <div class="funds-label">AVAILABLE FUNDS</div>
-          <div class="funds-row">
-            <div class="fund-amount" id="fundAmount">₱0.00</div>
-            <button class="eye" id="toggleFunds" aria-label="Hide balance" onclick="toggleBalance()">◉</button>
-          </div>
-        </div>
-      </article>
-
-      <div class="quick-actions">
-        <button class="quick" onclick="openModal('depositModal')"><span class="quick-icon">＋</span><span>Deposit</span></button>
-        <button class="quick" onclick="openModal('withdrawModal')"><span class="quick-icon">↗</span><span>Withdraw</span></button>
-        <button class="quick" onclick="openPage('referral')"><span class="quick-icon">♧</span><span>Invite</span></button>
-        <button class="quick" onclick="openPage('plans')"><span class="quick-icon">♜</span><span>Trade</span></button>
-      </div>
-
-      <div class="section-head"><h2>Trading Plans</h2><span>Swipe to explore →</span></div>
-      <div class="plan-grid" id="homePlans"></div>
-      <p class="info-note">TRADAX preview interface. Balances, plan figures, and activity shown here are sample display data only. This page does not process deposits, withdrawals, or trades and does not promise investment returns.</p>
-    </section>
-
-    <section class="page" id="plans">
-      <div class="section-head"><h2>Trading Plans</h2><span>Swipe to explore →</span></div>
-      <div class="plan-grid" id="allPlans"></div>
-      <p class="info-note">Plan descriptions and percentages are editable display settings. Any financial product, rate, or offer must be independently verified and properly disclosed before being presented to members.</p>
-    </section>
-
-    <section class="page" id="walletPage">
-      <div class="section-head"><h2>My Wallet</h2></div>
-      <div class="content-card"><div class="eyebrow">AVAILABLE FUNDS</div><div class="fund-amount">₱0.00</div><p class="muted">This is a visual preview. No real funds are held or processed by this demo.</p></div>
-      <div class="content-card"><h3>Wallet actions</h3><button class="primary" onclick="openModal('depositModal')">Deposit</button> <button class="secondary" onclick="openModal('withdrawModal')">Withdraw</button></div>
-    </section>
-
-    <section class="page" id="transactions">
-      <div class="section-head"><h2>Transactions</h2></div>
-      <div class="content-card"><h3>Recent activity</h3><p class="muted">No transactions to display in this demo.</p></div>
-    </section>
-
-    <section class="page" id="referral">
-      <div class="section-head"><h2>Referral Center</h2></div>
-      <div class="content-card"><h3>Invite friends</h3><p class="muted">Your referral link will appear here once connected to a member database.</p><label class="field">Referral link<input id="refLink" value="https://example.com/invite/demo" readonly></label><button class="primary" onclick="copyReferral()">Copy invite link</button></div>
-    </section>
-
-    <section class="page" id="profile">
-      <div class="section-head"><h2>My Profile</h2></div>
-      <div class="content-card"><h3>Member details</h3><label class="field">Display name<input value="Member Name"></label><label class="field">Username<input value="@member"></label><p class="muted">Profile editing is a front-end preview only.</p></div>
-    </section>
-
-    <section class="page" id="training">
-      <div class="section-head"><h2>Training Hub</h2><span>Learning center</span></div>
-      <div class="content-card"><h3>Zoom Meeting</h3><p class="muted">Meeting links and session access will appear here when configured by the administrator.</p><button class="primary" onclick="notify('No live session is currently configured.')">View live session</button></div>
-      <div class="content-card"><h3>Schedule &amp; Topics</h3><p class="muted">Training schedules, topics, and learning materials will be posted here.</p></div>
-    </section>
-    <section class="page" id="support">
-      <div class="section-head"><h2>Account &amp; Support</h2></div>
-      <div class="content-card"><h3>Support</h3><p class="muted">Support contact details can be configured by the administrator.</p></div>
-      <div class="content-card"><h3>Help Center</h3><p class="muted">Guides and frequently asked questions will appear here.</p></div>
-      <div class="content-card"><h3>Privacy &amp; Terms</h3><p class="muted">Review the applicable privacy notice and terms before using any live service.</p></div>
-    </section>
-
-    <section class="page" id="admin">
-      <div class="section-head"><h2>Admin Panel</h2><span>Local preview editor</span></div>
-      <div class="content-card">
-        <h3>Edit trading plans</h3>
-        <p class="muted">Changes are saved in this browser using local storage. They are not shared with other members or connected to a server yet.</p>
-        <label class="field">Select plan<select id="adminPlan" onchange="loadPlanEditor()"></select></label>
-        <label class="field">Plan name<input id="editName" maxlength="40"></label>
-        <label class="field">Plan description<input id="editDesc" maxlength="120"></label>
-        <label class="field">Display rate / headline<input id="editRate" maxlength="30"></label>
-        <label class="field">Term / schedule<input id="editTerm" maxlength="60"></label>
-        <label class="field">Status<select id="editStatus"><option>Inactive</option><option>Active</option></select></label>
-        <button class="primary" onclick="savePlan()">Save plan changes</button>
-        <button class="secondary" onclick="resetPlans()">Reset sample plans</button>
-      </div>
-    </section>
-  </main>
-</div>
-
-<button class="menu-fab" id="menuFab" aria-label="Open menu" aria-expanded="false" onclick="toggleMenu()">Menu</button>
-<div class="menu-overlay" id="menuOverlay" onclick="menuBackdrop(event)">
-  <div class="menu-sheet">
-    <div class="menu-top">
-      <div class="menu-heading"><div class="menu-kicker">MEMBER CONTROL CENTER</div><h2>What do you need?</h2></div>
-      <div class="menu-top-actions">
-        <button class="menu-round info" onclick="notify('Member control center')">ⓘ</button>
-        <button class="menu-round" aria-label="Close menu" onclick="toggleMenu(false)">×</button>
-      </div>
-    </div>
-    <div class="menu-balance"><span>▣　Total balance</span><strong id="menuBalance">₱0.00</strong></div>
-    <div class="menu-currency"><span>Display amounts in</span><div class="currency-switch"><button class="active" id="phpCurrency" onclick="setCurrency('PHP')">PHP ₱</button><button id="usdCurrency" onclick="setCurrency('USD')">USD</button></div></div>
-
-    <section class="menu-section">
-      <div class="menu-section-head"><div><h3>Transact</h3><p>Move funds and manage activity</p></div><span class="menu-live-dot"></span></div>
-      <div class="menu-items">
-        <button class="menu-item" onclick="toggleMenu(false);openModal('depositModal')"><span class="menu-item-icon">↓</span>Deposit</button>
-        <button class="menu-item" onclick="toggleMenu(false);openModal('withdrawModal')"><span class="menu-item-icon">↑</span>Withdraw</button>
-        <button class="menu-item" onclick="menuGo('plans')"><span class="menu-item-icon">↗</span>Trade</button>
-        <button class="menu-item" onclick="menuGo('transactions')"><span class="menu-item-icon">◷</span>Transactions</button>
-        <button class="menu-item" onclick="menuGo('referral')"><span class="menu-item-icon">♧</span>Referrals</button>
-        <button class="menu-item selected" onclick="menuGo('home')"><span class="menu-item-icon">▦</span>Dashboard</button>
-      </div>
-    </section>
-
-    <section class="menu-section">
-      <div class="menu-section-head"><div><h3>My Trade</h3><p>View your trade history by strategy</p></div><span style="color:var(--teal);font-size:25px">↗</span></div>
-      <div class="menu-items three">
-        <button class="menu-item" onclick="menuGo('plans')"><span class="menu-item-icon">↗</span>Scalp Trade</button>
-        <button class="menu-item" onclick="menuGo('plans')"><span class="menu-item-icon">↗</span>Intra Trade</button>
-        <button class="menu-item" onclick="menuGo('plans')"><span class="menu-item-icon">↗</span>Swing Trade</button>
-      </div>
-    </section>
-
-    <section class="menu-section">
-      <div class="menu-section-head"><div><h3>Training Hub</h3><p>Join sessions and review learning topics</p></div><span class="menu-live-dot"></span></div>
-      <div class="menu-items two">
-        <button class="menu-item" onclick="menuGo('training')"><span class="menu-item-icon">▣</span>Zoom Meeting</button>
-        <button class="menu-item" onclick="menuGo('training')"><span class="menu-item-icon">▦</span>Schedule &amp; Topics</button>
-      </div>
-    </section>
-
-    <section class="menu-section">
-      <div class="menu-section-head"><div><h3>Account &amp; support</h3><p>Settings, help, and policies</p></div></div>
-      <div class="menu-items four">
-        <button class="menu-item" onclick="menuGo('profile')"><span class="menu-item-icon">⚙</span>Settings</button>
-        <button class="menu-item" onclick="menuGo('support')"><span class="menu-item-icon">☏</span>Support</button>
-        <button class="menu-item" onclick="menuGo('support')"><span class="menu-item-icon">ⓘ</span>Help Center</button>
-        <button class="menu-item" onclick="menuGo('support')"><span class="menu-item-icon">♢</span>Privacy</button>
-        <button class="menu-item" onclick="menuGo('support')"><span class="menu-item-icon">▤</span>Terms</button>
-        <button class="menu-item" onclick="menuGo('admin')"><span class="menu-item-icon">⚙</span>Admin</button>
-      </div>
-    </section>
-  </div>
-  <button class="menu-close-hint" onclick="toggleMenu(false)">Tap to<br>Close</button>
-</div>
-
-<div class="modal-backdrop" id="depositModal" onclick="backdropClose(event,'depositModal')">
-  <div class="modal">
-    <div class="modal-head"><h2>Deposit Funds</h2><button class="close" onclick="closeModal('depositModal')">×</button></div>
-    <p class="muted">Choose a method to view the demo flow.</p>
-    <div class="modal-panel">
-      <h3>Select deposit method</h3>
-      <button class="choice" onclick="notify('Demo only: payment provider is not connected.')">▣　Instant Deposit <small>GCash · Maya · GoTyme · QRPh</small></button>
-      <button class="choice" onclick="notify('Demo only: manual payment is not connected.')">▤　Manual Deposit</button>
-      <button class="choice" onclick="notify('Demo only: crypto payments are not connected.')">◇　USDT</button>
-    </div>
-  </div>
-</div>
-<div class="modal-backdrop" id="withdrawModal" onclick="backdropClose(event,'withdrawModal')">
-  <div class="modal">
-    <div class="modal-head"><h2>Withdraw Funds</h2><button class="close" onclick="closeModal('withdrawModal')">×</button></div>
-    <p class="muted">Withdrawal is not enabled in this visual demo.</p>
-    <div class="modal-panel"><p>No real funds or payout requests can be submitted from this page.</p><button class="primary" onclick="closeModal('withdrawModal')">Got it</button></div>
-  </div>
-</div>
-<div class="modal-backdrop" id="planDetailsModal" onclick="backdropClose(event,'planDetailsModal')">
-  <div class="modal">
-    <div class="modal-head"><h2 id="detailTitle">Plan details</h2><button class="close" onclick="closeModal('planDetailsModal')">×</button></div>
-    <p class="muted" id="detailDescription"></p>
-    <div class="modal-panel">
-      <h3>Plan overview</h3>
-      <p><strong>Status:</strong> <span id="detailStatus">Inactive</span></p>
-      <p><strong>Display figure:</strong> <span id="detailRate">—</span></p>
-      <p><strong>Term:</strong> <span id="detailTerm">—</span></p>
-      <p class="muted">Preview information only. This interface does not execute trades, hold funds, or guarantee returns. Verify any real financial product and its risks independently.</p>
-    </div>
-  </div>
-</div>
-<div class="toast" id="toast"></div>
-
+<header class="topbar"><button class="icon-btn" aria-label="Profile" onclick="go('profile')">♙</button><div class="brand">TRADAX<small>TRADING HUB</small></div><button class="icon-btn" aria-label="Notifications" onclick="showToast('No new notifications.')">♧</button></header>
+<main>
+<section class="page active" id="home">
+ <article class="wallet"><div class="wallet-head"><div class="avatar">♜</div><div class="member"><div class="eyebrow">MEMBER WALLET</div><div class="member-name" id="memberName">Member Name</div><div class="handle" id="memberHandle">@member</div></div><div class="status" id="memberStatus">● INACTIVE</div></div><div class="funds"><div class="funds-label">AVAILABLE FUNDS</div><div class="funds-row"><div class="fund-amount" id="fundAmount">₱0.00</div><button class="eye" id="toggleFunds" onclick="toggleBalance()" aria-label="Hide balance">◉</button></div></div></article>
+ <div class="quick-actions"><button class="quick" onclick="openDeposit()"><span class="quick-icon">↓</span><span>Deposit</span></button><button class="quick" onclick="openWithdraw()"><span class="quick-icon">↑</span><span>Withdraw</span></button><button class="quick" onclick="go('referral')"><span class="quick-icon">♧</span><span>Invite</span></button><button class="quick" onclick="go('plans')"><span class="quick-icon">↗</span><span>Trade</span></button></div>
+ <div class="section-head"><h2>Trading Plans</h2><span>Swipe to explore →</span></div><div class="plan-grid" id="homePlans"></div><p class="info-note">TRADAX demonstration interface. Figures are illustrative only and are not a promise or guarantee of profit. Deposit and withdrawal requests in this version are locally recorded for testing; no payment provider or bank is connected.</p>
+</section>
+<section class="page" id="plans"><div class="section-head"><h2>Trading Plans</h2><span>Swipe to explore →</span></div><div class="plan-grid" id="allPlans"></div><div class="content-card"><h3>My active trades</h3><div id="myTrades"></div></div></section>
+<section class="page" id="walletPage"><div class="section-head"><h2>My Wallet</h2></div><div class="content-card"><div class="eyebrow">AVAILABLE FUNDS</div><div class="fund-amount" id="walletBalance">₱0.00</div><p class="muted">Available demo balance. Only approved test deposits are credited.</p><div class="grid2"><button class="primary" onclick="openDeposit()">↓ Deposit</button><button class="secondary light" onclick="openWithdraw()">↑ Withdraw</button></div></div><div class="content-card"><h3>Wallet summary</h3><div class="data-list" id="walletSummary"></div></div></section>
+<section class="page" id="transactions"><div class="section-head"><h2>Transactions</h2></div><div class="content-card"><div id="transactionList"></div></div></section>
+<section class="page" id="referral"><div class="ref-hero"><span class="pill">♧ MEMBER REFERRAL DESK</span><h2>Referral Structure</h2><p>Invite people using your unique code. Referral rewards are displayed according to the configured program rules and are not guaranteed income.</p><div class="ref-rates">Five-level reward settings<strong id="refRateDisplay">5% · 3% · 3% · 2% · 2%</strong></div></div><div class="content-card"><h2>Your Unique Invite Link</h2><p class="muted">Share this link to identify sign-ups attributed to your referral code.</p><div class="copy-row"><input id="refLink" class="input" readonly><button class="copy-btn" onclick="copyValue('refLink')">Copy</button></div><label class="field">Your referral code<div class="copy-row"><input id="refCode" class="input" readonly><button class="copy-btn" onclick="copyValue('refCode')">Copy</button></div></label></div><div class="content-card"><div class="section-head"><h2>Referral Overview</h2><span class="pill">Demo data</span></div><div class="data-list" id="refOverview"></div></div></section>
+<section class="page" id="profile"><div class="section-head"><h2>My Profile</h2></div><div class="content-card"><h3>Member details</h3><label class="field">Display name<input id="profileName" maxlength="60"></label><label class="field">Username<input id="profileUsername" maxlength="40"></label><label class="field">Email (optional)<input id="profileEmail" type="email" maxlength="100"></label><button class="primary block" onclick="saveProfile()">Save profile</button></div><div class="content-card"><h3>Security</h3><p class="muted">Set a withdrawal PIN before creating a withdrawal request. This local demo does not provide production-grade account security.</p><button class="secondary light block" onclick="openPinSetup()">Set / Change Withdrawal PIN</button></div></section>
+<section class="page" id="training"><div class="section-head"><h2>Training Hub</h2></div><div class="content-card"><h3 id="trainingTitle">Training resources</h3><p class="muted" id="trainingText">Training details will be published here by the administrator.</p></div></section>
+<section class="page" id="support"><div class="section-head"><h2>Account &amp; Support</h2></div><div class="content-card"><h3>Support</h3><p class="muted" id="supportText">Contact the administrator for assistance.</p></div><div class="content-card"><h3>Important information</h3><p class="muted">Review all terms, fees, risks, privacy notices and applicable regulatory requirements before using any financial service.</p></div></section>
+<section class="page" id="admin"><div class="section-head"><h2>Admin Panel</h2><span class="pill">Local demo editor</span></div><div class="notice">Admin settings and records are saved only in this browser. This is not secure multi-user administration. Connect a protected backend before using with real members or money.</div><div class="admin-tabs"><button class="admin-tab active" onclick="adminTab('plansAdmin',this)">Plans</button><button class="admin-tab" onclick="adminTab('paymentsAdmin',this)">Payments</button><button class="admin-tab" onclick="adminTab('limitsAdmin',this)">Limits</button><button class="admin-tab" onclick="adminTab('refAdmin',this)">Referral</button><button class="admin-tab" onclick="adminTab('requestsAdmin',this)">Requests</button><button class="admin-tab" onclick="adminTab('generalAdmin',this)">General</button></div>
+ <div id="plansAdmin" class="admin-pane"><div class="content-card"><h3>Edit trading plans</h3><label class="field">Select plan<select id="adminPlan" onchange="loadPlanEditor()"></select></label><label class="field">Plan name<input id="editName" maxlength="40"></label><label class="field">Description<input id="editDesc" maxlength="180"></label><div class="grid2"><label class="field">Illustrative rate (%)<input id="editRate" type="number" min="0" max="100" step="0.1"></label><label class="field">Term (days)<input id="editTerm" type="number" min="1" max="3650"></label></div><label class="field">Status<select id="editStatus"><option>Inactive</option><option>Active</option></select></label><button class="primary" onclick="savePlan()">Save plan</button></div></div>
+ <div id="paymentsAdmin" class="admin-pane hidden"><div class="content-card"><h3>Payment channels</h3><p class="muted">Edit account details, instructions, wallet addresses and QR image for each payment method. QR images are stored in this browser and may use significant local storage.</p><label class="field">Payment method<select id="payMethodSelect" onchange="loadPaymentEditor()"></select></label><label class="field">Display name<input id="payLabel" maxlength="50"></label><label class="field">Account name / recipient<input id="payName" maxlength="100"></label><label class="field">Account number / wallet address<input id="payAccount" maxlength="180"></label><label class="field">Network / subtitle<input id="payNetwork" maxlength="80"></label><label class="field">Instructions<textarea id="payInstructions" maxlength="500"></textarea></label><label class="field">QR image<input id="payQrFile" type="file" accept="image/*"></label><div id="payQrCurrent"></div><button class="primary" onclick="savePayment()">Save payment channel</button><button class="secondary light" onclick="clearPaymentQR()">Remove QR image</button></div></div>
+ <div id="limitsAdmin" class="admin-pane hidden"><div class="content-card"><h3>Deposit &amp; withdrawal limits</h3><div class="grid2"><label class="field">Minimum deposit (PHP)<input id="minDeposit" type="number" min="1"></label><label class="field">Maximum deposit (PHP)<input id="maxDeposit" type="number" min="1"></label><label class="field">Minimum withdrawal (PHP)<input id="minWithdraw" type="number" min="1"></label><label class="field">Maximum withdrawal (PHP)<input id="maxWithdraw" type="number" min="1"></label><label class="field">Minimum trade (PHP)<input id="minTrade" type="number" min="1"></label></div><button class="primary" onclick="saveLimits()">Save limits</button></div></div>
+ <div id="refAdmin" class="admin-pane hidden"><div class="content-card"><h3>Referral levels</h3><p class="muted">Set percentage display for each level. Production referral attribution and commission calculations must be enforced server-side.</p><div class="grid2"><label class="field">Level 1 (%)<input id="ref1" type="number" min="0" max="100" step="0.1"></label><label class="field">Level 2 (%)<input id="ref2" type="number" min="0" max="100" step="0.1"></label><label class="field">Level 3 (%)<input id="ref3" type="number" min="0" max="100" step="0.1"></label><label class="field">Level 4 (%)<input id="ref4" type="number" min="0" max="100" step="0.1"></label><label class="field">Level 5 (%)<input id="ref5" type="number" min="0" max="100" step="0.1"></label></div><button class="primary" onclick="saveReferralSettings()">Save referral settings</button></div></div>
+ <div id="requestsAdmin" class="admin-pane hidden"><div class="content-card"><h3>Deposit &amp; withdrawal requests</h3><p class="muted">Approve only after independently verifying payment or payout details. Approval in this local demo updates only this browser's test ledger.</p><div id="adminRequests"></div></div></div>
+ <div id="generalAdmin" class="admin-pane hidden"><div class="content-card"><h3>Member &amp; support display</h3><label class="field">Training title<input id="generalTrainingTitle" maxlength="80"></label><label class="field">Training information<textarea id="generalTrainingText" maxlength="500"></textarea></label><label class="field">Support contact / instructions<textarea id="generalSupport" maxlength="500"></textarea></label><button class="primary" onclick="saveGeneral()">Save general settings</button></div><div class="content-card"><h3>Local demo data</h3><button class="secondary light block" onclick="exportData()">Export local data JSON</button><button class="secondary light block" style="margin-top:9px" onclick="resetDemo()">Reset all demo data</button></div></div>
+</section>
+</main></div>
+<button class="menu-fab" id="menuFab" onclick="toggleMenu()" aria-expanded="false">Menu</button>
+<div class="menu-overlay" id="menuOverlay" onclick="menuBackdrop(event)"><div class="menu-sheet"><div class="menu-top"><div class="menu-heading"><div class="menu-kicker">MEMBER CONTROL CENTER</div><h2>What do you need?</h2></div><button class="menu-round" onclick="toggleMenu(false)" aria-label="Close">×</button></div><div class="menu-balance"><span>▣　Available balance</span><strong id="menuBalance">₱0.00</strong></div>
+<section class="menu-section"><div class="menu-section-head"><div><h3>Transact</h3><p>Move funds and manage activity</p></div><span>●</span></div><div class="menu-items"><button class="menu-item" onclick="toggleMenu(false);openDeposit()"><span class="menu-item-icon">↓</span>Deposit</button><button class="menu-item" onclick="toggleMenu(false);openWithdraw()"><span class="menu-item-icon">↑</span>Withdraw</button><button class="menu-item" onclick="menuGo('plans')"><span class="menu-item-icon">↗</span>Trade</button><button class="menu-item" onclick="menuGo('transactions')"><span class="menu-item-icon">◷</span>Transactions</button><button class="menu-item" onclick="menuGo('referral')"><span class="menu-item-icon">♧</span>Referrals</button><button class="menu-item" onclick="menuGo('walletPage')"><span class="menu-item-icon">▣</span>My Wallet</button></div></section>
+<section class="menu-section"><div class="menu-section-head"><div><h3>My Trade</h3><p>Explore available strategies</p></div><span>↗</span></div><div class="menu-items"><button class="menu-item" onclick="menuGo('plans')"><span class="menu-item-icon">⌁</span>Scalp Trade</button><button class="menu-item" onclick="menuGo('plans')"><span class="menu-item-icon">↗</span>Intra Trade</button><button class="menu-item" onclick="menuGo('plans')"><span class="menu-item-icon">⌁</span>Swing Trade</button></div></section>
+<section class="menu-section"><div class="menu-section-head"><div><h3>Training Hub</h3><p>Learning and sessions</p></div></div><div class="menu-items two"><button class="menu-item" onclick="menuGo('training')"><span class="menu-item-icon">▣</span>Zoom Meeting</button><button class="menu-item" onclick="menuGo('training')"><span class="menu-item-icon">▦</span>Schedule &amp; Topics</button></div></section>
+<section class="menu-section"><div class="menu-section-head"><div><h3>Account &amp; Support</h3><p>Settings, help and policies</p></div></div><div class="menu-items four"><button class="menu-item" onclick="menuGo('profile')"><span class="menu-item-icon">⚙</span>Profile</button><button class="menu-item" onclick="menuGo('support')"><span class="menu-item-icon">☏</span>Support</button><button class="menu-item" onclick="menuGo('support')"><span class="menu-item-icon">ⓘ</span>Help</button><button class="menu-item" onclick="menuGo('admin')"><span class="menu-item-icon">⚙</span>Admin</button></div></section></div></div>
+<!-- Deposit modal -->
+<div class="modal-backdrop" id="depositModal" onclick="modalBackdrop(event,'depositModal')"><div class="modal"><div class="modal-head"><h2>Deposit Funds</h2><button class="close" onclick="closeModal('depositModal')">×</button></div><p class="modal-sub" id="depositSubtitle">Choose how you want to fund your account.</p><div id="depositStep1"><div class="dark-panel"><h3>Select deposit method</h3><p>Choose one option to continue.</p><div id="depositMethods"></div></div></div><div id="depositStep2" class="hidden"><div id="depositDetails"></div><div class="grid2"><button class="secondary light" onclick="depositBack()">← Back</button><button class="primary" onclick="depositNext()">Continue →</button></div></div><div id="depositStep3" class="hidden"><div class="content-card"><h3>Submit deposit details</h3><label class="field">Reference number<input id="depositReference" maxlength="100" placeholder="Enter payment reference"></label><label class="field">Upload payment receipt<input id="depositReceipt" type="file" accept="image/*,.pdf"></label><p class="muted">Your request will be marked Pending Review. Funds are not credited until an administrator verifies the payment.</p><div class="grid2"><button class="secondary light" onclick="depositBack()">← Back</button><button class="primary" onclick="submitDeposit()">Submit request</button></div></div></div></div></div>
+<!-- Withdraw modal -->
+<div class="modal-backdrop" id="withdrawModal" onclick="modalBackdrop(event,'withdrawModal')"><div class="modal"><div class="modal-head"><h2>Withdraw Funds</h2><button class="close" onclick="closeModal('withdrawModal')">×</button></div><div id="withdrawSetupNotice" class="dark-panel"><h3>Complete your withdrawal setup</h3><p>A Withdrawal PIN and at least one saved destination are required.</p><button class="method-row" onclick="openPinSetup()">Withdrawal PIN <strong id="pinStatus">Required →</strong></button><button class="method-row" onclick="openDestinationSetup()">Withdrawal details <strong id="destinationStatus">Required →</strong></button></div><div id="withdrawForm" class="hidden"><label class="field">Amount (PHP)<input id="withdrawAmount" type="number" min="1" step="0.01" placeholder="0.00"></label><p class="muted" id="withdrawLimitText"></p><label class="field">Payout destination<select id="withdrawDestination"></select></label><label class="field">Withdrawal PIN<input id="withdrawPin" type="password" inputmode="numeric" maxlength="6" placeholder="6-digit PIN"></label><button class="primary block" onclick="submitWithdrawal()">Submit withdrawal request</button></div></div></div>
+<div class="modal-backdrop" id="pinModal" onclick="modalBackdrop(event,'pinModal')"><div class="modal"><div class="modal-head"><h2>Withdrawal PIN</h2><button class="close" onclick="closeModal('pinModal')">×</button></div><p class="modal-sub">Set a 6-digit PIN for this local demo. Do not reuse your banking PIN.</p><label class="field">New 6-digit PIN<input id="newPin" type="password" inputmode="numeric" maxlength="6"></label><label class="field">Confirm PIN<input id="confirmPin" type="password" inputmode="numeric" maxlength="6"></label><button class="primary block" onclick="savePin()">Save PIN</button></div></div>
+<div class="modal-backdrop" id="destinationModal" onclick="modalBackdrop(event,'destinationModal')"><div class="modal"><div class="modal-head"><h2>Withdrawal Details</h2><button class="close" onclick="closeModal('destinationModal')">×</button></div><label class="field">Payment method<select id="destMethod"><option>GCash</option><option>Maya</option><option>GoTyme Bank</option><option>Bank Transfer</option></select></label><label class="field">Account name<input id="destName" maxlength="100"></label><label class="field">Account number<input id="destNumber" maxlength="100"></label><button class="primary block" onclick="saveDestination()">Save destination</button><div id="savedDestinations"></div></div></div>
+<div class="modal-backdrop" id="tradeModal" onclick="modalBackdrop(event,'tradeModal')"><div class="modal"><div class="modal-head"><h2 id="tradeTitle">Execute Trade</h2><button class="close" onclick="closeModal('tradeModal')">×</button></div><div id="tradePlanBanner" class="dark-panel"></div><div class="content-card"><div style="display:flex;justify-content:space-between;gap:10px"><strong>Trade amount</strong><span class="muted" id="tradeMinText">MINIMUM ₱100</span></div><div class="copy-row"><input id="tradeAmount" class="input" type="number" min="1" step="0.01" placeholder="₱ 0.00" oninput="updateProjection()"><button class="copy-btn" onclick="setTradeMax()">MAX</button></div><p class="muted">Funds are taken from your available demo wallet balance.</p></div><div class="projection"><div class="projection-head"><strong>▦ LIVE PROJECTION</strong><span class="pill" id="projectionPlan">PLAN</span></div><div class="projection-line"><span>Illustrative profit at maturity</span><strong id="projectionProfit">+₱0.00</strong></div><div class="projection-line"><span>Capital return</span><strong id="projectionCapital">₱0.00</strong></div><div class="projection-line projection-total"><span>Capital + illustrative profit</span><strong id="projectionTotal">₱0.00</strong></div><p style="font-size:11px;color:#aab4c5;line-height:1.5">Illustration only, not a promised return. A real trade requires a lawful, verified product and server-side execution.</p></div><button class="primary block" id="executeTradeBtn" onclick="executeTrade()">↗ Execute Demo Trade</button><p class="muted" style="font-size:12px;text-align:center">Demo trades lock the entered amount in this browser ledger. No real market order is placed.</p></div></div>
+<div class="modal-backdrop" id="detailsModal" onclick="modalBackdrop(event,'detailsModal')"><div class="modal"><div class="modal-head"><h2 id="detailsTitle">Plan details</h2><button class="close" onclick="closeModal('detailsModal')">×</button></div><p class="modal-sub" id="detailsDesc"></p><div class="dark-panel" id="detailsInfo"></div><button class="primary block" onclick="startTradeFromDetails()">Continue to trade</button></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
-const defaultPlans = [
- {id:"scalp",name:"Scalp Trade",desc:"Short-term strategy overview. Review the terms before participating.",rate:"2.0% display rate",term:"30-day term",status:"Inactive",capital:"₱0.00",returnLabel:"Illustrative return",earned:"₱0.00"},
- {id:"intra",name:"Intra Trade",desc:"Intraday strategy overview. Details and terms are subject to review.",rate:"75% display figure",term:"30-day term",status:"Inactive",capital:"₱0.00",returnLabel:"Illustrative total",earned:"₱0.00"},
- {id:"swing",name:"Swing Trade",desc:"Longer-term strategy overview. Review all risks and conditions.",rate:"90% display figure",term:"30-day term",status:"Inactive",capital:"₱0.00",returnLabel:"Illustrative total",earned:"₱0.00"}
-];
-let plans = readPlans();
-let hiddenBalance = false;
-function readPlans(){try{const saved=localStorage.getItem("tradax_demo_plans");return saved?JSON.parse(saved):structuredClone(defaultPlans)}catch(e){return JSON.parse(JSON.stringify(defaultPlans))}}
-function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function renderPlans(){
- const html=plans.map(p=>`<article class="plan-card"><div class="plan-top"><div class="plan-name">${escapeHTML(p.name)}</div><div class="plan-desc">${escapeHTML(p.desc)}</div><div class="plan-status"><span class="dot"></span>${escapeHTML(p.status)}</div></div><div class="plan-stats"><div class="stat"><span>▣　Capital</span><strong>${escapeHTML(p.capital)}</strong></div><div class="stat"><span>↗　${escapeHTML(p.returnLabel)}</span><strong>${escapeHTML(p.rate)}</strong></div><div class="stat"><span>◷　Term</span><strong>${escapeHTML(p.term)}</strong></div></div><div class="plan-footer"><button class="details-btn" onclick="openPlanDetails('${p.id}')">View details　→</button></div></article>`).join("");
- document.getElementById("homePlans").innerHTML=html;
- document.getElementById("allPlans").innerHTML=html;
- const select=document.getElementById("adminPlan"),old=select.value;
- select.innerHTML=plans.map(p=>`<option value="${p.id}">${escapeHTML(p.name)}</option>`).join("");
- if(plans.some(p=>p.id===old))select.value=old;
- loadPlanEditor();
-}
-function loadPlanEditor(){const p=plans.find(x=>x.id===document.getElementById("adminPlan").value)||plans[0];if(!p)return;document.getElementById("editName").value=p.name;document.getElementById("editDesc").value=p.desc;document.getElementById("editRate").value=p.rate;document.getElementById("editTerm").value=p.term;document.getElementById("editStatus").value=p.status}
-function savePlan(){const p=plans.find(x=>x.id===document.getElementById("adminPlan").value);if(!p)return;p.name=document.getElementById("editName").value.trim()||p.name;p.desc=document.getElementById("editDesc").value.trim();p.rate=document.getElementById("editRate").value.trim();p.term=document.getElementById("editTerm").value.trim();p.status=document.getElementById("editStatus").value;localStorage.setItem("tradax_demo_plans",JSON.stringify(plans));renderPlans();document.getElementById("adminPlan").value=p.id;loadPlanEditor();notify("Plan updated in this browser.") }
-function resetPlans(){if(!confirm("Reset all sample plans?"))return;plans=JSON.parse(JSON.stringify(defaultPlans));localStorage.removeItem("tradax_demo_plans");renderPlans();notify("Sample plans restored.")}
-function openPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));const page=document.getElementById(id);if(page)page.classList.add("active");window.scrollTo({top:0,behavior:"smooth"});toggleMenu(false);}
-function toggleMenu(force){const overlay=document.getElementById("menuOverlay");const open=typeof force==="boolean"?force:!overlay.classList.contains("open");overlay.classList.toggle("open",open);document.getElementById("menuFab").setAttribute("aria-expanded",String(open));document.getElementById("menuFab").classList.toggle("is-open",open);document.getElementById("menuFab").textContent=open?"Close":"Menu";document.body.style.overflow=open?"hidden":"";}
-function menuGo(id){openPage(id);}
-function setCurrency(currency){document.getElementById("phpCurrency").classList.toggle("active",currency==="PHP");document.getElementById("usdCurrency").classList.toggle("active",currency==="USD");document.getElementById("menuBalance").textContent=currency==="PHP"?"₱0.00":"$0.00";}
-function menuBackdrop(e){if(e.target.id==="menuOverlay")toggleMenu(false);}
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){toggleMenu(false);document.querySelectorAll(".modal-backdrop.open").forEach(m=>closeModal(m.id));}});
-function openModal(id){const el=document.getElementById(id);if(!el)return;el.classList.add("open");document.body.style.overflow="hidden"}
-function closeModal(id){const el=document.getElementById(id);if(!el)return;el.classList.remove("open");if(!document.querySelector(".modal-backdrop.open")&&!document.getElementById("menuOverlay").classList.contains("open"))document.body.style.overflow=""}
-function openPlanDetails(id){const p=plans.find(x=>x.id===id);if(!p)return;document.getElementById("detailTitle").textContent=p.name;document.getElementById("detailDescription").textContent=p.desc;document.getElementById("detailStatus").textContent=p.status;document.getElementById("detailRate").textContent=p.rate;document.getElementById("detailTerm").textContent=p.term;openModal("planDetailsModal")}
-function backdropClose(e,id){if(e.target.id===id)closeModal(id)}
-function notify(message){const t=document.getElementById("toast");t.textContent=message;t.classList.add("show");clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.remove("show"),2600)}
-function toggleBalance(){hiddenBalance=!hiddenBalance;document.getElementById("fundAmount").textContent=hiddenBalance?"••••••":"₱0.00";document.getElementById("toggleFunds").textContent=hiddenBalance?"◎":"◉"}
-async function copyReferral(){const value=document.getElementById("refLink").value;try{await navigator.clipboard.writeText(value);notify("Referral link copied.")}catch(e){notify("Copy is unavailable in this browser.")}}
-renderPlans();
+'use strict';
+const STORE='tradax_demo_v2';
+const defaultState={profile:{name:'Member Name',username:'@member',email:''},balance:0,plans:[{id:'scalp',name:'Scalp Trade',desc:'Short-term strategy overview. Review the terms and risks before participating.',rate:2,term:30,status:'Active'},{id:'intra',name:'Intra Trade',desc:'Intraday strategy overview. Terms and conditions are subject to review.',rate:75,term:30,status:'Active'},{id:'swing',name:'Swing Trade',desc:'Longer-term strategy overview. Review all risks and conditions.',rate:90,term:30,status:'Active'}],payments:[{id:'gcash',label:'GCash',group:'instant',name:'',account:'',network:'',instructions:'Transfer the amount to the account above, then enter your reference number and upload your receipt.',qr:''},{id:'maya',label:'Maya',group:'instant',name:'',account:'',network:'',instructions:'Transfer the amount to the account above, then enter your reference number and upload your receipt.',qr:''},{id:'gotyme',label:'GoTyme Bank',group:'instant',name:'',account:'',network:'',instructions:'Transfer the amount to the account above, then enter your reference number and upload your receipt.',qr:''},{id:'qrph',label:'QRPh',group:'instant',name:'',account:'',network:'',instructions:'Scan the QR code to pay, then enter your reference number and upload your receipt.',qr:''},{id:'manual',label:'Manual Deposit',group:'manual',name:'',account:'',network:'',instructions:'Follow the account details below, then enter your reference number and upload your receipt.',qr:''},{id:'usdt-bep20',label:'USDT · BEP20',group:'usdt',name:'',account:'',network:'BEP20 · BNB Smart Chain',instructions:'Send only USDT on the selected network. Sending through another network may result in permanent loss. Verify the address and network before sending.',qr:''},{id:'usdt-erc20',label:'USDT · ERC20',group:'usdt',name:'',account:'',network:'ERC20 · Ethereum',instructions:'Send only USDT on the selected network. Sending through another network may result in permanent loss. Verify the address and network before sending.',qr:''},{id:'usdt-trc20',label:'USDT · TRC20',group:'usdt',name:'',account:'',network:'TRC20 · TRON',instructions:'Send only USDT on the selected network. Sending through another network may result in permanent loss. Verify the address and network before sending.',qr:''}],limits:{minDeposit:500,maxDeposit:50000,minWithdraw:500,maxWithdraw:50000,minTrade:100},referral:{rates:[5,3,3,2,2],code:'TRX'+Math.random().toString(36).slice(2,8).toUpperCase()},transactions:[],trades:[],destinations:[],pinHash:'',training:{title:'Training resources',text:'Training details will be published here by the administrator.'},support:'Contact the administrator for assistance.'};
+let state=loadState(),selectedPayment=null,selectedTrade=null,detailPlan=null,hiddenBalance=false;
+function clone(x){return JSON.parse(JSON.stringify(x))}function loadState(){try{const s=JSON.parse(localStorage.getItem(STORE));return s?{...clone(defaultState),...s,profile:{...defaultState.profile,...s.profile},limits:{...defaultState.limits,...s.limits},referral:{...defaultState.referral,...s.referral},training:{...defaultState.training,...s.training}}:clone(defaultState)}catch(e){return clone(defaultState)}}
+function saveState(){try{localStorage.setItem(STORE,JSON.stringify(state));return true}catch(e){showToast('Browser storage is full. Remove a large QR image or export/reset demo data.');return false}}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function money(v){return '₱'+Number(v||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2})}function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(window.__toast);window.__toast=setTimeout(()=>t.classList.remove('show'),2600)}
+function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));const el=document.getElementById(id);if(el)el.classList.add('active');window.scrollTo({top:0,behavior:'smooth'});toggleMenu(false);if(id==='admin')refreshAdmin();if(id==='transactions')renderTransactions();if(id==='walletPage')renderWallet();if(id==='plans')renderTrades()}
+function menuGo(id){go(id)}function toggleMenu(force){const o=document.getElementById('menuOverlay'),open=typeof force==='boolean'?force:!o.classList.contains('open');o.classList.toggle('open',open);document.getElementById('menuFab').setAttribute('aria-expanded',String(open));document.getElementById('menuFab').textContent=open?'Close':'Menu';document.body.style.overflow=open?'hidden':''}function menuBackdrop(e){if(e.target.id==='menuOverlay')toggleMenu(false)}
+function openModal(id){document.getElementById(id).classList.add('open');document.body.style.overflow='hidden'}function closeModal(id){document.getElementById(id).classList.remove('open');if(!document.querySelector('.modal-backdrop.open')&&!document.getElementById('menuOverlay').classList.contains('open'))document.body.style.overflow=''}function modalBackdrop(e,id){if(e.target.id===id)closeModal(id)}document.addEventListener('keydown',e=>{if(e.key==='Escape'){toggleMenu(false);document.querySelectorAll('.modal-backdrop.open').forEach(m=>closeModal(m.id))}});
+function renderAll(){document.getElementById('memberName').textContent=state.profile.name;document.getElementById('memberHandle').textContent=state.profile.username;document.getElementById('profileName').value=state.profile.name;document.getElementById('profileUsername').value=state.profile.username;document.getElementById('profileEmail').value=state.profile.email;renderBalance();renderPlans();renderReferral();document.getElementById('trainingTitle').textContent=state.training.title;document.getElementById('trainingText').textContent=state.training.text;document.getElementById('supportText').textContent=state.support;}
+function renderBalance(){const v=money(state.balance);document.getElementById('fundAmount').textContent=hiddenBalance?'••••••':v;document.getElementById('walletBalance').textContent=v;document.getElementById('menuBalance').textContent=v;document.getElementById('memberStatus').textContent=state.balance>0?'● ACTIVE':'● INACTIVE'}function toggleBalance(){hiddenBalance=!hiddenBalance;renderBalance();document.getElementById('toggleFunds').textContent=hiddenBalance?'◎':'◉'}
+function renderPlans(){const html=state.plans.map(p=>`<article class="plan-card"><div class="plan-top"><div class="plan-name">${esc(p.name)}</div><div class="plan-desc">${esc(p.desc)}</div><div class="plan-status"><span class="dot" style="background:${p.status==='Active'?'#36c9a1':'#9ba6b7'}"></span>${esc(p.status)}</div></div><div class="plan-stats"><div class="stat"><span>▣　Minimum trade</span><strong>${money(state.limits.minTrade)}</strong></div><div class="stat"><span>↗　Illustrative rate</span><strong>${Number(p.rate).toFixed(2)}%</strong></div><div class="stat"><span>◷　Term</span><strong>${Number(p.term)} days</strong></div></div><div class="plan-footer"><button class="details-btn" onclick="openPlanDetails('${esc(p.id)}')">View details　→</button></div></article>`).join('');document.getElementById('homePlans').innerHTML=html;document.getElementById('allPlans').innerHTML=html;const sel=document.getElementById('adminPlan'),old=sel.value;sel.innerHTML=state.plans.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');if(state.plans.some(p=>p.id===old))sel.value=old;loadPlanEditor()}
+function openPlanDetails(id){detailPlan=state.plans.find(p=>p.id===id);if(!detailPlan)return;document.getElementById('detailsTitle').textContent=detailPlan.name;document.getElementById('detailsDesc').textContent=detailPlan.desc;document.getElementById('detailsInfo').innerHTML=`<p><strong>Status:</strong> ${esc(detailPlan.status)}</p><p><strong>Illustrative rate:</strong> ${Number(detailPlan.rate).toFixed(2)}%</p><p><strong>Term:</strong> ${Number(detailPlan.term)} days</p><p style="font-size:12px;color:#aab4c5">Illustrative figures only. Not guaranteed returns or an offer to invest.</p>`;openModal('detailsModal')}
+function startTradeFromDetails(){closeModal('detailsModal');if(!detailPlan)return;openTrade(detailPlan.id)}function openTrade(id){selectedTrade=state.plans.find(p=>p.id===id);if(!selectedTrade||selectedTrade.status!=='Active'){showToast('This plan is currently inactive.');return}document.getElementById('tradeTitle').textContent=selectedTrade.name;document.getElementById('tradePlanBanner').innerHTML=`<h3>${esc(selectedTrade.name)}</h3><p>${esc(selectedTrade.desc)}</p><span class="pill">${Number(selectedTrade.rate).toFixed(2)}% illustrative · ${Number(selectedTrade.term)} days</span>`;document.getElementById('tradeMinText').textContent='MINIMUM '+money(state.limits.minTrade);document.getElementById('tradeAmount').value='';updateProjection();openModal('tradeModal')}
+function updateProjection(){const amount=Math.max(0,Number(document.getElementById('tradeAmount').value)||0),rate=Number(selectedTrade?.rate)||0,profit=amount*rate/100;document.getElementById('projectionPlan').textContent=selectedTrade?.name||'PLAN';document.getElementById('projectionProfit').textContent='+'+money(profit);document.getElementById('projectionCapital').textContent=money(amount);document.getElementById('projectionTotal').textContent=money(amount+profit)}function setTradeMax(){document.getElementById('tradeAmount').value=state.balance.toFixed(2);updateProjection()}
+function executeTrade(){const amount=Number(document.getElementById('tradeAmount').value),min=Number(state.limits.minTrade);if(!selectedTrade)return;if(!Number.isFinite(amount)||amount<min){showToast('Minimum trade amount is '+money(min)+'.');return}if(amount>state.balance){showToast('Insufficient available demo balance.');return}if(!confirm('Create a DEMO trade for '+money(amount)+'? No real market order will be placed.'))return;state.balance-=amount;state.trades.unshift({id:uid('TR'),plan:selectedTrade.name,amount,rate:Number(selectedTrade.rate),term:Number(selectedTrade.term),createdAt:new Date().toISOString(),status:'Demo · Locked'});state.transactions.unshift({id:uid('TX'),type:'Trade',amount:-amount,method:selectedTrade.name,status:'Completed (demo)',createdAt:new Date().toISOString()});saveState();renderBalance();renderTrades();renderTransactions();closeModal('tradeModal');showToast('Demo trade recorded. No real trade was executed.')}
+function renderTrades(){const el=document.getElementById('myTrades');if(!state.trades.length){el.innerHTML='<div class="empty">No trades yet.</div>';return}el.innerHTML=state.trades.map(t=>`<div class="data-row"><span><strong>${esc(t.plan)}</strong><br><small>${new Date(t.createdAt).toLocaleString()}</small><br><span class="pill">${esc(t.status)}</span></span><strong>${money(t.amount)}</strong></div>`).join('')}
+function openDeposit(){selectedPayment=null;document.getElementById('depositStep1').classList.remove('hidden');document.getElementById('depositStep2').classList.add('hidden');document.getElementById('depositStep3').classList.add('hidden');document.getElementById('depositSubtitle').textContent='Choose how you want to fund your account.';document.getElementById('depositMethods').innerHTML=['instant','manual','usdt'].map(group=>{const list=state.payments.filter(p=>p.group===group);if(!list.length)return '';if(group==='instant')return list.map(p=>`<button class="method-row" onclick="choosePayment('${p.id}')"><span>▣　${esc(p.label)}<small>Instant deposit channel</small></span><b>→</b></button>`).join('');if(group==='manual')return list.map(p=>`<button class="method-row" onclick="choosePayment('${p.id}')"><span>▤　${esc(p.label)}<small>Manual transfer</small></span><b>→</b></button>`).join('');return `<div style="margin-top:15px;font-weight:800;color:#b9c5d8">USDT networks</div>`+list.map(p=>`<button class="method-row" onclick="choosePayment('${p.id}')"><span>◇　${esc(p.label)}<small>${esc(p.network)}</small></span><b>→</b></button>`).join('')}).join('');openModal('depositModal')}
+function choosePayment(id){selectedPayment=state.payments.find(p=>p.id===id);if(!selectedPayment)return;document.getElementById('depositStep1').classList.add('hidden');document.getElementById('depositStep2').classList.remove('hidden');document.getElementById('depositStep3').classList.add('hidden');document.getElementById('depositSubtitle').textContent='Enter the deposit details to continue securely.';const isUsdt=selectedPayment.group==='usdt';document.getElementById('depositDetails').innerHTML=`<div class="content-card"><h3>${esc(selectedPayment.label)} details</h3><label class="field">Amount (PHP)<input id="depositAmount" type="number" min="${Number(state.limits.minDeposit)}" max="${Number(state.limits.maxDeposit)}" step="0.01" placeholder="${Number(state.limits.minDeposit)}"></label><p class="muted">Minimum deposit: <strong>${money(state.limits.minDeposit)}</strong><br>Maximum per transaction: <strong>${money(state.limits.maxDeposit)}</strong></p></div><div class="dark-panel"><h3>${isUsdt?'Network / wallet details':'Payment channel'}</h3><p>${esc(selectedPayment.network||selectedPayment.label)}</p>${selectedPayment.qr?`<img class="qr-preview" src="${selectedPayment.qr}" alt="Payment QR code">`:''}${selectedPayment.name?`<label class="field" style="color:#aab4c5">Account name<div class="copy-row"><input id="shownPayName" class="input" readonly value="${esc(selectedPayment.name)}"><button class="copy-btn" onclick="copyValue('shownPayName')">Copy</button></div></label>`:''}${selectedPayment.account?`<label class="field" style="color:#aab4c5">${isUsdt?'Wallet address':'Account number'}<div class="copy-row"><input id="shownPayAccount" class="input" readonly value="${esc(selectedPayment.account)}"><button class="copy-btn" onclick="copyValue('shownPayAccount')">Copy</button></div></label>`:''}<p>${esc(selectedPayment.instructions||'Follow the payment details above.')}</p></div>`}
+function depositBack(){if(!selectedPayment){document.getElementById('depositStep1').classList.remove('hidden');document.getElementById('depositStep2').classList.add('hidden');return}document.getElementById('depositStep2').classList.remove('hidden');document.getElementById('depositStep3').classList.add('hidden')}
+function depositNext(){const amount=Number(document.getElementById('depositAmount')?.value),{minDeposit:min,maxDeposit:max}=state.limits;if(!Number.isFinite(amount)||amount<min||amount>max){showToast(`Enter an amount from ${money(min)} to ${money(max)}.`);return}document.getElementById('depositStep2').classList.add('hidden');document.getElementById('depositStep3').classList.remove('hidden');document.getElementById('depositSubtitle').textContent='Submit your reference number and payment receipt.';window.pendingDepositAmount=amount}
+async function submitDeposit(){const ref=document.getElementById('depositReference').value.trim(),file=document.getElementById('depositReceipt').files[0];if(!ref){showToast('Please enter the payment reference number.');return}if(!file){showToast('Please upload your payment receipt.');return}if(file.size>500*1024){showToast('Receipt must be 500 KB or smaller for this browser demo.');return}let receiptData='';try{receiptData=await fileToDataURL(file)}catch(e){showToast('Could not read the receipt file.');return}state.transactions.unshift({id:uid('DP'),type:'Deposit',amount:Number(window.pendingDepositAmount)||0,method:selectedPayment?.label||'Payment',reference:ref,receiptName:file.name,receiptData,status:'Pending Review',createdAt:new Date().toISOString()});if(!saveState())return;closeModal('depositModal');renderTransactions();showToast('Deposit request submitted for review. Balance is not credited yet.')}
+function openWithdraw(){const ready=!!state.pinHash&&state.destinations.length>0;document.getElementById('withdrawSetupNotice').classList.toggle('hidden',ready);document.getElementById('withdrawForm').classList.toggle('hidden',!ready);document.getElementById('pinStatus').textContent=state.pinHash?'Set ✓':'Required →';document.getElementById('destinationStatus').textContent=state.destinations.length?'Saved ✓':'Required →';document.getElementById('withdrawLimitText').textContent=`Minimum ${money(state.limits.minWithdraw)} · Maximum ${money(state.limits.maxWithdraw)} · Available ${money(state.balance)}`;document.getElementById('withdrawDestination').innerHTML=state.destinations.map((d,i)=>`<option value="${i}">${esc(d.method)} · ${esc(d.name)} · ${esc(d.number)}</option>`).join('');openModal('withdrawModal')}
+function openPinSetup(){openModal('pinModal')}async function hashPin(pin){const bytes=new TextEncoder().encode(pin);if(window.crypto?.subtle){const hash=await crypto.subtle.digest('SHA-256',bytes);return Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,'0')).join('')}return 'local-'+btoa(pin)}async function savePin(){const a=document.getElementById('newPin').value,b=document.getElementById('confirmPin').value;if(!/^\d{6}$/.test(a)){showToast('PIN must contain exactly 6 digits.');return}if(a!==b){showToast('PINs do not match.');return}state.pinHash=await hashPin(a);saveState();closeModal('pinModal');document.getElementById('newPin').value='';document.getElementById('confirmPin').value='';showToast('Withdrawal PIN saved in this browser.');if(document.getElementById('withdrawModal').classList.contains('open'))openWithdraw()}
+function openDestinationSetup(){renderDestinations();openModal('destinationModal')}function renderDestinations(){document.getElementById('savedDestinations').innerHTML=state.destinations.length?'<h3 style="margin-top:20px">Saved destinations</h3>'+state.destinations.map((d,i)=>`<div class="data-row"><span>${esc(d.method)}<br>${esc(d.name)}<br><small>${esc(d.number)}</small></span><button class="small-btn danger" onclick="removeDestination(${i})">Remove</button></div>`).join(''):'<p class="muted">No saved destinations.</p>'}function saveDestination(){const method=document.getElementById('destMethod').value,name=document.getElementById('destName').value.trim(),number=document.getElementById('destNumber').value.trim();if(!name||!number){showToast('Enter the account name and number.');return}state.destinations.push({method,name,number});saveState();document.getElementById('destName').value='';document.getElementById('destNumber').value='';renderDestinations();if(document.getElementById('withdrawModal').classList.contains('open'))openWithdraw();showToast('Withdrawal destination saved.')}function removeDestination(i){state.destinations.splice(i,1);saveState();renderDestinations()}
+async function submitWithdrawal(){const amount=Number(document.getElementById('withdrawAmount').value),pin=document.getElementById('withdrawPin').value,{minWithdraw:min,maxWithdraw:max}=state.limits;if(!Number.isFinite(amount)||amount<min||amount>max){showToast(`Enter an amount from ${money(min)} to ${money(max)}.`);return}if(amount>state.balance){showToast('Insufficient available balance.');return}if(await hashPin(pin)!==state.pinHash){showToast('Incorrect withdrawal PIN.');return}const dest=state.destinations[Number(document.getElementById('withdrawDestination').value)];if(!dest){showToast('Select a payout destination.');return}state.balance-=amount;state.transactions.unshift({id:uid('WD'),type:'Withdrawal',amount:-amount,method:dest.method+' · '+dest.number,status:'Pending Review',createdAt:new Date().toISOString()});saveState();renderBalance();renderTransactions();closeModal('withdrawModal');showToast('Withdrawal request submitted. Amount reserved in demo balance pending review.')}
+function renderTransactions(){const el=document.getElementById('transactionList');if(!state.transactions.length){el.innerHTML='<div class="empty">No transactions to display.</div>';return}el.innerHTML='<div class="table-wrap"><table class="table"><thead><tr><th>Reference</th><th>Type / Method</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody>'+state.transactions.map(t=>`<tr><td>${esc(t.id)}</td><td>${esc(t.type)}<br><small>${esc(t.method||'')}</small></td><td>${money(Math.abs(t.amount))}</td><td>${esc(t.status)}</td><td>${new Date(t.createdAt).toLocaleString()}</td></tr>`).join('')+'</tbody></table></div>'}
+function renderWallet(){document.getElementById('walletSummary').innerHTML=`<div class="data-row"><span>Available balance</span><strong>${money(state.balance)}</strong></div><div class="data-row"><span>Pending requests</span><strong>${state.transactions.filter(t=>t.status==='Pending Review').length}</strong></div><div class="data-row"><span>Demo trades</span><strong>${state.trades.length}</strong></div>`}
+function renderReferral(){const base=location.origin&&location.origin!=='null'?location.origin:'https://your-domain.example';document.getElementById('refLink').value=base+'/invite/'+state.referral.code;document.getElementById('refCode').value=state.referral.code;document.getElementById('refRateDisplay').textContent=state.referral.rates.map(n=>Number(n)+'%').join(' · ');document.getElementById('refOverview').innerHTML=`<div class="data-row"><span>Total invites</span><strong>0</strong></div><div class="data-row"><span>Total inactive</span><strong>0</strong></div><div class="data-row"><span>Total active</span><strong>0</strong></div><div class="notice">Referral tracking is a visual/local preview. Actual invite attribution and commission calculations require server-side registration and validation.</div>`}
+async function copyValue(id){const el=document.getElementById(id);if(!el)return;try{await navigator.clipboard.writeText(el.value);showToast('Copied to clipboard.')}catch(e){el.select();document.execCommand('copy');showToast('Copied.')}}function saveProfile(){state.profile.name=document.getElementById('profileName').value.trim()||'Member';state.profile.username=document.getElementById('profileUsername').value.trim()||'@member';state.profile.email=document.getElementById('profileEmail').value.trim();saveState();renderAll();showToast('Profile saved in this browser.')}
+function uid(prefix){return prefix+'-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase()}
+// Admin panel
+function adminTab(id,btn){document.querySelectorAll('.admin-pane').forEach(x=>x.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.admin-tab').forEach(x=>x.classList.remove('active'));btn.classList.add('active');if(id==='paymentsAdmin')loadPaymentEditor();if(id==='requestsAdmin')renderAdminRequests();if(id==='limitsAdmin')loadLimits();if(id==='refAdmin')loadReferralSettings();if(id==='generalAdmin')loadGeneral()}
+function refreshAdmin(){renderPlans();loadLimits();loadReferralSettings();loadPaymentEditor();renderAdminRequests();loadGeneral()}
+function loadPlanEditor(){const p=state.plans.find(x=>x.id===document.getElementById('adminPlan').value)||state.plans[0];if(!p)return;document.getElementById('editName').value=p.name;document.getElementById('editDesc').value=p.desc;document.getElementById('editRate').value=p.rate;document.getElementById('editTerm').value=p.term;document.getElementById('editStatus').value=p.status}function savePlan(){const p=state.plans.find(x=>x.id===document.getElementById('adminPlan').value);if(!p)return;const rate=Number(document.getElementById('editRate').value),term=Number(document.getElementById('editTerm').value);if(!Number.isFinite(rate)||rate<0||rate>100||!Number.isFinite(term)||term<1){showToast('Enter a valid rate (0–100) and term (at least 1 day).');return}p.name=document.getElementById('editName').value.trim()||p.name;p.desc=document.getElementById('editDesc').value.trim();p.rate=rate;p.term=term;p.status=document.getElementById('editStatus').value;saveState();renderPlans();showToast('Trading plan saved.')}
+function loadPaymentEditor(){const sel=document.getElementById('payMethodSelect'),old=sel.value;sel.innerHTML=state.payments.map(p=>`<option value="${esc(p.id)}">${esc(p.label)}</option>`).join('');if(state.payments.some(p=>p.id===old))sel.value=old;const p=state.payments.find(x=>x.id===sel.value)||state.payments[0];if(!p)return;document.getElementById('payLabel').value=p.label;document.getElementById('payName').value=p.name;document.getElementById('payAccount').value=p.account;document.getElementById('payNetwork').value=p.network;document.getElementById('payInstructions').value=p.instructions;document.getElementById('payQrFile').value='';document.getElementById('payQrCurrent').innerHTML=p.qr?`<img class="qr-preview" src="${p.qr}" alt="Current QR"><p class="muted" style="text-align:center">Current QR image</p>`:'<p class="muted">No QR image uploaded.</p>'}
+async function savePayment(){const p=state.payments.find(x=>x.id===document.getElementById('payMethodSelect').value);if(!p)return;p.label=document.getElementById('payLabel').value.trim()||p.label;p.name=document.getElementById('payName').value.trim();p.account=document.getElementById('payAccount').value.trim();p.network=document.getElementById('payNetwork').value.trim();p.instructions=document.getElementById('payInstructions').value.trim();const file=document.getElementById('payQrFile').files[0];if(file){if(file.size>700*1024){showToast('QR image must be 700 KB or smaller for browser storage.');return}p.qr=await fileToDataURL(file)}if(!saveState())return;loadPaymentEditor();showToast('Payment channel saved locally.')}
+function fileToDataURL(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)})}function clearPaymentQR(){const p=state.payments.find(x=>x.id===document.getElementById('payMethodSelect').value);if(!p)return;p.qr='';saveState();loadPaymentEditor();showToast('QR image removed.')}
+function loadLimits(){for(const k of ['minDeposit','maxDeposit','minWithdraw','maxWithdraw','minTrade'])document.getElementById(k).value=state.limits[k]}function saveLimits(){const next={};for(const k of ['minDeposit','maxDeposit','minWithdraw','maxWithdraw','minTrade']){next[k]=Number(document.getElementById(k).value);if(!Number.isFinite(next[k])||next[k]<1){showToast('All limits must be positive numbers.');return}}if(next.minDeposit>next.maxDeposit||next.minWithdraw>next.maxWithdraw){showToast('Minimum cannot be greater than maximum.');return}state.limits=next;saveState();renderPlans();showToast('Deposit, withdrawal and trade limits saved.')}
+function loadReferralSettings(){state.referral.rates.forEach((v,i)=>document.getElementById('ref'+(i+1)).value=v)}function saveReferralSettings(){const rates=[];for(let i=1;i<=5;i++){const v=Number(document.getElementById('ref'+i).value);if(!Number.isFinite(v)||v<0||v>100){showToast('Referral rates must be between 0 and 100.');return}rates.push(v)}state.referral.rates=rates;saveState();renderReferral();showToast('Referral display settings saved.')}
+function renderAdminRequests(){const el=document.getElementById('adminRequests');const req=state.transactions.filter(t=>t.status==='Pending Review');if(!req.length){el.innerHTML='<div class="empty">No pending requests.</div>';return}el.innerHTML='<div class="table-wrap"><table class="table"><thead><tr><th>ID / Type</th><th>Amount</th><th>Details</th><th>Action</th></tr></thead><tbody>'+req.map(t=>`<tr><td>${esc(t.id)}<br>${esc(t.type)}</td><td>${money(Math.abs(t.amount))}</td><td>${esc(t.method||'')}<br>Ref: ${esc(t.reference||'—')}<br>Receipt: ${t.receiptData?`<a href="${t.receiptData}" target="_blank" rel="noopener">${esc(t.receiptName||'View receipt')}</a>`:esc(t.receiptName||'—')}</td><td><button class="small-btn" onclick="reviewRequest('${esc(t.id)}','approve')">Approve</button><button class="small-btn danger" onclick="reviewRequest('${esc(t.id)}','reject')">Reject</button></td></tr>`).join('')+'</tbody></table></div>'}
+function reviewRequest(id,action){const t=state.transactions.find(x=>x.id===id&&x.status==='Pending Review');if(!t)return;if(action==='approve'){if(t.type==='Deposit')state.balance+=Math.abs(t.amount);t.status='Approved (demo)';}else{if(t.type==='Withdrawal')state.balance+=Math.abs(t.amount);t.status='Rejected';}saveState();renderBalance();renderTransactions();renderAdminRequests();showToast(action==='approve'?'Request approved in local demo ledger.':'Request rejected in local demo ledger.')}
+function loadGeneral(){document.getElementById('generalTrainingTitle').value=state.training.title;document.getElementById('generalTrainingText').value=state.training.text;document.getElementById('generalSupport').value=state.support}function saveGeneral(){state.training.title=document.getElementById('generalTrainingTitle').value.trim();state.training.text=document.getElementById('generalTrainingText').value.trim();state.support=document.getElementById('generalSupport').value.trim();saveState();renderAll();showToast('General settings saved.')}
+function exportData(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='tradax-demo-backup.json';a.click();URL.revokeObjectURL(url)}function resetDemo(){if(!confirm('Reset all TRADAX demo data in this browser? This cannot be undone.'))return;localStorage.removeItem(STORE);state=clone(defaultState);saveState();renderAll();refreshAdmin();renderTransactions();renderTrades();showToast('Demo data reset.')}
+renderAll();renderTransactions();renderTrades();renderWallet();
 </script>
 </body>
 </html>

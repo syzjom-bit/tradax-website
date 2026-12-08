@@ -1,5 +1,3 @@
-========================================================================================
-
 -- TRADAX initial PostgreSQL schema foundation.
 -- No demo balance is inserted. Monetary balances begin at zero.
 
@@ -112,7 +110,6 @@ CREATE INDEX IF NOT EXISTS idx_withdrawals_status_created ON withdrawal_requests
 CREATE INDEX IF NOT EXISTS idx_ledger_member_created ON wallet_ledger(member_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_transactions_member_created ON member_transactions(member_id, created_at DESC);
 
-
 -- Member authentication. Passwords are bcrypt hashes; sessions store SHA-256 token hashes only.
 ALTER TABLE members ADD COLUMN IF NOT EXISTS password_hash TEXT;
 CREATE UNIQUE INDEX IF NOT EXISTS idx_members_email_lower ON members (LOWER(email)) WHERE email IS NOT NULL;
@@ -129,63 +126,65 @@ CREATE INDEX IF NOT EXISTS idx_member_sessions_expiry ON member_sessions(expires
 
 -- TRADAX 2.0 transactional workflows
 ALTER TABLE members ADD COLUMN IF NOT EXISTS referral_code TEXT;
-UPDATE members SET referral_code='TRX-'||UPPER(SUBSTRING(MD5(id::text||email) FROM 1 FOR 10)) WHERE referral_code IS NULL;
+UPDATE members
+SET referral_code = 'TRX-' || UPPER(SUBSTRING(MD5(id::text || COALESCE(email, '')) FROM 1 FOR 10))
+WHERE referral_code IS NULL;
 CREATE UNIQUE INDEX IF NOT EXISTS idx_members_referral_code ON members(referral_code);
+
 ALTER TABLE trading_plans ADD COLUMN IF NOT EXISTS min_amount NUMERIC(18,2) NOT NULL DEFAULT 0;
 ALTER TABLE trading_plans ADD COLUMN IF NOT EXISTS max_amount NUMERIC(18,2);
+
 CREATE TABLE IF NOT EXISTS platform_reserve (
- id INTEGER PRIMARY KEY CHECK(id=1),
- available NUMERIC(18,2) NOT NULL DEFAULT 0 CHECK(available>=0),
- updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  available NUMERIC(18,2) NOT NULL DEFAULT 0 CHECK (available >= 0),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-INSERT INTO platform_reserve(id,available) VALUES(1,0) ON CONFLICT(id) DO NOTHING;
+INSERT INTO platform_reserve(id, available) VALUES (1, 0) ON CONFLICT (id) DO NOTHING;
+
 CREATE TABLE IF NOT EXISTS plan_positions (
- id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
- member_id BIGINT NOT NULL REFERENCES members(id) ON DELETE RESTRICT,
- plan_id BIGINT NOT NULL REFERENCES trading_plans(id) ON DELETE RESTRICT,
- principal NUMERIC(18,2) NOT NULL CHECK(principal>0),
- rate_percent NUMERIC(9,4) NOT NULL CHECK(rate_percent>=0),
- term_days INTEGER NOT NULL CHECK(term_days>0),
- matures_at TIMESTAMPTZ NOT NULL,
- status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','matured','cancelled')),
- reward_paid NUMERIC(18,2) NOT NULL DEFAULT 0,
- completed_at TIMESTAMPTZ,
- created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  member_id BIGINT NOT NULL REFERENCES members(id) ON DELETE RESTRICT,
+  plan_id BIGINT NOT NULL REFERENCES trading_plans(id) ON DELETE RESTRICT,
+  principal NUMERIC(18,2) NOT NULL CHECK (principal > 0),
+  rate_percent NUMERIC(9,4) NOT NULL CHECK (rate_percent >= 0),
+  term_days INTEGER NOT NULL CHECK (term_days > 0),
+  matures_at TIMESTAMPTZ NOT NULL,
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','matured','cancelled')),
+  reward_paid NUMERIC(18,2) NOT NULL DEFAULT 0,
+  completed_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-CREATE INDEX IF NOT EXISTS idx_positions_due ON plan_positions(status,matures_at);
-CREATE INDEX IF NOT EXISTS idx_positions_member ON plan_positions(member_id,created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_positions_due ON plan_positions(status, matures_at);
+CREATE INDEX IF NOT EXISTS idx_positions_member ON plan_positions(member_id, created_at DESC);
+
 CREATE TABLE IF NOT EXISTS platform_settings (
- setting_key TEXT PRIMARY KEY,
- setting_value NUMERIC(18,2) NOT NULL DEFAULT 0,
- updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  setting_key TEXT PRIMARY KEY,
+  setting_value NUMERIC(18,2) NOT NULL DEFAULT 0,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-INSERT INTO platform_settings(setting_key,setting_value) VALUES('referral_reward_php',0) ON CONFLICT(setting_key) DO NOTHING;
+INSERT INTO platform_settings(setting_key, setting_value)
+VALUES ('referral_reward_php', 0)
+ON CONFLICT (setting_key) DO NOTHING;
+
 ALTER TABLE referral_links ADD COLUMN IF NOT EXISTS reward_amount NUMERIC(18,2) NOT NULL DEFAULT 0;
 ALTER TABLE referral_links ADD COLUMN IF NOT EXISTS reward_paid_at TIMESTAMPTZ;
 ALTER TABLE withdrawal_requests ADD COLUMN IF NOT EXISTS ledger_reference TEXT;
-
 
 -- Actual deposit proof storage (bounded by the API to 3 MiB per file).
 ALTER TABLE deposit_requests ADD COLUMN IF NOT EXISTS proof_data BYTEA;
 ALTER TABLE deposit_requests ADD COLUMN IF NOT EXISTS proof_mime TEXT;
 ALTER TABLE deposit_requests ADD COLUMN IF NOT EXISTS proof_filename TEXT;
 
-ALTER TABLE trading_plans ADD COLUMN IF NOT EXISTS min_amount NUMERIC(18,2) NOT NULL DEFAULT 0 CHECK (min_amount >= 0);
-ALTER TABLE trading_plans ADD COLUMN IF NOT EXISTS max_amount NUMERIC(18,2) CHECK (max_amount IS NULL OR max_amount > 0);
+ALTER TABLE trading_plans
+  ADD COLUMN IF NOT EXISTS min_amount NUMERIC(18,2) NOT NULL DEFAULT 0 CHECK (min_amount >= 0);
+ALTER TABLE trading_plans
+  ADD COLUMN IF NOT EXISTS max_amount NUMERIC(18,2) CHECK (max_amount IS NULL OR max_amount > 0);
 
 -- Restore the three original TRADAX V3.5 plan cards as real database records.
 -- These are illustrative display rates only; they are not guaranteed returns.
-INSERT INTO trading_plans(code,name,description,display_rate,term_days,enabled,promotional) VALUES
- ('SCALP','Scalp Trade','Short-term strategy overview. Review all terms and risks.',2,7,TRUE,FALSE),
- ('INTRA','Intra Trade','Intraday strategy overview. Review all terms and risks.',75,30,TRUE,FALSE),
- ('SWING','Swing Trade','Longer-term strategy overview. Review all terms and risks.',90,30,TRUE,FALSE)
-ON CONFLICT(code) DO NOTHING;
-
-
-========================================================================================
-
-
--- Admin management controls (safe additive migration).
-ALTER TABLE members ADD COLUMN IF NOT EXISTS withdrawals_restricted BOOLEAN NOT NULL DEFAULT FALSE;
-ALTER TABLE members ADD COLUMN IF NOT EXISTS withdrawal_restriction_reason TEXT;
-ALTER TABLE plan_positions ADD COLUMN IF NOT EXISTS is_gift BOOLEAN NOT NULL DEFAULT FALSE;
+INSERT INTO trading_plans(code, name, description, display_rate, term_days, enabled, promotional)
+VALUES
+  ('SCALP', 'Scalp Trade', 'Short-term strategy overview. Review all terms and risks.', 2, 7, TRUE, FALSE),
+  ('INTRA', 'Intra Trade', 'Intraday strategy overview. Review all terms and risks.', 75, 30, TRUE, FALSE),
+  ('SWING', 'Swing Trade', 'Longer-term strategy overview. Review all terms and risks.', 90, 30, TRUE, FALSE)
+ON CONFLICT (code) DO NOTHING;

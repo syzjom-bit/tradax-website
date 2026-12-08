@@ -354,6 +354,26 @@
 .admin-position-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px}
 @media(max-width:650px){#saPlanList .data-table td,#saMemberList .data-table td{font-size:13px}.admin-member-head{display:block}.admin-member-head .inline-actions{margin-top:9px}}
 </style>
+
+<style id="tradax-plan-alignment-fix">
+/* Final visual correction: equal-height plan cards and consistent internal rows */
+.plan-grid{align-items:stretch!important;gap:14px!important;padding:4px 3px 18px!important}
+.plan-card{display:flex!important;flex-direction:column!important;align-self:stretch!important;height:auto!important;min-height:390px!important}
+.plan-card .plan-top{min-height:158px!important;display:flex;flex-direction:column;align-items:flex-start}
+.plan-card .plan-name{min-height:28px}
+.plan-card .plan-desc{min-height:38px;max-width:100%!important}
+.plan-card .plan-activity{margin-top:auto;min-height:52px;display:flex;align-items:center;justify-content:space-between}
+.plan-card .plan-stats{margin-top:auto;display:flex;flex-direction:column}
+.plan-card .plan-stats .stat{min-height:43px}
+.plan-card .plan-footer{margin-top:auto}
+.plan-card.promo-card:not(.plan-card-clickable){min-height:390px!important}
+@media(max-width:600px){
+ .plan-grid{align-items:stretch!important;gap:12px!important}
+ .plan-card{flex-basis:min(320px,88%)!important;min-height:380px!important}
+ .plan-card .plan-top{min-height:150px!important}
+}
+</style>
+
 </head>
 <body>
 <div class="app">
@@ -1457,6 +1477,85 @@ async function secureFundReserve(){
  if(!confirm('Confirm this amount has already been received and verified externally?'))return;
  try{await saApi('/api/admin/reserve/fund',{method:'POST',body:JSON.stringify({amount,reference})});document.getElementById('saReserveAmount').value='';document.getElementById('saReserveReference').value='';await loadSecureAdminOverview();saStatus('Reserve record updated.')}catch(e){saStatus('Reserve update failed: '+e.message,true)}
 }
+</script>
+
+
+<script id="tradax-native-dialog-replacement">
+(function(){
+  const $ = id => document.getElementById(id);
+  function dialog({title,description='',fields=[],confirmText='Continue'}){
+    return new Promise(resolve=>{
+      const backdrop=document.createElement('div');
+      backdrop.className='modal-backdrop open';
+      backdrop.style.zIndex='120';
+      const modal=document.createElement('section');
+      modal.className='modal';
+      modal.style.width='min(100%,520px)';
+      modal.innerHTML=`<div class="modal-head"><h2>${title}</h2><button type="button" class="modal-close" aria-label="Close">×</button></div><p class="modal-sub">${description}</p><form class="tradax-dialog-form"></form>`;
+      const form=modal.querySelector('form');
+      fields.forEach((f,i)=>{
+        const label=document.createElement('label');label.className='field';label.textContent=f.label;
+        let input;
+        if(f.type==='select'){
+          input=document.createElement('select');
+          (f.options||[]).forEach(o=>{const op=document.createElement('option');op.value=String(o.value);op.textContent=o.label;input.appendChild(op)});
+        }else{
+          input=document.createElement('input');input.type=f.type||'text';
+        }
+        input.name=f.name;input.value=f.value??'';if(f.placeholder)input.placeholder=f.placeholder;
+        if(f.min!==undefined)input.min=f.min;if(f.step!==undefined)input.step=f.step;
+        if(f.required!==false)input.required=true;
+        label.appendChild(input);form.appendChild(label);
+      });
+      const actions=document.createElement('div');actions.className='modal-actions';
+      const cancel=document.createElement('button');cancel.type='button';cancel.className='btn btn-outline';cancel.textContent='Cancel';
+      const submit=document.createElement('button');submit.type='submit';submit.className='btn btn-primary';submit.textContent=confirmText;
+      actions.append(cancel,submit);form.appendChild(actions);
+      backdrop.appendChild(modal);document.body.appendChild(backdrop);document.body.style.overflow='hidden';
+      const finish=value=>{backdrop.remove();if(!document.querySelector('.modal-backdrop.open')&&!$('menuOverlay')?.classList.contains('open'))document.body.style.overflow='';resolve(value)};
+      cancel.onclick=()=>finish(null);modal.querySelector('.modal-close').onclick=()=>finish(null);
+      backdrop.addEventListener('click',e=>{if(e.target===backdrop)finish(null)});
+      form.onsubmit=e=>{e.preventDefault();const out={};fields.forEach(f=>{const el=form.elements.namedItem(f.name);out[f.name]=el.value});finish(out)};
+      setTimeout(()=>form.querySelector('input,select')?.focus(),40);
+    });
+  }
+  window.openPlanPage=async function(id){
+    const p=(state?.plans||[]).find(x=>String(x.id)===String(id));if(!p)return;
+    const answer=await dialog({title:'Activate '+p.name,description:'Enter the amount to allocate. This amount will be locked from your available wallet. Display rates are illustrative and rewards are not guaranteed.',fields:[{name:'amount',label:'Amount to allocate (PHP)',type:'number',min:'0.01',step:'0.01',placeholder:'Enter amount'}],confirmText:'Review activation'});
+    if(!answer)return;
+    const amount=Number(answer.amount);
+    if(!Number.isFinite(amount)||amount<=0){window.toast?.('Enter a valid amount.');return}
+    if(p.minAmount&&amount<p.minAmount){window.toast?.('Minimum amount: ₱'+p.minAmount);return}
+    if(p.maxAmount&&amount>p.maxAmount){window.toast?.('Maximum amount: ₱'+p.maxAmount);return}
+    const yes=await dialog({title:'Confirm activation',description:'You are allocating ₱'+amount.toLocaleString('en-PH',{minimumFractionDigits:2})+' to '+p.name+'. The amount will be locked from your available wallet. Rewards are not guaranteed.',fields:[],confirmText:'Confirm'});
+    if(!yes)return;
+    try{
+      const api=async(url,opt={})=>{const r=await fetch(url,{credentials:'same-origin',headers:{'Accept':'application/json','Content-Type':'application/json',...(opt.headers||{})},...opt});let d={};try{d=await r.json()}catch{}if(!r.ok)throw new Error(d.error||('HTTP '+r.status));return d};
+      await api('/api/plans/'+encodeURIComponent(id)+'/activate',{method:'POST',body:JSON.stringify({amount})});
+      if(typeof window.refreshMemberState==='function')await window.refreshMemberState();
+      window.toast?.('Plan activated.');if(typeof window.go==='function')window.go('myTrade');
+    }catch(e){window.toast?.('Activation failed: '+e.message)}
+  };
+  window.secureMemberGiftBalance=async function(id){
+    const a=await dialog({title:'Gift member balance',description:'This credits the selected member account and records the adjustment in the server ledger.',fields:[{name:'amount',label:'Gift amount (PHP)',type:'number',min:'0.01',step:'0.01',value:'100'}],confirmText:'Gift balance'});
+    if(!a)return;const n=Number(a.amount);if(!Number.isFinite(n)||n<=0){saStatus('Enter a valid gift amount.',true);return}
+    try{await saApi('/api/admin/members/'+id,{method:'PATCH',body:JSON.stringify({giftBalance:n})});await loadSecureAdminMembers();saStatus('Gift balance credited.')}catch(e){saStatus('Gift failed: '+e.message,true)}
+  };
+  window.secureMemberGiftPlan=async function(id){
+    try{
+      const d=await saApi('/api/admin/plans'),plans=d.plans||[];if(!plans.length){saStatus('Create a plan first.',true);return}
+      const a=await dialog({title:'Gift a trading plan',description:'Assign a plan to this member. No wallet debit will occur.',fields:[
+        {name:'planId',label:'Trading plan',type:'select',options:plans.map(p=>({value:p.id,label:p.name+' · '+p.term_days+' days'}))},
+        {name:'principal',label:'Display principal (PHP)',type:'number',min:'0.01',step:'0.01',value:'1000'},
+        {name:'createdAt',label:'Purchase / start date',type:'datetime-local',value:new Date().toISOString().slice(0,16)}
+      ],confirmText:'Assign plan'});
+      if(!a)return;const principal=Number(a.principal);const date=new Date(a.createdAt);
+      if(!Number.isFinite(principal)||principal<=0||Number.isNaN(date.getTime())){saStatus('Check the principal and date.',true);return}
+      await saApi('/api/admin/members/'+id+'/gift-plan',{method:'POST',body:JSON.stringify({planId:a.planId,principal,createdAt:date.toISOString()})});
+      await loadSecureAdminMembers();saStatus('Gifted plan assigned. No member wallet debit was made.');
+    }catch(e){saStatus('Gift plan failed: '+e.message,true)}
+  };
+})();
 </script>
 
 </body>

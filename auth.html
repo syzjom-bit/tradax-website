@@ -37,7 +37,7 @@ async function send(ev,m){
       if(!$('agree').checked) throw new Error('terms_required');
     }
     const payload=isRegister
-      ? {email,password,displayName:$('name').value.trim()}
+      ? {email,password,displayName:$('name').value.trim(),referralCode:new URLSearchParams(location.search).get('ref')||''}
       : {email,password};
     const controller=new AbortController();
     const timeout=setTimeout(()=>controller.abort(),15000);

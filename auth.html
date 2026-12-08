@@ -58,7 +58,7 @@ async function send(ev,m){
     if(!response.ok) throw new Error('http_'+response.status+'_'+(data.error||'request_failed'));
     msg.style.color='#16734b';
     msg.textContent=isRegister?'Account created. Redirecting…':'Signed in. Redirecting…';
-    setTimeout(()=>location.href='/portal',700);
+    setTimeout(()=>location.href='/',700);
   } catch(error) {
     const map={
       password_mismatch:'Passwords do not match.',

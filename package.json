@@ -1,8 +1,8 @@
 {
   "name": "tradax-website",
-  "version": "2.0.0",
+  "version": "1.2.0",
   "private": true,
-  "description": "TRADAX member portal with PostgreSQL workflows, admin review, wallet ledger, plans and referrals",
+  "description": "TRADAX website with PostgreSQL member authentication and wallet foundation",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

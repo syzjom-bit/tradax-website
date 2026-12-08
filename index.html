@@ -1469,30 +1469,65 @@ bootstrapTradax();
  const $=id=>document.getElementById(id);
  const req=async(url,opt={})=>{const r=await fetch(url,{credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json',...(opt.headers||{})},...opt});let d={};try{d=await r.json()}catch{}if(!r.ok)throw new Error(d.error||'request_failed');return d};
  const msg=t=>typeof toast==='function'?toast(t):alert(t);
- // Use an explicit payout form instead of a browser-only PIN/destination store.
- window.openWithdraw=function(){
+ const fmt=v=>'₱'+Number(v||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
+ // Withdrawal setup is loaded from the authenticated server; never skip it.
+ async function loadWithdrawalSetup(){
+   const d=await req('/api/withdrawal-setup');
+   state.withdrawPinSet=!!d.pinConfigured;
+   state.destinations=(d.destinations||[]).map(x=>({id:String(x.id),method:x.method,name:x.account_name,number:x.account_details,network:x.network||''}));
+   $('pinStatus').textContent=state.withdrawPinSet?'Configured':'Not configured';
+   $('destinationStatus').textContent=state.destinations.length?state.destinations.length+' saved destination(s)':'No saved destination';
+   $('securityPinStatus') && ($('securityPinStatus').textContent=state.withdrawPinSet?'Configured':'Not configured');
+   $('securityDestinationCount') && ($('securityDestinationCount').textContent=String(state.destinations.length));
+   return d;
+ }
+ window.openWithdraw=async function(){
    const modal=$('withdrawModal');if(!modal)return;
-   $('withdrawSetup').hidden=true;$('withdrawRequest').hidden=false;
-   const box=$('withdrawRequest').querySelector('.light-card');
-   if(box&&!$('serverPayoutMethod')){
-     const form=document.createElement('div');
-     form.innerHTML='<label class="field">Payout method<select id="serverPayoutMethod"><option>GCash</option><option>Maya</option><option>Bank transfer</option></select></label><label class="field">Account name and payout number/details<textarea id="serverPayoutDetails" maxlength="500" placeholder="Account holder name and GCash/Maya number or bank details"></textarea></label>';
-     box.appendChild(form);
-     const old=$('withdrawDestinationSelect')?.closest('label');if(old)old.hidden=true;
-     const pin=$('withdrawPinInput')?.closest('label');if(pin)pin.hidden=true;
-   }
-   $('withdrawAvailable').textContent='₱'+Number(state.balance||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
-   $('withdrawLimits').textContent='Minimum: ₱'+Number(state.settings.minWithdraw||0).toLocaleString('en-PH')+' · Maximum: ₱'+Number(state.settings.maxWithdraw||100000000).toLocaleString('en-PH');
+   $('withdrawSetup').hidden=false;$('withdrawRequest').hidden=true;$('withdrawDone').hidden=true;
+   $('withdrawSetupForm').innerHTML='<div class="empty">Loading your secure withdrawal setup…</div>';
    openModal('withdrawModal');
+   try{await loadWithdrawalSetup();$('withdrawSetupForm').innerHTML='';renderWithdrawalSetupActions();}
+   catch(e){$('withdrawSetupForm').innerHTML='<div class="notice danger">Could not load withdrawal setup: '+safeMember(e.message)+'</div><button class="btn btn-outline btn-block" onclick="openWithdraw()">Try again</button>';}
  };
- window.showWithdrawSetup=function(){window.openWithdraw();};
- window.showWithdrawRequest=function(){window.openWithdraw();};
+ function renderWithdrawalSetupActions(){
+   $('withdrawSetupForm').innerHTML='<div class="light-card"><h3>Withdrawal security</h3><p class="muted">Set your withdrawal PIN and save a payout destination. These details are stored on your TRADAX account.</p><div class="inline-actions"><button class="btn btn-outline" onclick="showWithdrawPin()">'+(state.withdrawPinSet?'Change PIN':'Set PIN')+'</button><button class="btn btn-outline" onclick="showWithdrawDestination()">Add payout details</button></div></div>';
+ }
+ window.showWithdrawSetup=function(){ $('withdrawSetup').hidden=false;$('withdrawRequest').hidden=true;loadWithdrawalSetup().then(renderWithdrawalSetupActions).catch(e=>msg('Setup unavailable: '+e.message)); };
+ window.showWithdrawPin=function(){
+   $('withdrawSetupForm').innerHTML='<div class="light-card"><h3>'+(state.withdrawPinSet?'Change withdrawal PIN':'Create withdrawal PIN')+'</h3><label class="field">New PIN (4–8 digits)<input id="serverNewPin" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" placeholder="Enter 4–8 digit PIN"></label><label class="field">Confirm PIN<input id="serverConfirmPin" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" placeholder="Confirm PIN"></label><button class="btn btn-primary btn-block" onclick="saveServerWithdrawPin()">Save PIN securely</button></div>';
+ };
+ window.saveServerWithdrawPin=async function(){
+   const pin=$('serverNewPin')?.value||'',confirm=$('serverConfirmPin')?.value||'';
+   if(!/^\d{4,8}$/.test(pin)||pin!==confirm){msg('PIN must be 4–8 digits and both entries must match.');return;}
+   try{await req('/api/withdrawal-setup/pin',{method:'PUT',body:JSON.stringify({pin,confirmPin:confirm})});await loadWithdrawalSetup();renderWithdrawalSetupActions();msg('Withdrawal PIN saved securely.');}
+   catch(e){msg('Could not save PIN: '+e.message);}
+ };
+ window.showWithdrawDestination=function(){
+   const methods=['GCash','Maya','GoTyme Bank','Bank Transfer','Other'];
+   $('withdrawSetupForm').innerHTML='<div class="light-card"><h3>Add payout destination</h3><label class="field">Payout method<select id="serverDestMethod">'+methods.map(x=>'<option>'+x+'</option>').join('')+'</select></label><label class="field">Account holder name<input id="serverDestName" maxlength="100" autocomplete="name" placeholder="Name registered to the account"></label><label class="field">Account number / payout details<input id="serverDestDetails" maxlength="180" placeholder="GCash/Maya number or bank account"></label><button class="btn btn-primary btn-block" onclick="saveServerWithdrawDestination()">Save payout details</button></div>';
+ };
+ window.saveServerWithdrawDestination=async function(){
+   const method=$('serverDestMethod')?.value||'',name=$('serverDestName')?.value.trim()||'',details=$('serverDestDetails')?.value.trim()||'';
+   if(!method||!name||!details){msg('Complete the payout method, account name and account details.');return;}
+   try{await req('/api/withdrawal-setup/destinations',{method:'POST',body:JSON.stringify({method,accountName:name,accountDetails:details})});await loadWithdrawalSetup();renderWithdrawalSetupActions();msg('Payout destination saved.');}
+   catch(e){msg('Could not save payout details: '+e.message);}
+ };
+ window.showWithdrawRequest=async function(){
+   try{await loadWithdrawalSetup();if(!state.withdrawPinSet||!state.destinations.length){$('withdrawSetup').hidden=false;$('withdrawRequest').hidden=true;renderWithdrawalSetupActions();msg('Set your withdrawal PIN and save payout details before continuing.');return;}
+     $('withdrawSetup').hidden=true;$('withdrawRequest').hidden=false;
+     $('withdrawAvailable').textContent='₱'+Number(state.balance||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
+     $('withdrawDestinationSelect').innerHTML=state.destinations.map(d=>'<option value="'+safeMember(d.id)+'">'+safeMember(d.method)+' · '+safeMember(d.name)+' · '+safeMember(d.number)+'</option>').join('');
+     $('withdrawPinInput').value='';$('withdrawAmount').value='';
+     $('withdrawLimits').textContent='Minimum: '+fmt(state.settings.minWithdraw)+' · Maximum: '+fmt(state.settings.maxWithdraw);
+   }catch(e){msg('Could not verify withdrawal setup: '+e.message);}
+ };
  window.submitWithdrawal=async function(){
-   const amount=Number($('withdrawAmount').value),method=$('serverPayoutMethod')?.value,details=$('serverPayoutDetails')?.value.trim();
+   const amount=Number($('withdrawAmount')?.value),destinationId=$('withdrawDestinationSelect')?.value,pin=$('withdrawPinInput')?.value||'';
    if(!Number.isFinite(amount)||amount<=0){msg('Enter a valid withdrawal amount.');return;}
-   if(!method||!details){msg('Enter the payout account name and details.');return;}
-   try{await req('/api/withdrawals',{method:'POST',body:JSON.stringify({amount,payoutMethod:method,payoutDetails:details})});closeModal('withdrawModal');await refreshMemberState();msg('Withdrawal request submitted. Funds are held until admin review.');}
-   catch(e){msg('Withdrawal failed: '+e.message);}
+   if(!destinationId){msg('Select a saved payout destination.');return;}
+   if(!/^\d{4,8}$/.test(pin)){msg('Enter your 4–8 digit withdrawal PIN.');return;}
+   try{await req('/api/withdrawals',{method:'POST',body:JSON.stringify({amount,destinationId,pin})});closeModal('withdrawModal');await refreshMemberState();msg('Withdrawal request submitted. Funds are held pending admin review.');}
+   catch(e){msg(e.message==='invalid_withdrawal_pin'?'Incorrect withdrawal PIN.':'Withdrawal failed: '+e.message);}
  };
  // Server-backed single-level referral reward in PHP; hide the unsupported local-only five-level sliders.
  async function loadReferralReward(){const d=await req('/api/admin/settings/referral');let box=$('pane-referralsAdmin');if(!box)return;let fields=box.querySelector('.field-row');if(fields)fields.hidden=true;const old=box.querySelector('.notice');if(old)old.textContent='A fixed PHP reward is paid to the referrer after the invited member’s first approved deposit. Set to 0 to disable.';let wrap=$('serverReferralReward');if(!wrap){wrap=document.createElement('div');wrap.id='serverReferralReward';wrap.innerHTML='<label class="field">Reward per qualified referral (PHP)<input type="number" id="serverReferralRewardAmount" min="0" max="100000" step=".01"></label><button type="button" class="btn btn-primary btn-block" id="serverReferralRewardSave">Save database referral reward</button>';box.querySelector('.light-card')?.appendChild(wrap);$('serverReferralRewardSave').onclick=async()=>{const reward=Number($('serverReferralRewardAmount').value);try{const saved=await req('/api/admin/settings/referral',{method:'PUT',body:JSON.stringify({reward})});$('serverReferralRewardAmount').value=saved.reward;msg('Referral reward setting saved.');}catch(e){msg('Could not save referral reward: '+e.message);}};} $('serverReferralRewardAmount').value=d.reward;}

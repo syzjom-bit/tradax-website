@@ -7,6 +7,8 @@ CREATE TABLE IF NOT EXISTS members (
   display_name TEXT NOT NULL DEFAULT 'Member',
   username TEXT UNIQUE,
   status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','active','suspended','closed')),
+  withdrawals_restricted BOOLEAN NOT NULL DEFAULT FALSE,
+  withdrawal_restriction_reason TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -151,6 +153,7 @@ CREATE TABLE IF NOT EXISTS plan_positions (
   matures_at TIMESTAMPTZ NOT NULL,
   status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','matured','cancelled')),
   reward_paid NUMERIC(18,2) NOT NULL DEFAULT 0,
+  is_gift BOOLEAN NOT NULL DEFAULT FALSE,
   completed_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -188,3 +191,13 @@ VALUES
   ('INTRA', 'Intra Trade', 'Intraday strategy overview. Review all terms and risks.', 75, 30, TRUE, FALSE),
   ('SWING', 'Swing Trade', 'Longer-term strategy overview. Review all terms and risks.', 90, 30, TRUE, FALSE)
 ON CONFLICT (code) DO NOTHING;
+
+
+-- Compatibility columns required by the current server.js admin/member workflows.
+-- Safe to run repeatedly; existing member and transaction data is preserved.
+ALTER TABLE members
+  ADD COLUMN IF NOT EXISTS withdrawals_restricted BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE members
+  ADD COLUMN IF NOT EXISTS withdrawal_restriction_reason TEXT;
+ALTER TABLE plan_positions
+  ADD COLUMN IF NOT EXISTS is_gift BOOLEAN NOT NULL DEFAULT FALSE;

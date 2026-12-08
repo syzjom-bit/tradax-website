@@ -374,6 +374,144 @@
 }
 </style>
 
+
+
+<style id="tradax-mobile-plan-and-referral-fixes">
+/* Mobile plan carousel: full first card, consistent widths and stable card alignment. */
+#homePlans.plan-grid,#allPlans.plan-grid{
+  display:flex!important;align-items:stretch!important;gap:14px!important;
+  overflow-x:auto!important;overflow-y:hidden!important;
+  padding:5px 2px 18px!important;scroll-padding-left:2px;
+  scroll-snap-type:x mandatory!important;overscroll-behavior-x:contain;
+}
+#homePlans .plan-card,#allPlans .plan-card{
+  box-sizing:border-box!important;flex:0 0 min(320px,calc(100% - 4px))!important;
+  width:min(320px,calc(100% - 4px))!important;min-width:0!important;
+  min-height:390px!important;height:auto!important;scroll-snap-align:start!important;
+}
+#homePlans .plan-card .plan-top,#allPlans .plan-card .plan-top{
+  min-height:150px!important;flex:0 0 auto;
+}
+#homePlans .plan-card .plan-stats,#allPlans .plan-card .plan-stats{margin-top:auto}
+#homePlans .plan-card .plan-activity,#allPlans .plan-card .plan-activity{min-height:52px}
+.metric small{line-height:1.35}
+.referral-setting-card{padding:22px!important}
+.referral-setting-head{display:flex;align-items:center;gap:13px;margin-bottom:14px}
+.referral-setting-head h3{margin:0 0 4px!important;font-size:20px!important}
+.referral-setting-head .muted{margin:0}
+.referral-setting-icon{width:48px;height:48px;flex:0 0 48px;border-radius:15px;display:grid;place-items:center;background:#e6fafa;color:#247d7b;font-size:25px;font-weight:900}
+.referral-setting-rule{padding:13px 14px;border:1px solid #d9eeee;background:#f1fbfb;border-radius:14px;color:#477d7c;font-size:12px;line-height:1.55}
+.referral-reward-field{margin:17px 0 14px!important;letter-spacing:.8px!important}
+.referral-input-wrap{display:flex;align-items:center;gap:9px;margin-top:8px;padding:0 14px;border:1px solid #dce3e9;border-radius:15px;background:#fff;color:#667184}
+.referral-input-wrap>span{font-size:18px;font-weight:800;color:#7b8494}
+.referral-input-wrap input{width:100%;min-width:0;margin:0!important;padding:15px 0!important;border:0!important;outline:0!important;background:transparent!important;color:#202638!important;font-size:20px!important;font-weight:800!important;box-shadow:none!important}
+.referral-save-btn{min-width:210px}
+.referral-setting-foot{margin:11px 0 0;color:#8992a1;font-size:11px;line-height:1.45}
+@media(max-width:600px){
+ #homePlans.plan-grid,#allPlans.plan-grid{gap:12px!important;padding-left:2px!important;padding-right:2px!important}
+ #homePlans .plan-card,#allPlans .plan-card{flex-basis:min(320px,calc(100% - 4px))!important;width:min(320px,calc(100% - 4px))!important;min-height:390px!important}
+ .referral-setting-card{padding:19px!important}
+ .referral-save-btn{width:100%;min-width:0}
+}
+</style>
+
+
+<style id="tradax-admin-layout-redesign">
+/* ADMIN PANEL VISUAL-ONLY REDESIGN — no data, API, or action logic changed */
+#admin{--admin-ink:#20283a;--admin-muted:#788397;--admin-line:#e6eaf0}
+#admin .page-head{align-items:center;margin:10px 2px 20px;gap:16px}
+#admin .page-head h1{font-size:clamp(26px,4vw,34px);letter-spacing:-1px}
+#admin .page-head p{font-size:13px;color:#aab4c5}
+#admin .page-head>.pill{background:#eaf8f6;border:1px solid #c8eeea;color:#287e7c;padding:10px 14px}
+#admin>.notice.info{border-radius:18px;padding:17px 19px;margin:0 0 20px;line-height:1.65;font-size:13px;box-shadow:0 8px 22px rgba(8,15,30,.08)}
+#admin .admin-tabs{display:flex;align-items:center;gap:9px;overflow-x:auto;padding:4px 2px 13px;margin:0 0 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#admin .admin-tabs::-webkit-scrollbar{display:none}
+#admin .admin-tab{flex:0 0 auto;border:1px solid #46516a;border-radius:999px;background:#293148;color:#c7d0df;padding:12px 18px;font-size:13px;font-weight:800;white-space:nowrap;transition:background .18s,border-color .18s,color .18s}
+#admin .admin-tab.active{background:var(--teal);border-color:var(--teal);color:#173344;box-shadow:0 7px 18px rgba(98,211,208,.18)}
+#admin #secureAdminStatus{display:block;min-height:42px;padding:11px 14px;margin:0 0 15px;border:1px solid #3c465d;border-radius:13px;background:#20283b;color:#aeb9ca;font-size:12px;line-height:1.5}
+#admin .admin-pane{display:none;animation:adminPaneIn .2s ease}
+#admin .admin-pane.active{display:block}
+@keyframes adminPaneIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+#admin .admin-pane>.grid-2{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+#admin .metric{min-height:112px;padding:18px;border-radius:19px;background:linear-gradient(145deg,#fff,#f7fafc);border:1px solid #e3e9ef;box-shadow:0 7px 20px rgba(9,20,38,.055)}
+#admin .metric small{font-size:10px;letter-spacing:1.2px;line-height:1.5;color:#8993a4}
+#admin .metric strong{font-size:clamp(22px,3vw,29px);letter-spacing:-.7px;overflow-wrap:anywhere}
+#admin .light-card{border-radius:22px;padding:22px;margin:15px 0;background:#fff;box-shadow:0 10px 28px rgba(7,15,30,.075)}
+#admin .light-card h3{font-size:18px;letter-spacing:-.25px}
+#admin .section-title{margin:0 0 17px;align-items:center}
+#admin .section-title h3{margin:0}
+#admin .field{font-size:11px;line-height:1.5;color:#697488}
+#admin .field input,#admin .field select,#admin .field textarea{min-height:48px;border-radius:13px;background:#fbfcfd;border-color:#dfe5ec}
+#admin .field input[type=checkbox]{display:inline-block;width:18px;height:18px;min-height:0;margin:0 8px 0 0;vertical-align:middle;accent-color:#2bbab6}
+#admin .field:has(input[type=checkbox]){display:flex;align-items:center;letter-spacing:0}
+#admin .btn{min-height:42px}
+#admin .btn-sm{min-height:36px;padding:9px 12px}
+#admin .table-wrap{overflow-x:auto!important;overflow-y:hidden!important;border:1px solid #e7ebef!important;border-radius:15px;background:#fff;-webkit-overflow-scrolling:touch}
+#admin .data-table{min-width:700px;font-size:12px}
+#admin .data-table th{position:sticky;top:0;z-index:1;padding:14px 13px;background:#f4f7fa;color:#6f7b8e;font-size:10px;letter-spacing:.8px}
+#admin .data-table td{padding:14px 13px;line-height:1.5;overflow-wrap:anywhere}
+#admin .data-table tbody tr:hover{background:#f9fbfc}
+#admin .admin-member-card{padding:19px;margin:13px 0;border:1px solid #e4e9ef;border-radius:19px;background:linear-gradient(150deg,#fff,#f8fafc);box-shadow:0 6px 18px rgba(12,22,38,.045)}
+#admin .admin-member-head{align-items:flex-start;gap:14px}
+#admin .admin-member-head>div{min-width:0;flex:1}
+#admin .admin-member-head strong{display:block;font-size:17px;line-height:1.35;color:#20283a;overflow-wrap:anywhere;margin-bottom:7px}
+#admin .admin-member-meta{font-size:12px;line-height:1.75;color:#778296;overflow-wrap:anywhere}
+#admin .admin-member-meta b{color:#273146}
+#admin .admin-member-head>.status-tag{flex:0 0 auto}
+#admin .admin-action-group{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px;padding-top:13px;border-top:1px solid #e8edf2}
+#admin .admin-action-group .btn{flex:0 0 auto}
+#admin .admin-position{margin-top:14px;padding:13px 14px;border:1px solid #e7ebf0;border-radius:14px;background:#f5f8fa}
+#admin .admin-position>strong{color:#273146}
+#admin .admin-plan-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#admin .admin-plan-cards .admin-member-card{margin:0;height:100%;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+#admin .admin-plan-cards .admin-action-group{margin-top:auto}
+#admin .referral-setting-card{padding:clamp(20px,4vw,30px);border:1px solid #e2e9ef;background:linear-gradient(145deg,#fff,#f7fbfc)}
+#admin .referral-setting-head{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+#admin .referral-setting-head h3{margin:0 0 5px;font-size:20px}
+#admin .referral-setting-icon{width:50px;height:50px;display:grid;place-items:center;border-radius:16px;background:#e6f8f7;color:#208e8b;font-size:25px;font-weight:800;flex:0 0 auto}
+#admin .referral-setting-rule{padding:14px 15px;border:1px solid #d8eeec;border-radius:14px;background:#effafa;color:#477b7d;font-size:12px;line-height:1.65}
+#admin .referral-reward-field{margin-top:20px}
+#admin .referral-input-wrap{display:flex;align-items:center;gap:9px;margin-top:8px;padding:0 15px;border:1px solid #dfe5ec;border-radius:14px;background:#fff;color:#7b8797;font-size:19px}
+#admin .referral-input-wrap input{margin:0;border:0;box-shadow:none;outline:0;min-width:0}
+#admin .referral-save-btn{min-width:220px;max-width:100%}
+#admin .referral-setting-foot{font-size:11px;color:#929bab;margin:12px 0 0}
+#admin .empty{padding:26px 18px;border:1px dashed #dce3ea;border-radius:15px;background:#f8fafc;color:#8490a1;text-align:center;font-size:13px}
+@media(min-width:900px){
+ #admin .admin-pane>.grid-2{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #admin .admin-pane>.grid-2>.light-card{grid-column:1/-1}
+ #admin .admin-plan-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:650px){
+ #admin .page-head{align-items:flex-start}
+ #admin .page-head h1{font-size:25px}
+ #admin .page-head>.pill{font-size:9px;padding:8px 10px}
+ #admin>.notice.info{padding:14px 15px;font-size:12px}
+ #admin .admin-tabs{gap:7px;margin-right:-2px}
+ #admin .admin-tab{padding:11px 14px;font-size:12px}
+ #admin .admin-pane>.grid-2{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #admin .metric{min-height:100px;padding:14px;border-radius:16px}
+ #admin .metric small{font-size:9px;letter-spacing:.8px}
+ #admin .metric strong{font-size:22px}
+ #admin .light-card{padding:16px;border-radius:19px}
+ #admin .section-title{align-items:flex-start;flex-wrap:wrap}
+ #admin .field-row{grid-template-columns:1fr}
+ #admin .admin-plan-cards{grid-template-columns:1fr}
+ #admin .admin-member-card{padding:15px;border-radius:16px}
+ #admin .admin-member-head{display:flex}
+ #admin .admin-member-head strong{font-size:16px}
+ #admin .admin-member-meta{font-size:11px}
+ #admin .admin-action-group{gap:7px}
+ #admin .admin-action-group .btn{font-size:11px;padding:9px 10px}
+ #admin .referral-setting-head h3{font-size:18px}
+ #admin .referral-save-btn{width:100%}
+}
+@media(max-width:370px){
+ #admin .admin-pane>.grid-2{grid-template-columns:1fr}
+ #admin .admin-member-head{display:block}
+ #admin .admin-member-head>.status-tag{display:inline-flex;margin-top:9px}
+}
+</style>
+
 </head>
 <body>
 <div class="app">
@@ -399,7 +537,7 @@
   <div class="campaign-main"><div><h3 id="campaignTitle">Member update</h3><p id="campaignMessage"></p></div><div class="campaign-countdown" id="campaignCountdown" hidden><small>CAMPAIGN ENDS IN</small><strong id="campaignTimer">—</strong></div></div>
   <p class="campaign-foot" id="campaignFoot">See campaign terms for details.</p><button class="btn btn-primary btn-sm" style="margin-top:10px" onclick="go('plans')">EXPLORE PLANS</button>
 </section>
-<div class="grid-2" style="margin:12px 0 20px"><div class="metric"><small>ACTIVE ACTIVE POSITIONS</small><strong id="platformActiveCount">0</strong></div><div class="metric"><small>AVAILABLE PROMO SLOTS</small><strong id="platformPromoSlots">—</strong></div></div>
+<div class="grid-2" style="margin:12px 0 20px"><div class="metric"><small>ACTIVE POSITIONS</small><strong id="platformActiveCount">0</strong></div><div class="metric"><small>AVAILABLE PROMO SLOTS</small><strong id="platformPromoSlots">—</strong></div></div>
 <div class="section-title"><h2>Trading Plans</h2><span>Swipe to explore →</span></div><div class="plan-grid" id="homePlans"></div>
 
 <div class="grid-2"><div class="metric"><small>ACTIVE TRADES</small><strong id="activeTradeCount">0</strong></div><div class="metric"><small>TOTAL REFERRALS</small><strong id="refCount">0</strong></div></div>
@@ -603,7 +741,13 @@ These terms are a starting draft only. They must be reviewed by qualified Philip
 <div class="light-card"><div class="section-title"><h3>Registered members</h3><button class="btn btn-outline btn-sm" onclick="loadSecureAdminMembers()">Refresh</button></div><div id="saMemberList" class="table-wrap">Loading…</div></div>
 </div>
 <div class="admin-pane" id="secureAdmin-settings">
-<div class="light-card"><h3>Referral reward setting</h3><p class="muted small">Reward is credited only through the backend qualification workflow. Set to zero to disable referral credits.</p><label class="field">Reward per qualified referral (PHP)<input id="saReferralReward" type="number" min="0" max="100000" step="0.01"></label><button class="btn btn-primary" onclick="secureSaveReferralReward()">Save referral reward</button></div>
+<div class="light-card referral-setting-card">
+  <div class="referral-setting-head"><div class="referral-setting-icon" aria-hidden="true">↗</div><div><h3>Referral reward</h3><p class="muted small">Set the PHP credit for each qualified referral.</p></div></div>
+  <div class="referral-setting-rule">The server credits this reward only after the referral qualification conditions are met. Set ₱0.00 to disable rewards.</div>
+  <label class="field referral-reward-field">REWARD PER QUALIFIED REFERRAL <span class="referral-input-wrap"><span>₱</span><input id="saReferralReward" type="number" min="0" max="100000" step="0.01" inputmode="decimal" placeholder="0.00"></span></label>
+  <button class="btn btn-primary referral-save-btn" onclick="secureSaveReferralReward()">Save referral reward</button>
+  <p class="referral-setting-foot">Changes are saved to the TRADAX database.</p>
+</div>
 </div>
 </section>
 </main>
@@ -812,7 +956,10 @@ function showNotifications(){const count=state.deposits.filter(x=>x.status==="Pe
 let currentPlanDetailId=null,planTradeTab="Active";
 function getPlanStats(p){const rows=state.trades.filter(t=>t.planId===p.id),active=rows.filter(t=>t.status==="Active"),done=rows.filter(t=>t.status==="Completed");return{rows,active,done,capital:active.reduce((s,t)=>s+Number(t.amount||0),0),projected:active.reduce((s,t)=>s+Number(t.profit||0),0),earned:done.reduce((s,t)=>s+Number(t.profit||0),0)}}
 function planPromoState(p){if(!p.promotional)return null;const now=Date.now(),start=p.startsAt?new Date(p.startsAt).getTime():0,end=p.endsAt?new Date(p.endsAt).getTime():0,max=Math.max(0,Number(p.maxSlots||0)),claimed=Math.max(0,Number(p.claimed||0)),remaining=max?Math.max(0,max-claimed):null;let status="LIVE";if(start&&now<start)status="UPCOMING";else if(end&&now>=end)status="CLOSED";else if(max&&remaining===0)status="SOLD OUT";return{status,remaining,max,claimed,end,start,live:status==="LIVE"}}
-function renderPlans(){const visible=state.plans.filter(p=>p.status==="Active");const cards=visible.map(p=>{const st=getPlanStats(p),promo=planPromoState(p);if(promo&&!promo.live)return `<article class="plan-card promo-card"><div class="plan-top"><div class="plan-status">${promo.status}</div><div class="plan-name">${esc(p.name)}</div><div class="plan-desc">${esc(p.desc||"")}</div><div class="promo-meta"><span class="promo-chip">${promo.max?promo.remaining+" slots left":"Limited time"}</span><span class="promo-chip">${promo.claimed} claimed · demo count</span></div></div></article>`;return `<article class="plan-card ${promo?"promo-card":""} plan-card-clickable" role="button" tabindex="0" aria-label="Open ${esc(p.name)} trade list" onclick="openPlanPage('${esc(p.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openPlanPage('${esc(p.id)}')}"><div class="plan-top">${promo?'<div class="plan-status">LIMITED-TIME PROMOTION</div>':''}<div class="plan-name">${esc(p.name)}</div><div class="plan-desc">${Number(p.rate)}% illustrative display rate · ${Number(p.term)}-day term</div><div class="plan-status"><span class="status-dot"></span>${esc(p.status)}</div>${promo?`<div class="promo-compact-row"><span class="promo-chip hot">${promo.remaining===null?"Limited availability":promo.remaining+" slots left"}</span><span class="promo-chip" data-promo-countdown="${esc(p.id)}">Closing soon</span><span class="promo-claimed">${promo.claimed} claimed · demo</span></div><div class="promo-progress"><span style="width:${promo.max?Math.min(100,promo.claimed/promo.max*100):0}%"></span></div>`:""}</div><div class="plan-activity"><span><strong>${st.active.length}</strong> active positions</span><span class="arrow" aria-hidden="true">→</span></div><div class="plan-stats"><div class="stat"><span>▣ Capital</span><strong>${money(st.capital)}</strong></div><div class="stat"><span>↗ Projected amount</span><strong>${money(st.projected)}</strong></div><div class="stat"><span>◷ Completed amount</span><strong>${money(st.earned)}</strong></div></div></article>`}).join("");const emptyPlans='<div class="empty">No enabled plans are currently published in the database. The administrator can add and publish a plan from Admin Control Center.</div>';$("homePlans").innerHTML=cards||emptyPlans;$("allPlans").innerHTML=cards||emptyPlans;const slots=visible.filter(p=>p.promotional&&planPromoState(p)?.live).reduce((n,p)=>n+(planPromoState(p).remaining??0),0);if($("platformActiveCount"))$("platformActiveCount").textContent=String(state.trades.filter(t=>t.status==="Active").length);if($("platformPromoSlots"))$("platformPromoSlots").textContent=slots?String(slots):"—";updatePromoCountdowns()}
+function renderPlans(){const visible=state.plans.filter(p=>p.status==="Active");const cards=visible.map(p=>{const st=getPlanStats(p),promo=planPromoState(p);if(promo&&!promo.live)return `<article class="plan-card promo-card"><div class="plan-top"><div class="plan-status">${promo.status}</div><div class="plan-name">${esc(p.name)}</div><div class="plan-desc">${esc(p.desc||"")}</div><div class="promo-meta"><span class="promo-chip">${promo.max?promo.remaining+" slots left":"Limited time"}</span><span class="promo-chip">${promo.claimed} claimed · demo count</span></div></div></article>`;return `<article class="plan-card ${promo?"promo-card":""} plan-card-clickable" role="button" tabindex="0" aria-label="Open ${esc(p.name)} trade list" onclick="openPlanPage('${esc(p.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openPlanPage('${esc(p.id)}')}"><div class="plan-top">${promo?'<div class="plan-status">LIMITED-TIME PROMOTION</div>':''}<div class="plan-name">${esc(p.name)}</div><div class="plan-desc">${Number(p.rate)}% illustrative display rate · ${Number(p.term)}-day term</div><div class="plan-status"><span class="status-dot"></span>${esc(p.status)}</div>${promo?`<div class="promo-compact-row"><span class="promo-chip hot">${promo.remaining===null?"Limited availability":promo.remaining+" slots left"}</span><span class="promo-chip" data-promo-countdown="${esc(p.id)}">Closing soon</span><span class="promo-claimed">${promo.claimed} claimed · demo</span></div><div class="promo-progress"><span style="width:${promo.max?Math.min(100,promo.claimed/promo.max*100):0}%"></span></div>`:""}</div><div class="plan-activity"><span><strong>${st.active.length}</strong> active positions</span><span class="arrow" aria-hidden="true">→</span></div><div class="plan-stats"><div class="stat"><span>▣ Capital</span><strong>${money(st.capital)}</strong></div><div class="stat"><span>↗ Projected amount</span><strong>${money(st.projected)}</strong></div><div class="stat"><span>◷ Completed amount</span><strong>${money(st.earned)}</strong></div></div></article>`}).join("");const emptyPlans='<div class="empty">No enabled plans are currently published in the database. The administrator can add and publish a plan from Admin Control Center.</div>';$("homePlans").innerHTML=cards||emptyPlans;$("allPlans").innerHTML=cards||emptyPlans;
+ // Keep the dashboard carousel anchored to the first complete card after refresh.
+ const homePlanRail=$("homePlans");if(homePlanRail)homePlanRail.scrollLeft=0;
+ const allPlanRail=$("allPlans");if(allPlanRail)allPlanRail.scrollLeft=0;const slots=visible.filter(p=>p.promotional&&planPromoState(p)?.live).reduce((n,p)=>n+(planPromoState(p).remaining??0),0);if($("platformActiveCount"))$("platformActiveCount").textContent=String(state.trades.filter(t=>t.status==="Active").length);if($("platformPromoSlots"))$("platformPromoSlots").textContent=slots?String(slots):"—";updatePromoCountdowns()}
 function updatePromoCountdowns(){document.querySelectorAll('[data-promo-countdown]').forEach(el=>{const p=state.plans.find(x=>x.id===el.dataset.promoCountdown),end=p?.endsAt?new Date(p.endsAt).getTime():0,left=end-Date.now();if(!end){el.textContent="Limited time";return}if(left<=0){el.textContent="Closed";return}const d=Math.floor(left/86400000),h=Math.floor(left%86400000/3600000),m=Math.floor(left%3600000/60000);el.textContent="Closes in "+(d?d+"d ":"")+h+"h "+m+"m"})}
 function openPlanPage(id){if(!state.plans.some(p=>p.id===id))return;currentPlanDetailId=id;planTradeTab="Active";go("planDetailPage")}
 function setPlanTradeTab(tab){planTradeTab=tab==="Completed"?"Completed":"Active";renderPlanDetail()}
@@ -1465,12 +1612,24 @@ async function secureMemberStatus(id,status){const label=status==='closed'?'clos
 async function secureMemberWithdrawal(id,restricted){const reason=restricted?(prompt('Reason for restricting withdrawals (optional):','Admin review')||'Admin review'):'';try{await saApi('/api/admin/members/'+id,{method:'PATCH',body:JSON.stringify({withdrawalsRestricted:restricted,withdrawalRestrictionReason:reason})});await loadSecureAdminMembers();saStatus('Withdrawal permission updated.')}catch(e){saStatus('Could not update withdrawal permission: '+e.message,true)}}
 async function secureMemberBalance(id){const raw=prompt('Balance adjustment in PHP. Use positive to add, negative to deduct:','0');if(raw===null)return;const n=Number(raw);if(!Number.isFinite(n)||n===0){saStatus('Enter a non-zero valid amount.',true);return}if(!confirm('Apply '+saMoney(Math.abs(n))+(n>0?' credit':' deduction')+' to member #'+id+'?'))return;try{await saApi('/api/admin/members/'+id,{method:'PATCH',body:JSON.stringify({balanceAdjustment:n})});await loadSecureAdminMembers();saStatus('Balance adjusted and ledger entry recorded.')}catch(e){saStatus('Balance adjustment failed: '+e.message,true)}}
 async function secureMemberGiftBalance(id){const raw=prompt('Gift amount in PHP:','100');if(raw===null)return;const n=Number(raw);if(!Number.isFinite(n)||n<=0)return saStatus('Enter a valid gift amount.',true);if(!confirm('Gift '+saMoney(n)+' to member #'+id+'?'))return;try{await saApi('/api/admin/members/'+id,{method:'PATCH',body:JSON.stringify({giftBalance:n})});await loadSecureAdminMembers();saStatus('Gift balance credited.')}catch(e){saStatus('Gift failed: '+e.message,true)}}
-async function secureMemberGiftPlan(id){const d=await saApi('/api/admin/plans'),plans=d.plans||[];if(!plans.length)return saStatus('Create a plan first.',true);const options=plans.map(p=>p.id+' = '+p.name+' ('+p.term_days+' days)').join('\\n');const planId=prompt('Choose plan ID:\\n'+options,String(plans[0].id));if(planId===null)return;const principal=Number(prompt('Gift plan display principal (PHP; no wallet debit will occur):','1000'));if(!Number.isFinite(principal)||principal<=0)return saStatus('Enter a valid amount.',true);const createdAt=prompt('Purchase/start date (ISO date/time):',new Date().toISOString().slice(0,16));if(createdAt===null)return;try{await saApi('/api/admin/members/'+id+'/gift-plan',{method:'POST',body:JSON.stringify({planId,principal,createdAt:new Date(createdAt).toISOString()})});await loadSecureAdminMembers();saStatus('Gifted plan assigned. No member wallet debit was made.')}catch(e){saStatus('Gift plan failed: '+e.message,true)}}
+async function secureMemberGiftPlan(id){const d=await saApi('/api/admin/plans'),plans=d.plans||[];if(!plans.length)return saStatus('Create a plan first.',true);const options=plans.map(p=>p.id+' = '+p.name+' ('+p.term_days+' days)').join('\n');const planId=prompt('Choose plan ID:\n'+options,String(plans[0].id));if(planId===null)return;const principal=Number(prompt('Gift plan display principal (PHP; no wallet debit will occur):','1000'));if(!Number.isFinite(principal)||principal<=0)return saStatus('Enter a valid amount.',true);const createdAt=prompt('Purchase/start date (ISO date/time):',new Date().toISOString().slice(0,16));if(createdAt===null)return;try{await saApi('/api/admin/members/'+id+'/gift-plan',{method:'POST',body:JSON.stringify({planId,principal,createdAt:new Date(createdAt).toISOString()})});await loadSecureAdminMembers();saStatus('Gifted plan assigned. No member wallet debit was made.')}catch(e){saStatus('Gift plan failed: '+e.message,true)}}
 async function secureEditPurchaseDate(id,current){const value=prompt('Set plan purchase date/time (ISO date/time):',new Date(current).toISOString().slice(0,16));if(value===null)return;try{await saApi('/api/admin/positions/'+id,{method:'PATCH',body:JSON.stringify({createdAt:new Date(value).toISOString()})});await loadSecureAdminMembers();saStatus('Plan purchase date updated.')}catch(e){saStatus('Could not update purchase date: '+e.message,true)}}
-async function loadSecureAdminSettings(){const d=await saApi('/api/admin/settings/referral');document.getElementById('saReferralReward').value=Number(d.reward||0)}
+async function loadSecureAdminSettings(){
+ const d=await saApi('/api/admin/settings/referral');
+ const input=document.getElementById('saReferralReward');
+ if(input)input.value=Number(d.reward??0).toFixed(2);
+}
 async function secureSaveReferralReward(){
- const reward=Number(document.getElementById('saReferralReward').value);
- try{await saApi('/api/admin/settings/referral',{method:'PUT',body:JSON.stringify({reward})});saStatus('Referral reward setting saved.')}catch(e){saStatus('Could not save referral reward: '+e.message,true)}
+ const input=document.getElementById('saReferralReward');
+ const reward=Number(input?.value);
+ if(!Number.isFinite(reward)||reward<0||reward>100000){
+  saStatus('Enter a valid referral reward from ₱0.00 to ₱100,000.00.',true);return;
+ }
+ try{
+  const saved=await saApi('/api/admin/settings/referral',{method:'PUT',body:JSON.stringify({reward})});
+  if(input)input.value=Number(saved.reward??reward).toFixed(2);
+  saStatus('Referral reward setting saved to the database.');
+ }catch(e){saStatus('Could not save referral reward: '+e.message,true)}
 }
 async function secureFundReserve(){
  const amount=Number(document.getElementById('saReserveAmount').value),reference=document.getElementById('saReserveReference').value.trim();

@@ -1,3 +1,5 @@
+========================================================================================
+
 -- TRADAX initial PostgreSQL schema foundation.
 -- No demo balance is inserted. Monetary balances begin at zero.
 
@@ -178,3 +180,12 @@ INSERT INTO trading_plans(code,name,description,display_rate,term_days,enabled,p
  ('INTRA','Intra Trade','Intraday strategy overview. Review all terms and risks.',75,30,TRUE,FALSE),
  ('SWING','Swing Trade','Longer-term strategy overview. Review all terms and risks.',90,30,TRUE,FALSE)
 ON CONFLICT(code) DO NOTHING;
+
+
+========================================================================================
+
+
+-- Admin management controls (safe additive migration).
+ALTER TABLE members ADD COLUMN IF NOT EXISTS withdrawals_restricted BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE members ADD COLUMN IF NOT EXISTS withdrawal_restriction_reason TEXT;
+ALTER TABLE plan_positions ADD COLUMN IF NOT EXISTS is_gift BOOLEAN NOT NULL DEFAULT FALSE;

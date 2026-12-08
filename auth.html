@@ -57,11 +57,19 @@ async function send(ev,m){
     if(!response.ok) throw new Error('http_'+response.status+'_'+(data.error||'request_failed'));
     msg.style.color='#16734b';
     msg.textContent=isRegister?'Account created. Redirecting…':'Signed in. Redirecting…';
-    // The login/register endpoint has already created the server session
-    // and returned Set-Cookie. Do not block navigation with a second
-    // immediate verification request; Safari can race that follow-up request.
-    // The original TRADAX dashboard is served at /; /portal is separate.
-    setTimeout(()=>location.replace('/'),300);
+    // Confirm the server actually stored the session cookie before leaving.
+    const check=await fetch('/api/auth/me',{
+      method:'GET',
+      credentials:'same-origin',
+      headers:{'Accept':'application/json','Cache-Control':'no-store'}
+    });
+    let session={};
+    try { session=await check.json(); } catch {}
+    if(!check.ok || !session.authenticated || !session.member){
+      throw new Error('session_not_created');
+    }
+    // The original TRADAX dashboard is served at /; /portal is a separate page.
+    setTimeout(()=>location.replace('/'),500);
   } catch(error) {
     const map={
       password_mismatch:'Passwords do not match.',

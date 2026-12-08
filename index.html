@@ -1017,24 +1017,40 @@ async function tradaxSignOut(){
   window.TRADAX_USER=null;location.href='/auth?mode=login';
 }
 async function bootstrapTradax(){
+  let data;
+  // Verify authentication separately; never replace the whole Trading Hub for a wallet/UI error.
   try{
     const response=await fetch('/api/auth/me',{credentials:'same-origin',headers:{'Accept':'application/json'}});
     if(!response.ok)throw new Error('auth_check_'+response.status);
-    const data=await response.json();
+    data=await response.json();
     if(!data.authenticated||!data.member){location.replace('/auth?mode=login');return;}
-    window.TRADAX_USER=data.member;
-    state.profile.name=data.member.displayName||data.member.email||'Member';
-    state.profile.username=data.member.username?'@'+data.member.username:'@'+String(data.member.email||'member').split('@')[0];
-    $('memberName').textContent=state.profile.name;
-    $('memberHandle').textContent=state.profile.username;
-    $('memberStatus').textContent='MEMBER ACCOUNT';
-    $('profileName').value=state.profile.name;
-    $('profileUsername').value=state.profile.username;
-    const adminItem=$('adminMenuItem');
-    if(adminItem)adminItem.hidden=data.member.role!=='admin';
-    init();
-    await refreshServerWallet();
-  }catch(error){console.error('TRADAX authentication check failed:',error);document.body.innerHTML='<main style="max-width:520px;margin:15vh auto;padding:28px;font:16px Arial;color:#20283a;background:white;border-radius:20px"><h2>Could not verify your TRADAX session</h2><p>Please check your connection and sign in again.</p><a href="/auth?mode=login">Return to sign in</a></main>';}
+  }catch(error){
+    console.error('TRADAX session verification failed:',error);
+    location.replace('/auth?mode=login&reason=session');
+    return;
+  }
+  window.TRADAX_USER=data.member;
+  state.profile.name=data.member.displayName||data.member.email||'Member';
+  state.profile.username=data.member.username?'@'+data.member.username:'@'+String(data.member.email||'member').split('@')[0];
+  const memberName=$('memberName'),memberHandle=$('memberHandle'),memberStatus=$('memberStatus');
+  const profileName=$('profileName'),profileUsername=$('profileUsername');
+  if(memberName)memberName.textContent=state.profile.name;
+  if(memberHandle)memberHandle.textContent=state.profile.username;
+  if(memberStatus)memberStatus.textContent='MEMBER ACCOUNT';
+  if(profileName)profileName.value=state.profile.name;
+  if(profileUsername)profileUsername.value=state.profile.username;
+  const adminItem=$('adminMenuItem');
+  if(adminItem)adminItem.hidden=data.member.role!=='admin';
+  try{init();}catch(error){
+    console.error('TRADAX dashboard initialization failed:',error);
+    const status=$('serverWalletStatus');
+    if(status)status.textContent='Dashboard loaded with a feature error. Please refresh.';
+  }
+  try{await refreshServerWallet();}catch(error){
+    console.error('TRADAX wallet connection failed:',error);
+    const status=$('serverWalletStatus');
+    if(status)status.textContent='Wallet connection failed; the Trading Hub is still available.';
+  }
 }
 bootstrapTradax();
 </script>

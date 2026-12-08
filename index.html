@@ -323,6 +323,16 @@
 .support-admin-message.member{background:#e4f8f6}
 .support-admin-message.admin{background:#222b40;color:#fff}
 
+
+.faq-entry{border-bottom:1px solid #e6eaf0;padding:13px 2px;color:#263044}
+.faq-entry:last-child{border-bottom:0}
+.faq-entry summary{font-weight:700;font-size:14px;cursor:pointer;list-style:none;padding-right:24px;position:relative}
+.faq-entry summary::-webkit-details-marker{display:none}
+.faq-entry summary:after{content:"+";position:absolute;right:2px;top:0;color:#269f9b;font-size:19px;font-weight:500}
+.faq-entry[open] summary:after{content:"−"}
+.faq-entry p{font-size:13px;line-height:1.65;color:#687487;margin:10px 0 2px;white-space:pre-wrap}
+.policy-text{white-space:pre-wrap;overflow-wrap:anywhere}
+
 </style>
 </head>
 <body>
@@ -707,14 +717,109 @@ function renderTransactions(){if(!state.transactions.length){$("transactionList"
 function renderReferrals(){$("refLevels").innerHTML=state.referralRates.map((r,i)=>`<span>Level ${i+1} · ${r}%</span>`).join("");$("refCount").textContent=state.referrals.length;$("refTotal").textContent=state.referrals.length;$("refActive").textContent=state.referrals.filter(r=>r.active).length;$("refInactive").textContent=state.referrals.filter(r=>!r.active).length;$("refCommission").textContent=money(0);$("referralRows").textContent=state.referrals.length?"Referral records are demo placeholders. Verified referral attribution will be added with backend integration.":"No referral records. Referral attribution will work after the registration system and backend are connected."}
 function renderWallet(){const b=money(state.balance),l=money(state.locked),p=money(state.deposits.filter(x=>x.status==="Pending Review").reduce((s,x)=>s+x.amount,0));$("fundAmount").textContent=hiddenBalance?"••••••":b;$("lockedAmount").textContent=l;$("pendingAmount").textContent=p;$("menuBalance").textContent=b;$("walletAvailable").textContent=b;$("walletLocked").textContent=l;$("walletPending").textContent=p;$("walletProfit").textContent=money(state.profit);$("adminBalance").textContent=b;$("adminPending").textContent=state.deposits.filter(x=>x.status==="Pending Review").length+state.withdrawals.filter(x=>x.status==="Pending Review").length}
 let selectedSupportTicketId=null;
+const BUILTIN_FAQ=[
+ ["How do I create a deposit request?","Open Deposit, choose an enabled payment channel, enter the amount and follow the displayed payment instructions. Submit the transaction reference and proof only after completing the transfer. A submitted request is pending until it is checked."],
+ ["How long does deposit verification take?","Processing time depends on the payment channel and the review process. A pending request is not yet an approved deposit. Keep your payment reference and receipt until the request is resolved."],
+ ["How do I request a withdrawal?","Open Withdraw, review the minimum and maximum limits, configure an eligible payout destination and follow the withdrawal security steps shown in the website. Submit the request and wait for its status to be reviewed."],
+ ["Why is my withdrawal pending?","A request may need identity, balance, destination or transaction checks. Do not submit repeated requests for the same withdrawal. Contact support with the request reference if it remains pending beyond the stated processing window."],
+ ["Where can I check my transaction history?","Open Wallet or Transaction History to review the requests recorded in your account. Keep your reference numbers when contacting support."],
+ ["How do promotional plans work?","Read the complete plan description, eligibility, price/capital requirement, term, risks, available capacity and closing date before participating. Only verified purchases should count as claimed slots. A countdown or slot display is not a guarantee that a place is reserved until the purchase is confirmed."],
+ ["Are displayed rates or projected amounts guaranteed?","No. Any rate, projection, example or calculator output is illustrative and is not a promise of profit or guaranteed return. Trading and investment activity can involve loss. Do not participate unless you understand the risks and the product has been properly authorized."],
+ ["How do I contact TRADAX support?","Use the Support Chat on this page. Describe the issue and include only the relevant transaction reference. Never send your password, withdrawal PIN, OTP, recovery code or full payment credentials."],
+ ["What should I do if I see an unfamiliar transaction?","Do not share your login details. Save the transaction reference, stop further activity if you suspect unauthorized access, and contact support immediately. Once secure account login is implemented, use its official security controls."],
+ ["Can I edit or cancel a submitted request?","Do not assume a submitted request can be edited or cancelled. Contact support with the request reference as soon as possible. Changes are subject to the platform's actual processing state and applicable rules."]
+];
+const BUILTIN_PRIVACY=`TRADAX PRIVACY NOTICE
+Last updated: 8 December 2026
+Status: Website draft for review before public launch
+
+1. WHO IS RESPONSIBLE
+This notice explains how the operator of the TRADAX website intends to handle personal information. The legal name, registered address and privacy contact of the actual TRADAX operator must be inserted here before launch. Do not publish this draft as a final notice until those details are completed.
+
+2. INFORMATION THAT MAY BE COLLECTED
+Depending on the services that are actually enabled, TRADAX may collect:
+• Account details such as name, username, email address and contact information.
+• Support messages, questions, attachments and communication history.
+• Transaction information such as deposit or withdrawal amount, payment channel, reference number, destination details and status.
+• Plan selections, referral records and account activity.
+• Technical and security information such as device/browser details, log data, session events and suspected misuse indicators.
+TRADAX should not request passwords, one-time passwords (OTP), recovery codes or withdrawal PINs through support chat.
+
+3. WHY INFORMATION IS USED
+Information may be used to create and administer accounts, respond to support requests, review transactions, provide requested features, maintain records, prevent fraud and abuse, protect platform security, comply with legal obligations and resolve disputes. Information should not be used for a materially different purpose without an appropriate legal basis and notice.
+
+4. SHARING AND SERVICE PROVIDERS
+Information may be shared only where necessary with authorized personnel, hosting and technology providers, payment providers, professional advisers or competent authorities where legally required. Service providers should be bound by appropriate confidentiality and security obligations. TRADAX must identify its actual providers and any relevant cross-border data transfers before launch.
+
+5. RETENTION
+Personal information should be retained only for as long as necessary for the purposes described in this notice, legitimate operational needs and applicable legal requirements. The operator must define actual retention periods for account records, transaction records, support conversations, security logs and backups before launch.
+
+6. SECURITY
+The operator should apply reasonable organizational, physical and technical safeguards, restrict access by role, protect credentials, maintain security logs and have a process for responding to suspected data incidents. No website or transmission method can be guaranteed completely secure.
+
+7. YOUR PRIVACY RIGHTS
+Subject to applicable law and lawful exceptions, individuals may have rights to request access to or correction of personal information, object to or restrict certain processing, request deletion where appropriate, and raise a privacy concern. Requests should be sent through the official support channel after the operator publishes a verified privacy contact and identity-check process.
+
+8. CHILDREN
+TRADAX is not intended for children. The operator must set and enforce an appropriate minimum age consistent with the actual services and applicable law. Do not submit a child's personal information through this prototype.
+
+9. CHANGES AND CONTACT
+This notice may be updated when the service, providers or legal requirements change. The effective date should be updated whenever a material revision is published. Before launch, insert the operator's legal identity, address, privacy contact, actual data processors, retention schedule and complaint procedure.
+
+This is a drafting template, not legal advice. It must be reviewed and completed by qualified Philippine privacy counsel and aligned with the actual TRADAX business, data flows and applicable Philippine data-protection requirements.`;
+const BUILTIN_TERMS=`TRADAX TERMS OF USE AND RISK DISCLOSURE
+Last updated: 8 December 2026
+Status: Website draft for review before public launch
+
+1. ACCEPTANCE AND OPERATOR DETAILS
+By accessing TRADAX, a user agrees to follow the terms that are lawfully applicable to the service. The actual legal name, address and contact details of the TRADAX operator must be published before public launch. If the user does not agree, they should stop using the service.
+
+2. ELIGIBILITY AND ACCOUNT RESPONSIBILITY
+Use of any live service is subject to age, identity, location and other eligibility requirements imposed by applicable law and the actual product. Users must provide accurate information, protect their account credentials and promptly report suspected unauthorized activity. Users must not share passwords, OTPs, recovery codes or withdrawal PINs with anyone, including support personnel.
+
+3. ACCURATE INFORMATION AND PROHIBITED CONDUCT
+Users must not impersonate another person, submit false payment proofs, manipulate referrals or promotional capacity, exploit software defects, interfere with platform security, use the service for unlawful activity or attempt unauthorized access. Suspected abuse may result in a review and proportionate restriction, subject to applicable law.
+
+4. DEPOSITS AND PAYMENT REQUESTS
+A deposit instruction or submitted receipt is not proof that funds have been received or approved. Deposits are credited only after the actual payment provider or authorized reviewer verifies the transaction. Users should check payment details carefully and retain transaction references. Never send money to payment details that are not displayed through an official, verified TRADAX channel.
+
+5. WITHDRAWALS
+Withdrawal requests may be subject to available balance checks, identity and destination verification, fraud prevention, processing limits and review. A request is not complete merely because it has been submitted. Processing times, fees, limits and supported destinations must be clearly displayed by the operator before live use.
+
+6. PLANS, PROMOTIONS AND AVAILABILITY
+Each plan must have clear descriptions, eligibility, price or capital requirement, term, fees (if any), risks, cancellation/refund rules and other material conditions. Promotional deadlines and available capacity must be genuine and based on verified records. A displayed slot is not reserved until the platform confirms the relevant transaction. The operator may close a promotion when its actual deadline passes or verified capacity is reached, subject to its published rules.
+
+7. IMPORTANT RISK DISCLOSURE
+Trading, investment and financial products may involve substantial risk, including partial or total loss of capital. Past performance, sample rates, illustrative display rates, projections, calculators, simulations and promotional examples do not guarantee future results. No displayed percentage or projected amount on this prototype is a promise of profit, fixed return or assurance of repayment. Users should not commit money they cannot afford to lose and should obtain independent professional advice where appropriate.
+
+8. SERVICE AVAILABILITY AND CHANGES
+Features may be unavailable during maintenance, security reviews or provider outages. The operator should communicate material changes and handle pending requests under clearly published rules and applicable law. The operator must not use this clause to avoid obligations that cannot lawfully be excluded.
+
+9. SUSPENSION AND COMPLAINTS
+Access may be restricted where reasonably necessary for security, suspected fraud, legal compliance or protection of users, subject to applicable law and a fair review process. Users may raise a complaint through the official TRADAX Support Chat and should include the relevant reference without sharing secret credentials.
+
+10. PRIVACY
+Personal information is handled under the TRADAX Privacy Notice. The final notice must identify the actual operator, purposes, legal bases, recipients, retention periods, rights process and privacy contact.
+
+11. GOVERNING LAW AND DISPUTES
+The final operator must specify the applicable governing law, dispute-resolution process and official complaint channels after legal review. Nothing in these draft terms removes rights that cannot be excluded under applicable law.
+
+12. FINALIZATION BEFORE LAUNCH
+These terms are a starting draft only. They must be reviewed by qualified Philippine counsel and aligned with the actual TRADAX business model, products, licenses or authorizations, payment arrangements, refund policy and consumer-protection obligations before the website accepts real users or funds.`;
 function renderContent(){
  $("trainingZoom").textContent=state.content.zoom||"Meeting link will be announced by the administrator.";
  $("trainingTopics").textContent=state.content.topics||"No sessions have been published.";
  $("supportContact").textContent=state.content.support||"Use the TRADAX Support Chat for assistance.";
- $("termsText").textContent=state.content.terms||"Terms of Use are being prepared.";
- $("privacyText").textContent=state.content.privacy||"Privacy Notice is being prepared.";
- const lines=(state.content.faq||"").split("\n").filter(Boolean);
- $("faqList").innerHTML=lines.map(x=>`<p>• ${esc(x)}</p>`).join("")||"No FAQs published.";
+ const privacy=(state.content.privacy||"").trim()||BUILTIN_PRIVACY;
+ const terms=(state.content.terms||"").trim()||BUILTIN_TERMS;
+ $("termsText").textContent=terms;
+ $("privacyText").textContent=privacy;
+ const savedFaq=(state.content.faq||"").trim();
+ if(savedFaq){
+   $("faqList").innerHTML=savedFaq.split("\n").filter(Boolean).map(line=>`<p>• ${esc(line)}</p>`).join("");
+ }else{
+   $("faqList").innerHTML=BUILTIN_FAQ.map(([q,a])=>`<details class="faq-entry"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("");
+ }
  renderMemberSupportChat();
 }
 function renderMemberSupportChat(){

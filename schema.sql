@@ -170,3 +170,11 @@ ALTER TABLE deposit_requests ADD COLUMN IF NOT EXISTS proof_filename TEXT;
 
 ALTER TABLE trading_plans ADD COLUMN IF NOT EXISTS min_amount NUMERIC(18,2) NOT NULL DEFAULT 0 CHECK (min_amount >= 0);
 ALTER TABLE trading_plans ADD COLUMN IF NOT EXISTS max_amount NUMERIC(18,2) CHECK (max_amount IS NULL OR max_amount > 0);
+
+-- Restore the three original TRADAX V3.5 plan cards as real database records.
+-- These are illustrative display rates only; they are not guaranteed returns.
+INSERT INTO trading_plans(code,name,description,display_rate,term_days,enabled,promotional) VALUES
+ ('SCALP','Scalp Trade','Short-term strategy overview. Review all terms and risks.',2,7,TRUE,FALSE),
+ ('INTRA','Intra Trade','Intraday strategy overview. Review all terms and risks.',75,30,TRUE,FALSE),
+ ('SWING','Swing Trade','Longer-term strategy overview. Review all terms and risks.',90,30,TRUE,FALSE)
+ON CONFLICT(code) DO NOTHING;

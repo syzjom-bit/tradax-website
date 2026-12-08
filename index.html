@@ -1954,5 +1954,93 @@ async function secureFundReserve(){
 })();
 </script>
 
+
+<script>
+/* TRADAX withdrawal click guard: runs after all existing scripts and captures the
+   dashboard withdrawal action so legacy handlers cannot swallow the click. */
+(function () {
+  function showWithdrawalSetup() {
+    var modal = document.getElementById('withdrawModal');
+    var setup = document.getElementById('withdrawSetup');
+    var request = document.getElementById('withdrawRequest');
+    var form = document.getElementById('withdrawSetupForm');
+    if (!modal || !setup || !request || !form) {
+      alert('Withdrawal window is unavailable: required page elements are missing.');
+      return;
+    }
+
+    setup.hidden = false;
+    request.hidden = true;
+    form.innerHTML = '<div class="empty">Loading your withdrawal setup…</div>';
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+
+    fetch('/api/withdrawal-setup', {
+      method: 'GET',
+      credentials: 'same-origin',
+      cache: 'no-store',
+      headers: { 'Accept': 'application/json', 'Cache-Control': 'no-cache' }
+    }).then(async function (response) {
+      var data = {};
+      try { data = await response.json(); } catch (_) {}
+      if (!response.ok) throw new Error(data.error || ('HTTP ' + response.status));
+
+      var pinSet = !!data.pinConfigured;
+      var destinations = Array.isArray(data.destinations) ? data.destinations : [];
+      var pinStatus = document.getElementById('pinStatus');
+      var destinationStatus = document.getElementById('destinationStatus');
+      if (pinStatus) pinStatus.textContent = pinSet ? 'Configured' : 'Not configured';
+      if (destinationStatus) destinationStatus.textContent =
+        destinations.length ? destinations.length + ' saved destination(s)' : 'No saved destination';
+
+      form.innerHTML =
+        '<div class="light-card">' +
+          '<h3>Withdrawal security</h3>' +
+          '<p class="muted">Set your withdrawal PIN and save a payout destination before requesting a withdrawal.</p>' +
+          '<div class="inline-actions">' +
+            '<button type="button" class="btn btn-outline" id="tradaxSetupPin">' +
+              (pinSet ? 'Change PIN' : 'Set PIN') +
+            '</button>' +
+            '<button type="button" class="btn btn-outline" id="tradaxSetupDestination">Add payout details</button>' +
+          '</div>' +
+        '</div>';
+
+      document.getElementById('tradaxSetupPin').addEventListener('click', function () {
+        if (typeof window.showWithdrawPin === 'function') window.showWithdrawPin();
+        else form.innerHTML = '<div class="notice danger">PIN setup handler is unavailable. Reload the page and try again.</div>';
+      });
+      document.getElementById('tradaxSetupDestination').addEventListener('click', function () {
+        if (typeof window.showWithdrawDestination === 'function') window.showWithdrawDestination();
+        else form.innerHTML = '<div class="notice danger">Payout details handler is unavailable. Reload the page and try again.</div>';
+      });
+
+      var continueButton = setup.querySelector('button[onclick*="showWithdrawRequest"]');
+      if (continueButton) continueButton.disabled = false;
+    }).catch(function (error) {
+      form.innerHTML =
+        '<div class="notice danger">Could not load withdrawal setup: ' +
+        String(error.message).replace(/[&<>"]/g, function (c) {
+          return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]);
+        }) +
+        '</div><button type="button" class="btn btn-outline btn-block" id="tradaxRetryWithdraw">Try again</button>';
+      document.getElementById('tradaxRetryWithdraw').addEventListener('click', showWithdrawalSetup);
+    });
+  }
+
+  document.addEventListener('click', function (event) {
+    var button = event.target && event.target.closest
+      ? event.target.closest('button[onclick*="openWithdraw"]')
+      : null;
+    if (!button) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    showWithdrawalSetup();
+  }, true);
+
+  /* Explicit public entry point for any other dashboard withdrawal links. */
+  window.openWithdraw = showWithdrawalSetup;
+})();
+</script>
+
 </body>
 </html>

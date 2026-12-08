@@ -5,7 +5,6 @@
 <form class="form" id="login" onsubmit="return send(event,'login')"><label>Email address</label><input id="le" type="email" maxlength="254" required autocomplete="email" placeholder="you@example.com"><label>Password</label><div class="pw"><input id="lp" type="password" minlength="12" maxlength="72" required autocomplete="current-password" placeholder="Your password"><button class="eye" type="button" onclick="toggle('lp',this)">◉</button></div><button class="submit" id="ls" type="submit">Sign in securely</button><p class="msg" id="lm"></p><p class="bottom">New to TRADAX? <a href="#" onclick="mode('register');return false">Create an account</a></p></form>
 <form class="form active" id="register" onsubmit="return send(event,'register')"><label>Full name</label><input id="name" maxlength="60" required autocomplete="name" placeholder="Your full name"><label>Email address</label><input id="re" type="email" maxlength="254" required autocomplete="email" placeholder="you@example.com"><label>Password</label><div class="pw"><input id="rp" type="password" minlength="12" maxlength="72" required autocomplete="new-password" placeholder="At least 12 characters"><button class="eye" type="button" onclick="toggle('rp',this)">◉</button></div><p class="hint">Use at least 12 characters.</p><label>Confirm password</label><div class="pw"><input id="cp" type="password" minlength="12" maxlength="72" required autocomplete="new-password" placeholder="Re-enter your password"><button class="eye" type="button" onclick="toggle('cp',this)">◉</button></div><div class="notice"><b>Registration &amp; data use notice</b>We use your account details to create and secure your TRADAX account and provide account services. Review the Privacy Notice and Terms before registering. Trading and financial activity involve risk and are not guaranteed.</div><label class="agree"><input id="agree" type="checkbox" required><span>I have read the notice and agree to the Terms and Conditions and Privacy Policy.</span></label><button class="submit" id="rs" type="submit">Create account</button><p class="msg" id="rm"></p><p class="bottom">Already registered? <a href="#" onclick="mode('login');return false">Sign in</a></p></form></section><div class="foot">Keep your password private. TRADAX support will never ask you to disclose it.</div></main><a class="back" href="/">← Back to TRADAX</a>
 <script>
-
 const $ = (id) => document.getElementById(id);
 function mode(m){
   const isRegister=m==='register';
@@ -58,7 +57,7 @@ async function send(ev,m){
     if(!response.ok) throw new Error('http_'+response.status+'_'+(data.error||'request_failed'));
     msg.style.color='#16734b';
     msg.textContent=isRegister?'Account created. Redirecting…':'Signed in. Redirecting…';
-    setTimeout(()=>location.href='/',700);
+    setTimeout(()=>location.href='/portal',700);
   } catch(error) {
     const map={
       password_mismatch:'Passwords do not match.',
@@ -71,13 +70,11 @@ async function send(ev,m){
       database_unavailable:'Database is unavailable. Please try again later.',
       registration_failed:'Server could not complete registration. Check Railway logs.',
       login_failed:'Server could not complete sign in. Check Railway logs.',
-      invalid_server_response:'Server returned an unexpected response.',
-      registration_failed:'The server could not save the account. Check Railway Deploy logs.',
-      email_already_registered:'This email is already registered. Please sign in.'
+      invalid_server_response:'Server returned an unexpected response.'
     };
     msg.textContent=error.name==='AbortError'
       ? 'The server took too long to respond. Please try again.'
-      : (map[error.message]||('Registration request failed: '+error.message));
+      : (map[error.message]||('Request failed: '+error.message));
   } finally {
     btn.disabled=false;
   }
@@ -85,5 +82,4 @@ async function send(ev,m){
 }
 const initial=new URLSearchParams(location.search).get('mode');
 mode(initial==='login'?'login':'register');
-
 </script></body></html>

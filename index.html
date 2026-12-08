@@ -339,179 +339,7 @@
 .faq-entry p{font-size:13px;line-height:1.65;color:#687487;margin:10px 0 2px;white-space:pre-wrap}
 .policy-text{white-space:pre-wrap;overflow-wrap:anywhere}
 
-
-.admin-pane .table-wrap{overflow:visible;border:0}
-#saPlanList .data-table,#saMemberList .data-table{min-width:0}
-#saPlanList .data-table tbody tr,#saMemberList .data-table tbody tr{display:block;margin:12px 0;padding:14px;border:1px solid #e6eaf0;border-radius:16px;background:#fff}
-#saPlanList .data-table thead,#saMemberList .data-table thead{display:none}
-#saPlanList .data-table td,#saMemberList .data-table td{display:block;border:0;padding:5px 2px;overflow-wrap:anywhere}
-#saPlanList .data-table td:last-child,#saMemberList .data-table td:last-child{padding-top:10px}
-.admin-action-group{display:flex;flex-wrap:wrap;gap:7px}
-.admin-member-card{background:#f8fafc;border:1px solid #e6ebf0;border-radius:16px;padding:14px;margin:12px 0;color:var(--ink)}
-.admin-member-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
-.admin-member-meta{color:#778193;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
-.admin-position{border-top:1px solid #e4e8ed;margin-top:12px;padding-top:11px;font-size:12px;line-height:1.6}
-.admin-position-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px}
-@media(max-width:650px){#saPlanList .data-table td,#saMemberList .data-table td{font-size:13px}.admin-member-head{display:block}.admin-member-head .inline-actions{margin-top:9px}}
 </style>
-
-<style id="tradax-plan-alignment-fix">
-/* Final visual correction: equal-height plan cards and consistent internal rows */
-.plan-grid{align-items:stretch!important;gap:14px!important;padding:4px 3px 18px!important}
-.plan-card{display:flex!important;flex-direction:column!important;align-self:stretch!important;height:auto!important;min-height:390px!important}
-.plan-card .plan-top{min-height:158px!important;display:flex;flex-direction:column;align-items:flex-start}
-.plan-card .plan-name{min-height:28px}
-.plan-card .plan-desc{min-height:38px;max-width:100%!important}
-.plan-card .plan-activity{margin-top:auto;min-height:52px;display:flex;align-items:center;justify-content:space-between}
-.plan-card .plan-stats{margin-top:auto;display:flex;flex-direction:column}
-.plan-card .plan-stats .stat{min-height:43px}
-.plan-card .plan-footer{margin-top:auto}
-.plan-card.promo-card:not(.plan-card-clickable){min-height:390px!important}
-@media(max-width:600px){
- .plan-grid{align-items:stretch!important;gap:12px!important}
- .plan-card{flex-basis:min(320px,88%)!important;min-height:380px!important}
- .plan-card .plan-top{min-height:150px!important}
-}
-</style>
-
-
-
-<style id="tradax-mobile-plan-and-referral-fixes">
-/* Mobile plan carousel: full first card, consistent widths and stable card alignment. */
-#homePlans.plan-grid,#allPlans.plan-grid{
-  display:flex!important;align-items:stretch!important;gap:14px!important;
-  overflow-x:auto!important;overflow-y:hidden!important;
-  padding:5px 2px 18px!important;scroll-padding-left:2px;
-  scroll-snap-type:x mandatory!important;overscroll-behavior-x:contain;
-}
-#homePlans .plan-card,#allPlans .plan-card{
-  box-sizing:border-box!important;flex:0 0 min(320px,calc(100% - 4px))!important;
-  width:min(320px,calc(100% - 4px))!important;min-width:0!important;
-  min-height:390px!important;height:auto!important;scroll-snap-align:start!important;
-}
-#homePlans .plan-card .plan-top,#allPlans .plan-card .plan-top{
-  min-height:150px!important;flex:0 0 auto;
-}
-#homePlans .plan-card .plan-stats,#allPlans .plan-card .plan-stats{margin-top:auto}
-#homePlans .plan-card .plan-activity,#allPlans .plan-card .plan-activity{min-height:52px}
-.metric small{line-height:1.35}
-.referral-setting-card{padding:22px!important}
-.referral-setting-head{display:flex;align-items:center;gap:13px;margin-bottom:14px}
-.referral-setting-head h3{margin:0 0 4px!important;font-size:20px!important}
-.referral-setting-head .muted{margin:0}
-.referral-setting-icon{width:48px;height:48px;flex:0 0 48px;border-radius:15px;display:grid;place-items:center;background:#e6fafa;color:#247d7b;font-size:25px;font-weight:900}
-.referral-setting-rule{padding:13px 14px;border:1px solid #d9eeee;background:#f1fbfb;border-radius:14px;color:#477d7c;font-size:12px;line-height:1.55}
-.referral-reward-field{margin:17px 0 14px!important;letter-spacing:.8px!important}
-.referral-input-wrap{display:flex;align-items:center;gap:9px;margin-top:8px;padding:0 14px;border:1px solid #dce3e9;border-radius:15px;background:#fff;color:#667184}
-.referral-input-wrap>span{font-size:18px;font-weight:800;color:#7b8494}
-.referral-input-wrap input{width:100%;min-width:0;margin:0!important;padding:15px 0!important;border:0!important;outline:0!important;background:transparent!important;color:#202638!important;font-size:20px!important;font-weight:800!important;box-shadow:none!important}
-.referral-save-btn{min-width:210px}
-.referral-setting-foot{margin:11px 0 0;color:#8992a1;font-size:11px;line-height:1.45}
-@media(max-width:600px){
- #homePlans.plan-grid,#allPlans.plan-grid{gap:12px!important;padding-left:2px!important;padding-right:2px!important}
- #homePlans .plan-card,#allPlans .plan-card{flex-basis:min(320px,calc(100% - 4px))!important;width:min(320px,calc(100% - 4px))!important;min-height:390px!important}
- .referral-setting-card{padding:19px!important}
- .referral-save-btn{width:100%;min-width:0}
-}
-</style>
-
-
-<style id="tradax-admin-layout-redesign">
-/* ADMIN PANEL VISUAL-ONLY REDESIGN — no data, API, or action logic changed */
-#admin{--admin-ink:#20283a;--admin-muted:#788397;--admin-line:#e6eaf0}
-#admin .page-head{align-items:center;margin:10px 2px 20px;gap:16px}
-#admin .page-head h1{font-size:clamp(26px,4vw,34px);letter-spacing:-1px}
-#admin .page-head p{font-size:13px;color:#aab4c5}
-#admin .page-head>.pill{background:#eaf8f6;border:1px solid #c8eeea;color:#287e7c;padding:10px 14px}
-#admin>.notice.info{border-radius:18px;padding:17px 19px;margin:0 0 20px;line-height:1.65;font-size:13px;box-shadow:0 8px 22px rgba(8,15,30,.08)}
-#admin .admin-tabs{display:flex;align-items:center;gap:9px;overflow-x:auto;padding:4px 2px 13px;margin:0 0 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-#admin .admin-tabs::-webkit-scrollbar{display:none}
-#admin .admin-tab{flex:0 0 auto;border:1px solid #46516a;border-radius:999px;background:#293148;color:#c7d0df;padding:12px 18px;font-size:13px;font-weight:800;white-space:nowrap;transition:background .18s,border-color .18s,color .18s}
-#admin .admin-tab.active{background:var(--teal);border-color:var(--teal);color:#173344;box-shadow:0 7px 18px rgba(98,211,208,.18)}
-#admin #secureAdminStatus{display:block;min-height:42px;padding:11px 14px;margin:0 0 15px;border:1px solid #3c465d;border-radius:13px;background:#20283b;color:#aeb9ca;font-size:12px;line-height:1.5}
-#admin .admin-pane{display:none;animation:adminPaneIn .2s ease}
-#admin .admin-pane.active{display:block}
-@keyframes adminPaneIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
-#admin .admin-pane>.grid-2{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
-#admin .metric{min-height:112px;padding:18px;border-radius:19px;background:linear-gradient(145deg,#fff,#f7fafc);border:1px solid #e3e9ef;box-shadow:0 7px 20px rgba(9,20,38,.055)}
-#admin .metric small{font-size:10px;letter-spacing:1.2px;line-height:1.5;color:#8993a4}
-#admin .metric strong{font-size:clamp(22px,3vw,29px);letter-spacing:-.7px;overflow-wrap:anywhere}
-#admin .light-card{border-radius:22px;padding:22px;margin:15px 0;background:#fff;box-shadow:0 10px 28px rgba(7,15,30,.075)}
-#admin .light-card h3{font-size:18px;letter-spacing:-.25px}
-#admin .section-title{margin:0 0 17px;align-items:center}
-#admin .section-title h3{margin:0}
-#admin .field{font-size:11px;line-height:1.5;color:#697488}
-#admin .field input,#admin .field select,#admin .field textarea{min-height:48px;border-radius:13px;background:#fbfcfd;border-color:#dfe5ec}
-#admin .field input[type=checkbox]{display:inline-block;width:18px;height:18px;min-height:0;margin:0 8px 0 0;vertical-align:middle;accent-color:#2bbab6}
-#admin .field:has(input[type=checkbox]){display:flex;align-items:center;letter-spacing:0}
-#admin .btn{min-height:42px}
-#admin .btn-sm{min-height:36px;padding:9px 12px}
-#admin .table-wrap{overflow-x:auto!important;overflow-y:hidden!important;border:1px solid #e7ebef!important;border-radius:15px;background:#fff;-webkit-overflow-scrolling:touch}
-#admin .data-table{min-width:700px;font-size:12px}
-#admin .data-table th{position:sticky;top:0;z-index:1;padding:14px 13px;background:#f4f7fa;color:#6f7b8e;font-size:10px;letter-spacing:.8px}
-#admin .data-table td{padding:14px 13px;line-height:1.5;overflow-wrap:anywhere}
-#admin .data-table tbody tr:hover{background:#f9fbfc}
-#admin .admin-member-card{padding:19px;margin:13px 0;border:1px solid #e4e9ef;border-radius:19px;background:linear-gradient(150deg,#fff,#f8fafc);box-shadow:0 6px 18px rgba(12,22,38,.045)}
-#admin .admin-member-head{align-items:flex-start;gap:14px}
-#admin .admin-member-head>div{min-width:0;flex:1}
-#admin .admin-member-head strong{display:block;font-size:17px;line-height:1.35;color:#20283a;overflow-wrap:anywhere;margin-bottom:7px}
-#admin .admin-member-meta{font-size:12px;line-height:1.75;color:#778296;overflow-wrap:anywhere}
-#admin .admin-member-meta b{color:#273146}
-#admin .admin-member-head>.status-tag{flex:0 0 auto}
-#admin .admin-action-group{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px;padding-top:13px;border-top:1px solid #e8edf2}
-#admin .admin-action-group .btn{flex:0 0 auto}
-#admin .admin-position{margin-top:14px;padding:13px 14px;border:1px solid #e7ebf0;border-radius:14px;background:#f5f8fa}
-#admin .admin-position>strong{color:#273146}
-#admin .admin-plan-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-#admin .admin-plan-cards .admin-member-card{margin:0;height:100%;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
-#admin .admin-plan-cards .admin-action-group{margin-top:auto}
-#admin .referral-setting-card{padding:clamp(20px,4vw,30px);border:1px solid #e2e9ef;background:linear-gradient(145deg,#fff,#f7fbfc)}
-#admin .referral-setting-head{display:flex;align-items:center;gap:14px;margin-bottom:16px}
-#admin .referral-setting-head h3{margin:0 0 5px;font-size:20px}
-#admin .referral-setting-icon{width:50px;height:50px;display:grid;place-items:center;border-radius:16px;background:#e6f8f7;color:#208e8b;font-size:25px;font-weight:800;flex:0 0 auto}
-#admin .referral-setting-rule{padding:14px 15px;border:1px solid #d8eeec;border-radius:14px;background:#effafa;color:#477b7d;font-size:12px;line-height:1.65}
-#admin .referral-reward-field{margin-top:20px}
-#admin .referral-input-wrap{display:flex;align-items:center;gap:9px;margin-top:8px;padding:0 15px;border:1px solid #dfe5ec;border-radius:14px;background:#fff;color:#7b8797;font-size:19px}
-#admin .referral-input-wrap input{margin:0;border:0;box-shadow:none;outline:0;min-width:0}
-#admin .referral-save-btn{min-width:220px;max-width:100%}
-#admin .referral-setting-foot{font-size:11px;color:#929bab;margin:12px 0 0}
-#admin .empty{padding:26px 18px;border:1px dashed #dce3ea;border-radius:15px;background:#f8fafc;color:#8490a1;text-align:center;font-size:13px}
-@media(min-width:900px){
- #admin .admin-pane>.grid-2{grid-template-columns:repeat(3,minmax(0,1fr))}
- #admin .admin-pane>.grid-2>.light-card{grid-column:1/-1}
- #admin .admin-plan-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media(max-width:650px){
- #admin .page-head{align-items:flex-start}
- #admin .page-head h1{font-size:25px}
- #admin .page-head>.pill{font-size:9px;padding:8px 10px}
- #admin>.notice.info{padding:14px 15px;font-size:12px}
- #admin .admin-tabs{gap:7px;margin-right:-2px}
- #admin .admin-tab{padding:11px 14px;font-size:12px}
- #admin .admin-pane>.grid-2{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
- #admin .metric{min-height:100px;padding:14px;border-radius:16px}
- #admin .metric small{font-size:9px;letter-spacing:.8px}
- #admin .metric strong{font-size:22px}
- #admin .light-card{padding:16px;border-radius:19px}
- #admin .section-title{align-items:flex-start;flex-wrap:wrap}
- #admin .field-row{grid-template-columns:1fr}
- #admin .admin-plan-cards{grid-template-columns:1fr}
- #admin .admin-member-card{padding:15px;border-radius:16px}
- #admin .admin-member-head{display:flex}
- #admin .admin-member-head strong{font-size:16px}
- #admin .admin-member-meta{font-size:11px}
- #admin .admin-action-group{gap:7px}
- #admin .admin-action-group .btn{font-size:11px;padding:9px 10px}
- #admin .referral-setting-head h3{font-size:18px}
- #admin .referral-save-btn{width:100%}
-}
-@media(max-width:370px){
- #admin .admin-pane>.grid-2{grid-template-columns:1fr}
- #admin .admin-member-head{display:block}
- #admin .admin-member-head>.status-tag{display:inline-flex;margin-top:9px}
-}
-</style>
-
 </head>
 <body>
 <div class="app">
@@ -528,7 +356,7 @@
 </div>
 <div class="quick-actions">
 <button class="quick" onclick="openDeposit()"><span class="quick-icon"><svg class="line-icon" viewBox="0 0 24 24"><path d="M12 3v13"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg></span><span>Deposit</span></button>
-<button class="quick" onclick="window.openWithdraw()"><span class="quick-icon"><svg class="line-icon" viewBox="0 0 24 24"><path d="M12 21V8"/><path d="m7 13 5-5 5 5"/><path d="M5 3h14"/></svg></span><span>Withdraw</span></button>
+<button class="quick" onclick="openWithdraw()"><span class="quick-icon"><svg class="line-icon" viewBox="0 0 24 24"><path d="M12 21V8"/><path d="m7 13 5-5 5 5"/><path d="M5 3h14"/></svg></span><span>Withdraw</span></button>
 <button class="quick" onclick="go('referral')"><span class="quick-icon"><svg class="line-icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg></span><span>Invite</span></button>
 <button class="quick" onclick="openTradingDesk()"><span class="quick-icon"><svg class="line-icon" viewBox="0 0 24 24"><path d="M4 19V5M10 19V9M16 19V3M22 19V7"/><path d="M2 19h21"/></svg></span><span>Trade</span></button>
 </div>
@@ -537,11 +365,11 @@
   <div class="campaign-main"><div><h3 id="campaignTitle">Member update</h3><p id="campaignMessage"></p></div><div class="campaign-countdown" id="campaignCountdown" hidden><small>CAMPAIGN ENDS IN</small><strong id="campaignTimer">—</strong></div></div>
   <p class="campaign-foot" id="campaignFoot">See campaign terms for details.</p><button class="btn btn-primary btn-sm" style="margin-top:10px" onclick="go('plans')">EXPLORE PLANS</button>
 </section>
-<div class="grid-2" style="margin:12px 0 20px"><div class="metric"><small>ACTIVE POSITIONS</small><strong id="platformActiveCount">0</strong></div><div class="metric"><small>AVAILABLE PROMO SLOTS</small><strong id="platformPromoSlots">—</strong></div></div>
+<div class="grid-2" style="margin:12px 0 20px"><div class="metric"><small>ACTIVE ACTIVE POSITIONS</small><strong id="platformActiveCount">0</strong></div><div class="metric"><small>AVAILABLE PROMO SLOTS</small><strong id="platformPromoSlots">—</strong></div></div>
 <div class="section-title"><h2>Trading Plans</h2><span>Swipe to explore →</span></div><div class="plan-grid" id="homePlans"></div>
 
 <div class="grid-2"><div class="metric"><small>ACTIVE TRADES</small><strong id="activeTradeCount">0</strong></div><div class="metric"><small>TOTAL REFERRALS</small><strong id="refCount">0</strong></div></div>
-<p class="note">TRADAX account balances, requests and enabled plans are loaded from server records. Deposits still require independent payment verification, and withdrawal payouts are completed externally by an authorized administrator. Display rates and projections are illustrative only and are not guaranteed returns.</p>
+
 </section>
 
 <section class="page" id="plans">
@@ -581,7 +409,7 @@
 <div class="light-card" id="serverWalletCard"><div class="section-title"><h2>Server wallet</h2><span id="serverWalletStatus">Checking connection…</span></div><div class="grid-2"><div class="metric"><small>DATABASE AVAILABLE (PHP)</small><strong id="serverWalletAvailable">₱0.00</strong></div><div class="metric"><small>LEDGER ENTRIES</small><strong id="serverWalletEntries">0</strong></div></div><p class="muted small" id="serverWalletNote">This is your server-side wallet balance. All credited funds must come from approved requests or completed server transactions.</p><button class="btn btn-outline btn-sm" onclick="refreshServerWallet()">Refresh server wallet</button><div id="serverLedgerRows" class="empty" style="margin-top:10px">No server ledger entries.</div></div>
 <div class="grid-2"><div class="metric"><small>AVAILABLE</small><strong id="walletAvailable">₱0.00</strong></div><div class="metric"><small>LOCKED CAPITAL</small><strong id="walletLocked">₱0.00</strong></div><div class="metric"><small>PENDING DEPOSIT</small><strong id="walletPending">₱0.00</strong></div><div class="metric"><small>REALIZED  PROFIT</small><strong id="walletProfit">₱0.00</strong></div></div>
 <div class="light-card"><h3>Portfolio overview</h3><p class="muted small">Figures below are calculated from this browser's recorded positions only.</p><div class="grid-2"><div class="metric"><small>ACTIVE TRADE CAPITAL</small><strong id="portfolioCapital">₱0.00</strong></div><div class="metric"><small>PROJECTED  PROFIT</small><strong id="portfolioProjected">₱0.00</strong></div><div class="metric"><small>COMPLETED TRADES</small><strong id="portfolioCompleted">0</strong></div><div class="metric"><small>REALIZED  PROFIT</small><strong id="portfolioRealized">₱0.00</strong></div></div></div>
-<div class="light-card"><h3>Wallet actions</h3><div class="inline-actions"><button class="btn btn-primary" onclick="openDeposit()">Deposit</button><button class="btn btn-outline" onclick="window.openWithdraw()">Withdraw</button><button class="btn btn-outline" onclick="go('transactions')">Transactions</button></div></div>
+<div class="light-card"><h3>Wallet actions</h3><div class="inline-actions"><button class="btn btn-primary" onclick="openDeposit()">Deposit</button><button class="btn btn-outline" onclick="openWithdraw()">Withdraw</button><button class="btn btn-outline" onclick="go('transactions')">Transactions</button></div></div>
 </section>
 
 <section class="page" id="transactions">
@@ -690,9 +518,9 @@ These terms are a starting draft only. They must be reviewed by qualified Philip
 </section>
 
 <section class="page" id="profile">
-<div class="page-head"><div><h1>My Profile</h1><p>Server records profile details</p></div></div>
-<div class="light-card"><h3>Member details</h3><label class="field">Display name<input id="profileName" value="Member Name" maxlength="60"></label><label class="field">Username<input id="profileUsername" value="@member" maxlength="40"></label><button class="btn btn-primary btn-block" onclick="saveProfile()">Save profile</button><p class="muted small">Profile changes are stored in this browser only. Account registration and sign-in will be added in the final stage.</p></div>
-<div class="light-card"><h3>Security Center</h3><p class="muted">Two-factor authentication is intentionally not included, as requested. Your withdrawal PIN and saved payout destinations are server-backed settings until secure backend authentication is connected.</p><div class="security-row"><span>Withdrawal PIN</span><strong id="securityPinStatus">Not configured</strong></div><div class="security-row"><span>Saved payout destinations</span><strong id="securityDestinationCount">0</strong></div><div class="security-row"><span>Account session history</span><strong>Available after backend integration</strong></div><button class="btn btn-outline btn-block" onclick="window.openWithdraw()">Manage withdrawal security</button></div>
+<div class="page-head"><div><h1>My Profile</h1><p>Account details and withdrawal activity</p></div></div>
+<div class="light-card"><h3>Member details</h3><label class="field">Display name<input id="profileName" value="Member Name" maxlength="60"></label><label class="field">Username<input id="profileUsername" value="@member" maxlength="40"></label><button class="btn btn-primary btn-block" onclick="saveProfile()">Save profile</button></div>
+<div class="light-card"><div class="section-title"><h3>Withdrawal History</h3><button class="btn btn-outline btn-sm" type="button" onclick="refreshWithdrawalHistory()">Refresh</button></div><p class="muted small">Your withdrawal requests and their latest server-recorded status.</p><div id="profileWithdrawalHistory" class="empty">Loading withdrawal history…</div></div>
 </section>
 
 <section class="page" id="admin">
@@ -704,7 +532,6 @@ These terms are a starting draft only. They must be reviewed by qualified Philip
 <button class="admin-tab" onclick="secureAdminTab('withdrawals',this)">Withdrawals</button>
 <button class="admin-tab" onclick="secureAdminTab('plans',this)">Plans</button>
 <button class="admin-tab" onclick="secureAdminTab('members',this)">Members</button>
-<button class="admin-tab" onclick="secureAdminTab('paymentMethods',this)">Deposit Methods</button>
 <button class="admin-tab" onclick="secureAdminTab('settings',this)">Settings</button>
 </div>
 <div id="secureAdminStatus" class="muted small" role="status">Admin data has not been loaded yet.</div>
@@ -733,37 +560,18 @@ These terms are a starting draft only. They must be reviewed by qualified Philip
 <label class="field">Description<textarea id="saPlanDescription" maxlength="500"></textarea></label>
 <div class="field-row"><label class="field">Display rate (%)<input id="saPlanRate" type="number" min="0" max="100" step="0.01"></label><label class="field">Term (days)<input id="saPlanDays" type="number" min="1" max="3650" step="1"></label></div>
 <div class="field-row"><label class="field">Minimum amount (PHP)<input id="saPlanMin" type="number" min="0" step="0.01"></label><label class="field">Maximum amount (PHP)<input id="saPlanMax" type="number" min="0" step="0.01"></label></div>
-<div class="field-row"><label class="field">Capacity (blank = unlimited)<input id="saPlanCapacity" type="number" min="1" step="1" placeholder="Unlimited"></label><label class="field">Promotional plan<select id="saPlanPromo"><option value="false">No</option><option value="true">Yes</option></select></label></div>
-<div class="field-row"><label class="field">Starts at<input id="saPlanStarts" type="datetime-local"></label><label class="field">Ends at<input id="saPlanEnds" type="datetime-local"></label></div>
-<label class="field"><span><input id="saPlanEnabled" type="checkbox" checked> Enable plan for members</span></label>
+<label class="field"><span><input id="saPlanEnabled" type="checkbox"> Enable plan for members</span></label>
 <button class="btn btn-primary btn-block" onclick="secureCreatePlan()">Create plan</button></div>
 </div>
 <div class="admin-pane" id="secureAdmin-members">
 <div class="light-card"><div class="section-title"><h3>Registered members</h3><button class="btn btn-outline btn-sm" onclick="loadSecureAdminMembers()">Refresh</button></div><div id="saMemberList" class="table-wrap">Loading…</div></div>
 </div>
-
-<div class="admin-pane" id="secureAdmin-paymentMethods">
- <div class="light-card">
-  <div class="section-title"><div><h3>Deposit method management</h3><p class="muted small">Configure payment details and choose which methods members can see.</p></div><button class="btn btn-outline btn-sm" onclick="loadSecureAdminPaymentMethods()">Refresh</button></div>
-  <div class="notice info">Switch a method ON only after checking its account details and QR image. OFF methods are hidden from the member Deposit Funds screen. Changes are saved to the database.</div>
-  <div id="saPaymentMethodsEditor"><div class="empty">Loading payment methods…</div></div>
-  <button class="btn btn-primary btn-block" id="saSavePaymentMethods" onclick="saveSecureAdminPaymentMethods()">Save payment methods</button>
-  <p class="muted small">QR images are stored with the payment method in the TRADAX database. Use a clear, current QR image. Do not upload receipts or personal documents here.</p>
- </div>
-</div>
-
 <div class="admin-pane" id="secureAdmin-settings">
-<div class="light-card referral-setting-card">
-  <div class="referral-setting-head"><div class="referral-setting-icon" aria-hidden="true">↗</div><div><h3>Referral reward</h3><p class="muted small">Set the PHP credit for each qualified referral.</p></div></div>
-  <div class="referral-setting-rule">The server credits this reward only after the referral qualification conditions are met. Set ₱0.00 to disable rewards.</div>
-  <label class="field referral-reward-field">REWARD PER QUALIFIED REFERRAL <span class="referral-input-wrap"><span>₱</span><input id="saReferralReward" type="number" min="0" max="100000" step="0.01" inputmode="decimal" placeholder="0.00"></span></label>
-  <button class="btn btn-primary referral-save-btn" onclick="secureSaveReferralReward()">Save referral reward</button>
-  <p class="referral-setting-foot">Changes are saved to the TRADAX database.</p>
-</div>
+<div class="light-card"><h3>Referral reward setting</h3><p class="muted small">Reward is credited only through the backend qualification workflow. Set to zero to disable referral credits.</p><label class="field">Reward per qualified referral (PHP)<input id="saReferralReward" type="number" min="0" max="100000" step="0.01"></label><button class="btn btn-primary" onclick="secureSaveReferralReward()">Save referral reward</button></div>
 </div>
 </section>
 </main>
-<div class="footer-note">TRADAX • Member registration, sign-in, sign-out and account identity are connected to the server. Wallet and transaction workflows are server-recorded; external payment and payout execution still require independent verification. Privacy Notice and Terms are drafts requiring legal review.</div>
+
 </div>
 
 <button class="menu-fab" id="menuFab" aria-label="Open full menu" aria-expanded="false" onclick="toggleMenu(true)">Menu</button>
@@ -792,8 +600,8 @@ These terms are a starting draft only. They must be reviewed by qualified Philip
 <!-- Withdrawal wizard -->
 <div class="modal-backdrop" id="withdrawModal" onclick="modalBackdrop(event,'withdrawModal')"><div class="modal">
 <div class="modal-head"><h2>Withdraw Funds</h2><button class="modal-close" onclick="closeModal('withdrawModal')">×</button></div><p class="modal-sub">Set up your payout details and submit a withdrawal request.</p>
-<div id="withdrawSetup"><div class="dark-panel"><h3>Complete your withdrawal setup</h3><p>A withdrawal PIN and at least one saved destination are required.</p><button class="choice-row" onclick="window.showWithdrawPin()"><span class="ico">▣</span><span>Withdrawal PIN<small id="pinStatus">Not configured</small></span><span class="arr">→</span></button><button class="choice-row" onclick="window.showWithdrawDestination()"><span class="ico">＋</span><span>Withdrawal details<small id="destinationStatus">No saved destination</small></span><span class="arr">→</span></button></div><div id="withdrawSetupForm"></div><button class="btn btn-primary btn-block" onclick="window.showWithdrawRequest()">Continue to withdrawal</button></div>
-<div id="withdrawRequest" hidden><div class="light-card"><div class="metric"><small>AVAILABLE BALANCE</small><strong id="withdrawAvailable">₱0.00</strong></div><label class="field">Amount (PHP)<input type="number" id="withdrawAmount" min="1" step=".01" placeholder="100"></label><label class="field">Select saved destination<select id="withdrawDestinationSelect"></select></label><label class="field">Withdrawal PIN<input type="password" id="withdrawPinInput" inputmode="numeric" maxlength="8" placeholder="Enter PIN"></label><p class="muted small" id="withdrawLimits"></p></div><div class="modal-actions"><button class="btn btn-outline" onclick="window.showWithdrawSetup()">Back</button><button class="btn btn-primary" onclick="window.submitWithdrawal()">Submit request</button></div></div>
+<div id="withdrawSetup"><div class="dark-panel"><h3>Complete your withdrawal setup</h3><p>A withdrawal PIN and at least one saved destination are required.</p><button class="choice-row" onclick="showWithdrawPin()"><span class="ico">▣</span><span>Withdrawal PIN<small id="pinStatus">Not configured</small></span><span class="arr">→</span></button><button class="choice-row" onclick="showWithdrawDestination()"><span class="ico">＋</span><span>Withdrawal details<small id="destinationStatus">No saved destination</small></span><span class="arr">→</span></button></div><div id="withdrawSetupForm"></div><button class="btn btn-primary btn-block" onclick="showWithdrawRequest()">Continue to withdrawal</button></div>
+<div id="withdrawRequest" hidden><div class="light-card"><div class="metric"><small>AVAILABLE BALANCE</small><strong id="withdrawAvailable">₱0.00</strong></div><label class="field">Amount (PHP)<input type="number" id="withdrawAmount" min="1" step=".01" placeholder="100"></label><label class="field">Select saved destination<select id="withdrawDestinationSelect"></select></label><label class="field">Withdrawal PIN<input type="password" id="withdrawPinInput" inputmode="numeric" maxlength="8" placeholder="Enter PIN"></label><p class="muted small" id="withdrawLimits"></p></div><div class="modal-actions"><button class="btn btn-outline" onclick="showWithdrawSetup()">Back</button><button class="btn btn-primary" onclick="submitWithdrawal()">Submit request</button></div></div>
 </div></div>
 
 <!-- Trading desk: choose a strategy before entering the amount -->
@@ -955,7 +763,7 @@ function saveEngagement(){
  state.engagement={...state.engagement,campaignEnabled:enabled,campaignTitle:title||"Member information",campaignMessage:message,campaignEndAt:String(endAt||""),campaignFoot:$("campaignFootAdmin").value.trim()||"Eligibility and full terms apply.",announcementEnabled:false};
  auditEvent("Updated campaign and announcement settings");save();renderEngagement();renderAuditLog();toast("Campaign and announcement settings saved in this browser.");
 }
-function go(id){if(id==="admin"&&(!window.TRADAX_USER||window.TRADAX_USER.role!=="admin")){toast("Admin access is restricted.");return}document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));const page=$(id);if(page)page.classList.add("active");window.scrollTo({top:0,behavior:"smooth"});toggleMenu(false);if(id==="admin")loadSecureAdmin();if(id==="myTrade")renderTradeHistory();if(id==="planDetailPage")renderPlanDetail()}
+function go(id){if(id==="admin"&&(!window.TRADAX_USER||window.TRADAX_USER.role!=="admin")){toast("Admin access is restricted.");return}document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));const page=$(id);if(page)page.classList.add("active");window.scrollTo({top:0,behavior:"smooth"});toggleMenu(false);if(id==="admin")loadSecureAdmin();if(id==="myTrade")renderTradeHistory();if(id==="profile")renderWithdrawalHistory();if(id==="planDetailPage")renderPlanDetail()}
 function menuGo(id){go(id)}
 function toggleMenu(force){const o=$("menuOverlay"),open=typeof force==="boolean"?force:!o.classList.contains("open");o.classList.toggle("open",open);$("menuFab").setAttribute("aria-expanded",String(open));$("menuFab").style.visibility=open?"hidden":"visible";document.body.style.overflow=open?"hidden":""}
 function menuBackdrop(e){if(e.target.id==="menuOverlay")toggleMenu(false)}
@@ -968,10 +776,7 @@ function showNotifications(){const count=state.deposits.filter(x=>x.status==="Pe
 let currentPlanDetailId=null,planTradeTab="Active";
 function getPlanStats(p){const rows=state.trades.filter(t=>t.planId===p.id),active=rows.filter(t=>t.status==="Active"),done=rows.filter(t=>t.status==="Completed");return{rows,active,done,capital:active.reduce((s,t)=>s+Number(t.amount||0),0),projected:active.reduce((s,t)=>s+Number(t.profit||0),0),earned:done.reduce((s,t)=>s+Number(t.profit||0),0)}}
 function planPromoState(p){if(!p.promotional)return null;const now=Date.now(),start=p.startsAt?new Date(p.startsAt).getTime():0,end=p.endsAt?new Date(p.endsAt).getTime():0,max=Math.max(0,Number(p.maxSlots||0)),claimed=Math.max(0,Number(p.claimed||0)),remaining=max?Math.max(0,max-claimed):null;let status="LIVE";if(start&&now<start)status="UPCOMING";else if(end&&now>=end)status="CLOSED";else if(max&&remaining===0)status="SOLD OUT";return{status,remaining,max,claimed,end,start,live:status==="LIVE"}}
-function renderPlans(){const visible=state.plans.filter(p=>p.status==="Active");const cards=visible.map(p=>{const st=getPlanStats(p),promo=planPromoState(p);if(promo&&!promo.live)return `<article class="plan-card promo-card"><div class="plan-top"><div class="plan-status">${promo.status}</div><div class="plan-name">${esc(p.name)}</div><div class="plan-desc">${esc(p.desc||"")}</div><div class="promo-meta"><span class="promo-chip">${promo.max?promo.remaining+" slots left":"Limited time"}</span><span class="promo-chip">${promo.claimed} claimed · demo count</span></div></div></article>`;return `<article class="plan-card ${promo?"promo-card":""} plan-card-clickable" role="button" tabindex="0" aria-label="Open ${esc(p.name)} trade list" onclick="openPlanPage('${esc(p.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openPlanPage('${esc(p.id)}')}"><div class="plan-top">${promo?'<div class="plan-status">LIMITED-TIME PROMOTION</div>':''}<div class="plan-name">${esc(p.name)}</div><div class="plan-desc">${Number(p.rate)}% illustrative display rate · ${Number(p.term)}-day term</div><div class="plan-status"><span class="status-dot"></span>${esc(p.status)}</div>${promo?`<div class="promo-compact-row"><span class="promo-chip hot">${promo.remaining===null?"Limited availability":promo.remaining+" slots left"}</span><span class="promo-chip" data-promo-countdown="${esc(p.id)}">Closing soon</span><span class="promo-claimed">${promo.claimed} claimed · demo</span></div><div class="promo-progress"><span style="width:${promo.max?Math.min(100,promo.claimed/promo.max*100):0}%"></span></div>`:""}</div><div class="plan-activity"><span><strong>${st.active.length}</strong> active positions</span><span class="arrow" aria-hidden="true">→</span></div><div class="plan-stats"><div class="stat"><span>▣ Capital</span><strong>${money(st.capital)}</strong></div><div class="stat"><span>↗ Projected amount</span><strong>${money(st.projected)}</strong></div><div class="stat"><span>◷ Completed amount</span><strong>${money(st.earned)}</strong></div></div></article>`}).join("");const emptyPlans='<div class="empty">No enabled plans are currently published in the database. The administrator can add and publish a plan from Admin Control Center.</div>';$("homePlans").innerHTML=cards||emptyPlans;$("allPlans").innerHTML=cards||emptyPlans;
- // Keep the dashboard carousel anchored to the first complete card after refresh.
- const homePlanRail=$("homePlans");if(homePlanRail)homePlanRail.scrollLeft=0;
- const allPlanRail=$("allPlans");if(allPlanRail)allPlanRail.scrollLeft=0;const slots=visible.filter(p=>p.promotional&&planPromoState(p)?.live).reduce((n,p)=>n+(planPromoState(p).remaining??0),0);if($("platformActiveCount"))$("platformActiveCount").textContent=String(state.trades.filter(t=>t.status==="Active").length);if($("platformPromoSlots"))$("platformPromoSlots").textContent=slots?String(slots):"—";updatePromoCountdowns()}
+function renderPlans(){const visible=state.plans.filter(p=>p.status==="Active");const cards=visible.map(p=>{const st=getPlanStats(p),promo=planPromoState(p);if(promo&&!promo.live)return `<article class="plan-card promo-card"><div class="plan-top"><div class="plan-status">${promo.status}</div><div class="plan-name">${esc(p.name)}</div><div class="plan-desc">${esc(p.desc||"")}</div><div class="promo-meta"><span class="promo-chip">${promo.max?promo.remaining+" slots left":"Limited time"}</span><span class="promo-chip">${promo.claimed} claimed · demo count</span></div></div></article>`;return `<article class="plan-card ${promo?"promo-card":""} plan-card-clickable" role="button" tabindex="0" aria-label="Open ${esc(p.name)} trade list" onclick="openPlanPage('${esc(p.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openPlanPage('${esc(p.id)}')}"><div class="plan-top">${promo?'<div class="plan-status">LIMITED-TIME PROMOTION</div>':''}<div class="plan-name">${esc(p.name)}</div><div class="plan-desc">${Number(p.rate)}% illustrative display rate · ${Number(p.term)}-day term</div><div class="plan-status"><span class="status-dot"></span>${esc(p.status)}</div>${promo?`<div class="promo-compact-row"><span class="promo-chip hot">${promo.remaining===null?"Limited availability":promo.remaining+" slots left"}</span><span class="promo-chip" data-promo-countdown="${esc(p.id)}">Closing soon</span><span class="promo-claimed">${promo.claimed} claimed · demo</span></div><div class="promo-progress"><span style="width:${promo.max?Math.min(100,promo.claimed/promo.max*100):0}%"></span></div>`:""}</div><div class="plan-activity"><span><strong>${st.active.length}</strong> active positions</span><span class="arrow" aria-hidden="true">→</span></div><div class="plan-stats"><div class="stat"><span>▣ Capital</span><strong>${money(st.capital)}</strong></div><div class="stat"><span>↗ Projected amount</span><strong>${money(st.projected)}</strong></div><div class="stat"><span>◷ Completed amount</span><strong>${money(st.earned)}</strong></div></div></article>`}).join("");const emptyPlans='<div class="empty">No enabled plans are currently published in the database. The administrator can add and publish a plan from Admin Control Center.</div>';$("homePlans").innerHTML=cards||emptyPlans;$("allPlans").innerHTML=cards||emptyPlans;const slots=visible.filter(p=>p.promotional&&planPromoState(p)?.live).reduce((n,p)=>n+(planPromoState(p).remaining??0),0);if($("platformActiveCount"))$("platformActiveCount").textContent=String(state.trades.filter(t=>t.status==="Active").length);if($("platformPromoSlots"))$("platformPromoSlots").textContent=slots?String(slots):"—";updatePromoCountdowns()}
 function updatePromoCountdowns(){document.querySelectorAll('[data-promo-countdown]').forEach(el=>{const p=state.plans.find(x=>x.id===el.dataset.promoCountdown),end=p?.endsAt?new Date(p.endsAt).getTime():0,left=end-Date.now();if(!end){el.textContent="Limited time";return}if(left<=0){el.textContent="Closed";return}const d=Math.floor(left/86400000),h=Math.floor(left%86400000/3600000),m=Math.floor(left%3600000/60000);el.textContent="Closes in "+(d?d+"d ":"")+h+"h "+m+"m"})}
 function openPlanPage(id){if(!state.plans.some(p=>p.id===id))return;currentPlanDetailId=id;planTradeTab="Active";go("planDetailPage")}
 function setPlanTradeTab(tab){planTradeTab=tab==="Completed"?"Completed":"Active";renderPlanDetail()}
@@ -1011,6 +816,8 @@ function copyText(id){copyTextValue($(id).textContent)}
 function copyValue(id){copyTextValue($(id).textContent)}
 async function copyTextValue(v){try{await navigator.clipboard.writeText(v);toast("Copied to clipboard.")}catch(e){const ta=document.createElement("textarea");ta.value=v;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Copied to clipboard.")}catch(_){toast("Copy unavailable in this browser.")}ta.remove()}}
 function renderTransactions(){if(!state.transactions.length){$("transactionList").className="empty";$("transactionList").textContent="No transactions yet.";return}$("transactionList").className="table-wrap";$("transactionList").innerHTML=`<table class="data-table"><thead><tr><th>REFERENCE</th><th>TYPE</th><th>AMOUNT</th><th>DATE</th><th>STATUS</th></tr></thead><tbody>${state.transactions.map(t=>`<tr><td>${esc(t.id)}</td><td>${esc(t.type)}</td><td>${money(t.amount)}</td><td>${new Date(t.createdAt).toLocaleString()}</td><td><span class="status-tag ${t.status==="Pending Review"?"pending":t.status.toLowerCase()}">${esc(t.status)}</span></td></tr>`).join("")}</tbody></table>`}
+function renderWithdrawalHistory(){const el=$("profileWithdrawalHistory");if(!el)return;const rows=[...(state.withdrawals||[])].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));if(!rows.length){el.className="empty";el.textContent="No withdrawal requests yet.";return;}el.className="table-wrap";el.innerHTML=`<table class="data-table"><thead><tr><th>DATE</th><th>AMOUNT</th><th>PAYOUT METHOD</th><th>STATUS</th></tr></thead><tbody>${rows.map(w=>{const st=String(w.status||"Pending");const cls=st.toLowerCase().replace(/[^a-z0-9]+/g,"-");return `<tr><td>${esc(w.createdAt?new Date(w.createdAt).toLocaleString():"—")}</td><td>${money(w.amount)}</td><td>${esc(w.destination||"—")}</td><td><span class="status-tag ${cls}">${esc(st)}</span></td></tr>`}).join("")}</tbody></table>`}
+async function refreshWithdrawalHistory(){try{const d=await api('/api/withdrawals');state.withdrawals=(d.requests||[]).map(x=>({id:String(x.id),amount:Number(x.amount),destination:x.payout_method,status:statusText(x.status),createdAt:new Date(x.created_at).getTime()}));renderWithdrawalHistory()}catch(e){const el=$("profileWithdrawalHistory");if(el){el.className="empty";el.textContent="Could not load withdrawal history: "+e.message}}}
 function renderReferrals(){$("refLevels").innerHTML=state.referralRates.map((r,i)=>`<span>Level ${i+1} · ${r}%</span>`).join("");$("refCount").textContent=state.referrals.length;$("refTotal").textContent=state.referrals.length;$("refActive").textContent=state.referrals.filter(r=>r.active).length;$("refInactive").textContent=state.referrals.filter(r=>!r.active).length;$("refCommission").textContent=money(0);$("referralRows").textContent=state.referrals.length?"Referral records are demo placeholders. Verified referral attribution will be added with backend integration.":"No referral records. Referral attribution will work after the registration system and backend are connected."}
 function renderWallet(){const b=money(state.balance),l=money(state.locked),p=money(state.deposits.filter(x=>x.status==="Pending Review").reduce((s,x)=>s+x.amount,0));$("fundAmount").textContent=hiddenBalance?"••••••":b;$("lockedAmount").textContent=l;$("pendingAmount").textContent=p;$("menuBalance").textContent=b;$("walletAvailable").textContent=b;$("walletLocked").textContent=l;$("walletPending").textContent=p;$("walletProfit").textContent=money(state.profit);const adminBalanceEl=$("adminBalance");if(adminBalanceEl)adminBalanceEl.textContent=b;const adminPendingEl=$("adminPending");if(adminPendingEl)adminPendingEl.textContent=state.deposits.filter(x=>x.status==="Pending Review").length+state.withdrawals.filter(x=>x.status==="Pending Review").length}
 let selectedSupportTicketId=null;
@@ -1343,7 +1150,7 @@ bootstrapTradax();
     state.referrals=(referrals.referrals||[]).map(x=>({name:x.display_name||x.email,status:x.qualified_at?'Qualified':'Registered',joinedAt:new Date(x.created_at).getTime()}));
     renderReferrals();
     state.trades=(positions.positions||[]).map(x=>({id:String(x.id),planId:String(x.plan_id),plan:x.name,amount:Number(x.principal),profit:Number(x.reward_paid||0),status:x.status==='active'?'Active':'Completed',createdAt:new Date(x.created_at||Date.now()).getTime(),maturesAt:x.matures_at}));
-    renderWallet(); renderTransactions(); renderTradeHistory(); renderPortfolio();
+    renderWallet(); renderTransactions(); renderTradeHistory(); renderPortfolio(); renderWithdrawalHistory();
     const rows=$('serverLedgerRows');
     if(rows) rows.innerHTML=(ledger.entries||[]).length?'<div class="table-wrap"><table class="data-table"><thead><tr><th>REFERENCE</th><th>TYPE</th><th>AMOUNT</th><th>STATUS</th><th>DATE</th></tr></thead><tbody>'+(ledger.entries||[]).map(x=>'<tr><td>'+escHtml(x.reference)+'</td><td>'+escHtml(x.entryType)+'</td><td>'+escHtml(x.direction)+' '+fmt(x.amount)+'</td><td>'+escHtml(x.status)+'</td><td>'+escHtml(new Date(x.createdAt).toLocaleString())+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">No server ledger entries yet.</div>';
     const a=$('serverWalletAvailable'),st=$('serverWalletStatus'),note=$('serverWalletNote');
@@ -1469,65 +1276,30 @@ bootstrapTradax();
  const $=id=>document.getElementById(id);
  const req=async(url,opt={})=>{const r=await fetch(url,{credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json',...(opt.headers||{})},...opt});let d={};try{d=await r.json()}catch{}if(!r.ok)throw new Error(d.error||'request_failed');return d};
  const msg=t=>typeof toast==='function'?toast(t):alert(t);
- const fmt=v=>'₱'+Number(v||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
- // Withdrawal setup is loaded from the authenticated server; never skip it.
- async function loadWithdrawalSetup(){
-   const d=await req('/api/withdrawal-setup');
-   state.withdrawPinSet=!!d.pinConfigured;
-   state.destinations=(d.destinations||[]).map(x=>({id:String(x.id),method:x.method,name:x.account_name,number:x.account_details,network:x.network||''}));
-   $('pinStatus').textContent=state.withdrawPinSet?'Configured':'Not configured';
-   $('destinationStatus').textContent=state.destinations.length?state.destinations.length+' saved destination(s)':'No saved destination';
-   $('securityPinStatus') && ($('securityPinStatus').textContent=state.withdrawPinSet?'Configured':'Not configured');
-   $('securityDestinationCount') && ($('securityDestinationCount').textContent=String(state.destinations.length));
-   return d;
- }
- window.openWithdraw=async function(){
+ // Use an explicit payout form instead of a browser-only PIN/destination store.
+ window.openWithdraw=function(){
    const modal=$('withdrawModal');if(!modal)return;
-   $('withdrawSetup').hidden=false;$('withdrawRequest').hidden=true;$('withdrawDone').hidden=true;
-   $('withdrawSetupForm').innerHTML='<div class="empty">Loading your secure withdrawal setup…</div>';
+   $('withdrawSetup').hidden=true;$('withdrawRequest').hidden=false;
+   const box=$('withdrawRequest').querySelector('.light-card');
+   if(box&&!$('serverPayoutMethod')){
+     const form=document.createElement('div');
+     form.innerHTML='<label class="field">Payout method<select id="serverPayoutMethod"><option>GCash</option><option>Maya</option><option>Bank transfer</option></select></label><label class="field">Account name and payout number/details<textarea id="serverPayoutDetails" maxlength="500" placeholder="Account holder name and GCash/Maya number or bank details"></textarea></label>';
+     box.appendChild(form);
+     const old=$('withdrawDestinationSelect')?.closest('label');if(old)old.hidden=true;
+     const pin=$('withdrawPinInput')?.closest('label');if(pin)pin.hidden=true;
+   }
+   $('withdrawAvailable').textContent='₱'+Number(state.balance||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
+   $('withdrawLimits').textContent='Minimum: ₱'+Number(state.settings.minWithdraw||0).toLocaleString('en-PH')+' · Maximum: ₱'+Number(state.settings.maxWithdraw||100000000).toLocaleString('en-PH');
    openModal('withdrawModal');
-   try{await loadWithdrawalSetup();$('withdrawSetupForm').innerHTML='';renderWithdrawalSetupActions();}
-   catch(e){$('withdrawSetupForm').innerHTML='<div class="notice danger">Could not load withdrawal setup: '+safeMember(e.message)+'</div><button class="btn btn-outline btn-block" onclick="window.openWithdraw()">Try again</button>';}
  };
- function renderWithdrawalSetupActions(){
-   $('withdrawSetupForm').innerHTML='<div class="light-card"><h3>Withdrawal security</h3><p class="muted">Set your withdrawal PIN and save a payout destination. These details are stored on your TRADAX account.</p><div class="inline-actions"><button class="btn btn-outline" onclick="window.showWithdrawPin()">'+(state.withdrawPinSet?'Change PIN':'Set PIN')+'</button><button class="btn btn-outline" onclick="window.showWithdrawDestination()">Add payout details</button></div></div>';
- }
- window.showWithdrawSetup=function(){ $('withdrawSetup').hidden=false;$('withdrawRequest').hidden=true;loadWithdrawalSetup().then(renderWithdrawalSetupActions).catch(e=>msg('Setup unavailable: '+e.message)); };
- window.showWithdrawPin=function(){
-   $('withdrawSetupForm').innerHTML='<div class="light-card"><h3>'+(state.withdrawPinSet?'Change withdrawal PIN':'Create withdrawal PIN')+'</h3><label class="field">New PIN (4–8 digits)<input id="serverNewPin" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" placeholder="Enter 4–8 digit PIN"></label><label class="field">Confirm PIN<input id="serverConfirmPin" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" placeholder="Confirm PIN"></label><button class="btn btn-primary btn-block" onclick="window.saveServerWithdrawPin()">Save PIN securely</button></div>';
- };
- window.saveServerWithdrawPin=async function(){
-   const pin=$('serverNewPin')?.value||'',confirm=$('serverConfirmPin')?.value||'';
-   if(!/^\d{4,8}$/.test(pin)||pin!==confirm){msg('PIN must be 4–8 digits and both entries must match.');return;}
-   try{await req('/api/withdrawal-setup/pin',{method:'PUT',body:JSON.stringify({pin,confirmPin:confirm})});await loadWithdrawalSetup();renderWithdrawalSetupActions();msg('Withdrawal PIN saved securely.');}
-   catch(e){msg('Could not save PIN: '+e.message);}
- };
- window.showWithdrawDestination=function(){
-   const methods=['GCash','Maya','GoTyme Bank','Bank Transfer','Other'];
-   $('withdrawSetupForm').innerHTML='<div class="light-card"><h3>Add payout destination</h3><label class="field">Payout method<select id="serverDestMethod">'+methods.map(x=>'<option>'+x+'</option>').join('')+'</select></label><label class="field">Account holder name<input id="serverDestName" maxlength="100" autocomplete="name" placeholder="Name registered to the account"></label><label class="field">Account number / payout details<input id="serverDestDetails" maxlength="180" placeholder="GCash/Maya number or bank account"></label><button class="btn btn-primary btn-block" onclick="window.saveServerWithdrawDestination()">Save payout details</button></div>';
- };
- window.saveServerWithdrawDestination=async function(){
-   const method=$('serverDestMethod')?.value||'',name=$('serverDestName')?.value.trim()||'',details=$('serverDestDetails')?.value.trim()||'';
-   if(!method||!name||!details){msg('Complete the payout method, account name and account details.');return;}
-   try{await req('/api/withdrawal-setup/destinations',{method:'POST',body:JSON.stringify({method,accountName:name,accountDetails:details})});await loadWithdrawalSetup();renderWithdrawalSetupActions();msg('Payout destination saved.');}
-   catch(e){msg('Could not save payout details: '+e.message);}
- };
- window.showWithdrawRequest=async function(){
-   try{await loadWithdrawalSetup();if(!state.withdrawPinSet||!state.destinations.length){$('withdrawSetup').hidden=false;$('withdrawRequest').hidden=true;renderWithdrawalSetupActions();msg('Set your withdrawal PIN and save payout details before continuing.');return;}
-     $('withdrawSetup').hidden=true;$('withdrawRequest').hidden=false;
-     $('withdrawAvailable').textContent='₱'+Number(state.balance||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
-     $('withdrawDestinationSelect').innerHTML=state.destinations.map(d=>'<option value="'+safeMember(d.id)+'">'+safeMember(d.method)+' · '+safeMember(d.name)+' · '+safeMember(d.number)+'</option>').join('');
-     $('withdrawPinInput').value='';$('withdrawAmount').value='';
-     $('withdrawLimits').textContent='Minimum: '+fmt(state.settings.minWithdraw)+' · Maximum: '+fmt(state.settings.maxWithdraw);
-   }catch(e){msg('Could not verify withdrawal setup: '+e.message);}
- };
+ window.showWithdrawSetup=function(){window.openWithdraw();};
+ window.showWithdrawRequest=function(){window.openWithdraw();};
  window.submitWithdrawal=async function(){
-   const amount=Number($('withdrawAmount')?.value),destinationId=$('withdrawDestinationSelect')?.value,pin=$('withdrawPinInput')?.value||'';
+   const amount=Number($('withdrawAmount').value),method=$('serverPayoutMethod')?.value,details=$('serverPayoutDetails')?.value.trim();
    if(!Number.isFinite(amount)||amount<=0){msg('Enter a valid withdrawal amount.');return;}
-   if(!destinationId){msg('Select a saved payout destination.');return;}
-   if(!/^\d{4,8}$/.test(pin)){msg('Enter your 4–8 digit withdrawal PIN.');return;}
-   try{await req('/api/withdrawals',{method:'POST',body:JSON.stringify({amount,destinationId,pin})});closeModal('withdrawModal');await refreshMemberState();msg('Withdrawal request submitted. Funds are held pending admin review.');}
-   catch(e){msg(e.message==='invalid_withdrawal_pin'?'Incorrect withdrawal PIN.':'Withdrawal failed: '+e.message);}
+   if(!method||!details){msg('Enter the payout account name and details.');return;}
+   try{await req('/api/withdrawals',{method:'POST',body:JSON.stringify({amount,payoutMethod:method,payoutDetails:details})});closeModal('withdrawModal');await refreshMemberState();msg('Withdrawal request submitted. Funds are held until admin review.');}
+   catch(e){msg('Withdrawal failed: '+e.message);}
  };
  // Server-backed single-level referral reward in PHP; hide the unsupported local-only five-level sliders.
  async function loadReferralReward(){const d=await req('/api/admin/settings/referral');let box=$('pane-referralsAdmin');if(!box)return;let fields=box.querySelector('.field-row');if(fields)fields.hidden=true;const old=box.querySelector('.notice');if(old)old.textContent='A fixed PHP reward is paid to the referrer after the invited member’s first approved deposit. Set to 0 to disable.';let wrap=$('serverReferralReward');if(!wrap){wrap=document.createElement('div');wrap.id='serverReferralReward';wrap.innerHTML='<label class="field">Reward per qualified referral (PHP)<input type="number" id="serverReferralRewardAmount" min="0" max="100000" step=".01"></label><button type="button" class="btn btn-primary btn-block" id="serverReferralRewardSave">Save database referral reward</button>';box.querySelector('.light-card')?.appendChild(wrap);$('serverReferralRewardSave').onclick=async()=>{const reward=Number($('serverReferralRewardAmount').value);try{const saved=await req('/api/admin/settings/referral',{method:'PUT',body:JSON.stringify({reward})});$('serverReferralRewardAmount').value=saved.reward;msg('Referral reward setting saved.');}catch(e){msg('Could not save referral reward: '+e.message);}};} $('serverReferralRewardAmount').value=d.reward;}
@@ -1570,7 +1342,7 @@ function secureAdminTab(name,button){
  document.querySelectorAll('#admin .admin-pane').forEach(x=>x.classList.remove('active'));
  if(button)button.classList.add('active');
  const pane=document.getElementById('secureAdmin-'+name);if(pane)pane.classList.add('active');
- const loaders={overview:loadSecureAdminOverview,deposits:loadSecureAdminDeposits,withdrawals:loadSecureAdminWithdrawals,plans:loadSecureAdminPlans,members:loadSecureAdminMembers,settings:loadSecureAdminSettings,paymentMethods:loadSecureAdminPaymentMethods};
+ const loaders={overview:loadSecureAdminOverview,deposits:loadSecureAdminDeposits,withdrawals:loadSecureAdminWithdrawals,plans:loadSecureAdminPlans,members:loadSecureAdminMembers,settings:loadSecureAdminSettings};
  if(loaders[name])loaders[name]().catch(e=>saStatus('Could not load '+name+': '+e.message,true));
 }
 async function loadSecureAdmin(){
@@ -1584,7 +1356,6 @@ async function loadSecureAdmin(){
   await loadSecureAdminPlans();
   await loadSecureAdminMembers();
   await loadSecureAdminSettings();
-  await loadSecureAdminPaymentMethods();
   saStatus('Connected to protected TRADAX admin APIs.');
  }catch(e){saStatus('Admin API unavailable or access denied: '+e.message,true)}
 }
@@ -1616,430 +1387,45 @@ async function secureReviewWithdrawal(id,decision){
 }
 async function loadSecureAdminPlans(){
  const d=await saApi('/api/admin/plans'),rows=d.plans||[];secureAdminState.plans=rows;
- const el=document.getElementById('saPlanList');if(!el)return;
- el.innerHTML=rows.length?'<div class="admin-plan-cards">'+rows.map(x=>`<article class="admin-member-card"><div class="admin-member-head"><div><strong>${saEsc(x.name)}</strong><div class="admin-member-meta">${saEsc(x.code)} · ${saEsc(x.display_rate)}% · ${saEsc(x.term_days)} days</div><div class="admin-member-meta">${saEsc(x.description||'')}</div><div class="admin-member-meta">Min ${saMoney(x.min_amount)} · Max ${x.max_amount==null?'No limit':saMoney(x.max_amount)} · Capacity ${x.capacity==null?'Unlimited':saEsc(x.capacity)}</div><div class="admin-member-meta">${x.promotional?'Promotion':'Standard'} · ${x.enabled?'Enabled':'Disabled'}${x.starts_at?' · Starts '+saEsc(new Date(x.starts_at).toLocaleString()):''}${x.ends_at?' · Ends '+saEsc(new Date(x.ends_at).toLocaleString()):''}</div></div><span class="status-tag ${x.enabled?'active':'inactive'}">${x.enabled?'Enabled':'Disabled'}</span></div><div class="admin-action-group"><button class="btn btn-outline btn-sm" onclick="secureTogglePlan(${Number(x.id)},${!x.enabled})">${x.enabled?'Disable':'Enable'}</button><button class="btn btn-outline btn-sm" onclick="secureEditPlan(${Number(x.id)})">Edit all details</button><button class="btn btn-danger btn-sm" onclick="secureDeletePlan(${Number(x.id)})">Delete</button></div></article>`).join('')+'</div>':'<div class="empty">No plans have been created in the database.</div>';
+ const el=document.getElementById('saPlanList');
+ el.innerHTML=rows.length?'<table class="data-table"><thead><tr><th>PLAN</th><th>RATE</th><th>TERM</th><th>STATUS</th><th>UPDATE</th></tr></thead><tbody>'+rows.map(x=>`<tr><td><strong>${saEsc(x.name)}</strong><br><small>${saEsc(x.code)}</small><br><small>${saEsc(x.description||'')}</small></td><td>${saEsc(x.display_rate)}%</td><td>${saEsc(x.term_days)} days</td><td>${x.enabled?'Enabled':'Disabled'}</td><td><button class="btn btn-outline btn-sm" onclick="secureTogglePlan(${Number(x.id)},${!x.enabled})">${x.enabled?'Disable':'Enable'}</button> <button class="btn btn-outline btn-sm" onclick="secureEditPlan(${Number(x.id)})">Edit</button></td></tr>`).join('')+'</tbody></table>':'<div class="empty">No plans have been created in the database.</div>';
 }
 async function secureCreatePlan(){
- const get=id=>document.getElementById(id);
- const code=get('saPlanCode')?.value.trim(),name=get('saPlanName')?.value.trim(),description=get('saPlanDescription')?.value.trim()||'';
- const rate=Number(get('saPlanRate')?.value),termDays=Number(get('saPlanDays')?.value),minAmount=Number(get('saPlanMin')?.value||0);
- const maxRaw=get('saPlanMax')?.value||'',capRaw=get('saPlanCapacity')?.value||'';
- const startsAt=get('saPlanStarts')?.value||null,endsAt=get('saPlanEnds')?.value||null;
- const enabled=!!get('saPlanEnabled')?.checked,promotional=get('saPlanPromo')?.value==='true';
- const maxAmount=maxRaw?Number(maxRaw):null,capacity=capRaw?Number(capRaw):null;
- if(!code||!name||!Number.isFinite(rate)||rate<0||rate>100||!Number.isInteger(termDays)||termDays<1||termDays>3650||!Number.isFinite(minAmount)||minAmount<0||(maxAmount!==null&&(!Number.isFinite(maxAmount)||maxAmount<=0||maxAmount<minAmount))||(capacity!==null&&(!Number.isInteger(capacity)||capacity<1))){saStatus('Check plan code, name, rate, term, amounts and capacity.',true);return;}
- if(startsAt&&endsAt&&new Date(endsAt)<=new Date(startsAt)){saStatus('End date must be later than start date.',true);return;}
- try{await saApi('/api/admin/plans',{method:'POST',body:JSON.stringify({code,name,description,rate,termDays,minAmount,maxAmount,capacity,enabled,promotional,startsAt,endsAt})});['saPlanCode','saPlanName','saPlanDescription','saPlanRate','saPlanDays','saPlanMin','saPlanMax','saPlanCapacity','saPlanStarts','saPlanEnds'].forEach(id=>{if(get(id))get(id).value=''});await loadSecureAdminPlans();await loadSecureAdminOverview();saStatus('Plan created in the database.');}
+ const ids=['saPlanCode','saPlanName','saPlanDescription','saPlanRate','saPlanDays','saPlanMin','saPlanMax','saPlanEnabled'];
+ const els=ids.map(id=>document.getElementById(id));
+ if(els.some(el=>!el)){saStatus('Plan form is incomplete: a required field is missing from the page.',true);return;}
+ const [codeEl,nameEl,descriptionEl,rateEl,daysEl,minEl,maxEl,enabledEl]=els;
+ const code=codeEl.value.trim(),name=nameEl.value.trim(),description=descriptionEl.value.trim(),rate=Number(rateEl.value),termDays=Number(daysEl.value),minAmount=Number(minEl.value||0),maxRaw=maxEl.value,enabled=enabledEl.checked;
+ if(!code||!name||!Number.isFinite(rate)||rate<0||rate>100||!Number.isInteger(termDays)||termDays<1||termDays>3650){saStatus('Enter a plan code, plan name, rate from 0 to 100, and a valid term.',true);return;}
+ if(maxRaw&&(!Number.isFinite(Number(maxRaw))||Number(maxRaw)<minAmount)){saStatus('Maximum amount must be greater than or equal to the minimum amount.',true);return;}
+ try{await saApi('/api/admin/plans',{method:'POST',body:JSON.stringify({code,name,description,rate,termDays,minAmount,maxAmount:maxRaw?Number(maxRaw):null,enabled})});await loadSecureAdminPlans();await loadSecureAdminOverview();saStatus('Plan created in the database.');}
  catch(e){saStatus('Plan creation failed: '+e.message,true)}
 }
-async function secureTogglePlan(id,enabled){try{await saApi('/api/admin/plans/'+id,{method:'PATCH',body:JSON.stringify({enabled})});await loadSecureAdminPlans();saStatus('Plan '+(enabled?'enabled':'disabled')+'.')}catch(e){saStatus('Plan update failed: '+e.message,true)}}
+async function secureTogglePlan(id,enabled){
+ try{await saApi('/api/admin/plans/'+id,{method:'PATCH',body:JSON.stringify({enabled})});await loadSecureAdminPlans();saStatus('Plan '+(enabled?'enabled':'disabled')+'.')}catch(e){saStatus('Plan update failed: '+e.message,true)}
+}
 async function secureEditPlan(id){
  const p=secureAdminState.plans.find(x=>Number(x.id)===Number(id));if(!p)return;
- const ask=(label,value)=>prompt(label,value==null?'':String(value));
- const name=ask('Plan name',p.name);if(name===null)return;
- const description=ask('Description',p.description||'');if(description===null)return;
- const rate=ask('Display rate (%)',p.display_rate);if(rate===null)return;
- const termDays=ask('Term in days',p.term_days);if(termDays===null)return;
- const minAmount=ask('Minimum amount (PHP)',p.min_amount??0);if(minAmount===null)return;
- const maxAmount=ask('Maximum amount (PHP), blank for no limit',p.max_amount??'');if(maxAmount===null)return;
- const capacity=ask('Capacity, blank for unlimited',p.capacity??'');if(capacity===null)return;
- const startsAt=ask('Starts at (ISO date/time), blank for none',p.starts_at?new Date(p.starts_at).toISOString().slice(0,16):'');if(startsAt===null)return;
- const endsAt=ask('Ends at (ISO date/time), blank for none',p.ends_at?new Date(p.ends_at).toISOString().slice(0,16):'');if(endsAt===null)return;
- const promotional=confirm('Is this a promotional plan?');
- try{await saApi('/api/admin/plans/'+id,{method:'PATCH',body:JSON.stringify({name,description,rate:Number(rate),termDays:Number(termDays),minAmount:Number(minAmount||0),maxAmount:maxAmount===''?null:Number(maxAmount),capacity:capacity===''?null:Number(capacity),startsAt:startsAt?new Date(startsAt).toISOString():null,endsAt:endsAt?new Date(endsAt).toISOString():null,promotional})});await loadSecureAdminPlans();saStatus('Plan updated in the database.')}catch(e){saStatus('Plan update failed: '+e.message,true)}
-}
-async function secureDeletePlan(id){
- const p=secureAdminState.plans.find(x=>Number(x.id)===Number(id));if(!p||!confirm('Delete plan "'+p.name+'"? Plans already used by members cannot be deleted; disable them instead.'))return;
- try{await saApi('/api/admin/plans/'+id,{method:'DELETE'});await loadSecureAdminPlans();await loadSecureAdminOverview();saStatus('Plan deleted.')}catch(e){saStatus(e.message==='plan_has_member_positions_disable_instead'?'This plan already has member positions. Disable it instead to preserve member records.':'Plan delete failed: '+e.message,true)}
+ const name=prompt('Plan name:',p.name);if(name===null)return;
+ const description=prompt('Plan description:',p.description||'');if(description===null)return;
+ const rate=prompt('Display rate (%):',p.display_rate);if(rate===null)return;
+ const termDays=prompt('Term in days:',p.term_days);if(termDays===null)return;
+ try{await saApi('/api/admin/plans/'+id,{method:'PATCH',body:JSON.stringify({name,description,rate:Number(rate),termDays:Number(termDays)})});await loadSecureAdminPlans();saStatus('Plan updated in the database.')}catch(e){saStatus('Plan update failed: '+e.message,true)}
 }
 async function loadSecureAdminMembers(){
- const d=await saApi('/api/admin/members'),rows=d.members||[],el=document.getElementById('saMemberList');if(!el)return;
- el.innerHTML=rows.length?rows.map(x=>`<article class="admin-member-card"><div class="admin-member-head"><div><strong>${saEsc(x.display_name)}</strong><div class="admin-member-meta">${saEsc(x.email)} · Member #${saEsc(x.id)}<br>Joined: ${x.created_at?saEsc(new Date(x.created_at).toLocaleString()):'—'}<br>Available: <b>${saMoney(x.available)}</b> · Locked: <b>${saMoney(x.locked)}</b><br>Status: ${saEsc(x.status)} · Withdrawals: ${x.withdrawals_restricted?'Restricted':'Allowed'}</div></div><span class="status-tag ${x.status==='active'?'active':'inactive'}">${saEsc(x.status)}</span></div><div class="admin-action-group"><button class="btn btn-outline btn-sm" onclick="secureMemberStatus(${Number(x.id)},'${x.status==='active'?'suspended':'active'}')">${x.status==='active'?'Ban / Suspend':'Unban / Activate'}</button><button class="btn btn-outline btn-sm" onclick="secureMemberWithdrawal(${Number(x.id)},${!x.withdrawals_restricted})">${x.withdrawals_restricted?'Allow withdrawals':'Restrict withdrawals'}</button><button class="btn btn-outline btn-sm" onclick="secureMemberBalance(${Number(x.id)})">Edit balance</button><button class="btn btn-primary btn-sm" onclick="secureMemberGiftBalance(${Number(x.id)})">Gift balance</button><button class="btn btn-outline btn-sm" onclick="secureMemberGiftPlan(${Number(x.id)})">Gift plan</button><button class="btn btn-danger btn-sm" onclick="secureMemberStatus(${Number(x.id)},'closed')">Remove / Close</button></div>${(x.positions||[]).map(p=>`<div class="admin-position"><strong>${saEsc(p.plan_name)}</strong> · ${saMoney(p.principal)} ${p.is_gift?'· GIFT':''}<br><span class="admin-member-meta">Position #${saEsc(p.id)} · Purchased ${saEsc(new Date(p.created_at).toLocaleString())} · Matures ${saEsc(new Date(p.matures_at).toLocaleString())} · ${saEsc(p.status)}</span><div class="admin-position-actions"><button class="btn btn-outline btn-sm" onclick="secureEditPurchaseDate(${Number(p.id)},'${new Date(p.created_at).toISOString()}')">Edit purchase date</button></div></div>`).join('')}</article>`).join(''):'<div class="empty">No members found.</div>';
+ const d=await saApi('/api/admin/members'),rows=d.members||[],el=document.getElementById('saMemberList');
+ el.innerHTML=rows.length?'<table class="data-table"><thead><tr><th>MEMBER</th><th>STATUS</th><th>AVAILABLE</th><th>LOCKED</th><th>JOINED</th></tr></thead><tbody>'+rows.map(x=>`<tr><td>${saEsc(x.display_name)}<br><small>${saEsc(x.email)}</small><br><small>#${saEsc(x.id)}</small></td><td>${saEsc(x.status)}</td><td>${saMoney(x.available)}</td><td>${saMoney(x.locked)}</td><td><small>${x.created_at?saEsc(new Date(x.created_at).toLocaleDateString()):'—'}</small></td></tr>`).join('')+'</tbody></table>':'<div class="empty">No members found.</div>';
 }
-async function secureMemberStatus(id,status){const label=status==='closed'?'close this member account':status==='suspended'?'suspend this member':'reactivate this member';if(!confirm('Confirm: '+label+'?'))return;try{await saApi('/api/admin/members/'+id,{method:'PATCH',body:JSON.stringify({status})});await loadSecureAdminMembers();saStatus('Member account updated.')}catch(e){saStatus('Member update failed: '+e.message,true)}}
-async function secureMemberWithdrawal(id,restricted){const reason=restricted?(prompt('Reason for restricting withdrawals (optional):','Admin review')||'Admin review'):'';try{await saApi('/api/admin/members/'+id,{method:'PATCH',body:JSON.stringify({withdrawalsRestricted:restricted,withdrawalRestrictionReason:reason})});await loadSecureAdminMembers();saStatus('Withdrawal permission updated.')}catch(e){saStatus('Could not update withdrawal permission: '+e.message,true)}}
-async function secureMemberBalance(id){const raw=prompt('Balance adjustment in PHP. Use positive to add, negative to deduct:','0');if(raw===null)return;const n=Number(raw);if(!Number.isFinite(n)||n===0){saStatus('Enter a non-zero valid amount.',true);return}if(!confirm('Apply '+saMoney(Math.abs(n))+(n>0?' credit':' deduction')+' to member #'+id+'?'))return;try{await saApi('/api/admin/members/'+id,{method:'PATCH',body:JSON.stringify({balanceAdjustment:n})});await loadSecureAdminMembers();saStatus('Balance adjusted and ledger entry recorded.')}catch(e){saStatus('Balance adjustment failed: '+e.message,true)}}
-async function secureMemberGiftBalance(id){const raw=prompt('Gift amount in PHP:','100');if(raw===null)return;const n=Number(raw);if(!Number.isFinite(n)||n<=0)return saStatus('Enter a valid gift amount.',true);if(!confirm('Gift '+saMoney(n)+' to member #'+id+'?'))return;try{await saApi('/api/admin/members/'+id,{method:'PATCH',body:JSON.stringify({giftBalance:n})});await loadSecureAdminMembers();saStatus('Gift balance credited.')}catch(e){saStatus('Gift failed: '+e.message,true)}}
-async function secureMemberGiftPlan(id){const d=await saApi('/api/admin/plans'),plans=d.plans||[];if(!plans.length)return saStatus('Create a plan first.',true);const options=plans.map(p=>p.id+' = '+p.name+' ('+p.term_days+' days)').join('\n');const planId=prompt('Choose plan ID:\n'+options,String(plans[0].id));if(planId===null)return;const principal=Number(prompt('Gift plan display principal (PHP; no wallet debit will occur):','1000'));if(!Number.isFinite(principal)||principal<=0)return saStatus('Enter a valid amount.',true);const createdAt=prompt('Purchase/start date (ISO date/time):',new Date().toISOString().slice(0,16));if(createdAt===null)return;try{await saApi('/api/admin/members/'+id+'/gift-plan',{method:'POST',body:JSON.stringify({planId,principal,createdAt:new Date(createdAt).toISOString()})});await loadSecureAdminMembers();saStatus('Gifted plan assigned. No member wallet debit was made.')}catch(e){saStatus('Gift plan failed: '+e.message,true)}}
-async function secureEditPurchaseDate(id,current){const value=prompt('Set plan purchase date/time (ISO date/time):',new Date(current).toISOString().slice(0,16));if(value===null)return;try{await saApi('/api/admin/positions/'+id,{method:'PATCH',body:JSON.stringify({createdAt:new Date(value).toISOString()})});await loadSecureAdminMembers();saStatus('Plan purchase date updated.')}catch(e){saStatus('Could not update purchase date: '+e.message,true)}}
-async function loadSecureAdminSettings(){
- const d=await saApi('/api/admin/settings/referral');
- const input=document.getElementById('saReferralReward');
- if(input)input.value=Number(d.reward??0).toFixed(2);
-}
+async function loadSecureAdminSettings(){const d=await saApi('/api/admin/settings/referral');document.getElementById('saReferralReward').value=Number(d.reward||0)}
 async function secureSaveReferralReward(){
- const input=document.getElementById('saReferralReward');
- const reward=Number(input?.value);
- if(!Number.isFinite(reward)||reward<0||reward>100000){
-  saStatus('Enter a valid referral reward from ₱0.00 to ₱100,000.00.',true);return;
- }
- try{
-  const saved=await saApi('/api/admin/settings/referral',{method:'PUT',body:JSON.stringify({reward})});
-  if(input)input.value=Number(saved.reward??reward).toFixed(2);
-  saStatus('Referral reward setting saved to the database.');
- }catch(e){saStatus('Could not save referral reward: '+e.message,true)}
+ const reward=Number(document.getElementById('saReferralReward').value);
+ try{await saApi('/api/admin/settings/referral',{method:'PUT',body:JSON.stringify({reward})});saStatus('Referral reward setting saved.')}catch(e){saStatus('Could not save referral reward: '+e.message,true)}
 }
 async function secureFundReserve(){
  const amount=Number(document.getElementById('saReserveAmount').value),reference=document.getElementById('saReserveReference').value.trim();
  if(!confirm('Confirm this amount has already been received and verified externally?'))return;
  try{await saApi('/api/admin/reserve/fund',{method:'POST',body:JSON.stringify({amount,reference})});document.getElementById('saReserveAmount').value='';document.getElementById('saReserveReference').value='';await loadSecureAdminOverview();saStatus('Reserve record updated.')}catch(e){saStatus('Reserve update failed: '+e.message,true)}
 }
-</script>
-
-
-<script id="tradax-native-dialog-replacement">
-(function(){
-  const $ = id => document.getElementById(id);
-  function dialog({title,description='',fields=[],confirmText='Continue'}){
-    return new Promise(resolve=>{
-      const backdrop=document.createElement('div');
-      backdrop.className='modal-backdrop open';
-      backdrop.style.zIndex='120';
-      const modal=document.createElement('section');
-      modal.className='modal';
-      modal.style.width='min(100%,520px)';
-      modal.innerHTML=`<div class="modal-head"><h2>${title}</h2><button type="button" class="modal-close" aria-label="Close">×</button></div><p class="modal-sub">${description}</p><form class="tradax-dialog-form"></form>`;
-      const form=modal.querySelector('form');
-      fields.forEach((f,i)=>{
-        const label=document.createElement('label');label.className='field';label.textContent=f.label;
-        let input;
-        if(f.type==='select'){
-          input=document.createElement('select');
-          (f.options||[]).forEach(o=>{const op=document.createElement('option');op.value=String(o.value);op.textContent=o.label;input.appendChild(op)});
-        }else{
-          input=document.createElement('input');input.type=f.type||'text';
-        }
-        input.name=f.name;input.value=f.value??'';if(f.placeholder)input.placeholder=f.placeholder;
-        if(f.min!==undefined)input.min=f.min;if(f.step!==undefined)input.step=f.step;
-        if(f.required!==false)input.required=true;
-        label.appendChild(input);form.appendChild(label);
-      });
-      const actions=document.createElement('div');actions.className='modal-actions';
-      const cancel=document.createElement('button');cancel.type='button';cancel.className='btn btn-outline';cancel.textContent='Cancel';
-      const submit=document.createElement('button');submit.type='submit';submit.className='btn btn-primary';submit.textContent=confirmText;
-      actions.append(cancel,submit);form.appendChild(actions);
-      backdrop.appendChild(modal);document.body.appendChild(backdrop);document.body.style.overflow='hidden';
-      const finish=value=>{backdrop.remove();if(!document.querySelector('.modal-backdrop.open')&&!$('menuOverlay')?.classList.contains('open'))document.body.style.overflow='';resolve(value)};
-      cancel.onclick=()=>finish(null);modal.querySelector('.modal-close').onclick=()=>finish(null);
-      backdrop.addEventListener('click',e=>{if(e.target===backdrop)finish(null)});
-      form.onsubmit=e=>{e.preventDefault();const out={};fields.forEach(f=>{const el=form.elements.namedItem(f.name);out[f.name]=el.value});finish(out)};
-      setTimeout(()=>form.querySelector('input,select')?.focus(),40);
-    });
-  }
-  window.openPlanPage=async function(id){
-    const p=(state?.plans||[]).find(x=>String(x.id)===String(id));if(!p)return;
-    const answer=await dialog({title:'Activate '+p.name,description:'Enter the amount to allocate. This amount will be locked from your available wallet. Display rates are illustrative and rewards are not guaranteed.',fields:[{name:'amount',label:'Amount to allocate (PHP)',type:'number',min:'0.01',step:'0.01',placeholder:'Enter amount'}],confirmText:'Review activation'});
-    if(!answer)return;
-    const amount=Number(answer.amount);
-    if(!Number.isFinite(amount)||amount<=0){window.toast?.('Enter a valid amount.');return}
-    if(p.minAmount&&amount<p.minAmount){window.toast?.('Minimum amount: ₱'+p.minAmount);return}
-    if(p.maxAmount&&amount>p.maxAmount){window.toast?.('Maximum amount: ₱'+p.maxAmount);return}
-    const yes=await dialog({title:'Confirm activation',description:'You are allocating ₱'+amount.toLocaleString('en-PH',{minimumFractionDigits:2})+' to '+p.name+'. The amount will be locked from your available wallet. Rewards are not guaranteed.',fields:[],confirmText:'Confirm'});
-    if(!yes)return;
-    try{
-      const api=async(url,opt={})=>{const r=await fetch(url,{credentials:'same-origin',headers:{'Accept':'application/json','Content-Type':'application/json',...(opt.headers||{})},...opt});let d={};try{d=await r.json()}catch{}if(!r.ok)throw new Error(d.error||('HTTP '+r.status));return d};
-      await api('/api/plans/'+encodeURIComponent(id)+'/activate',{method:'POST',body:JSON.stringify({amount})});
-      if(typeof window.refreshMemberState==='function')await window.refreshMemberState();
-      window.toast?.('Plan activated.');if(typeof window.go==='function')window.go('myTrade');
-    }catch(e){window.toast?.('Activation failed: '+e.message)}
-  };
-  window.secureMemberGiftBalance=async function(id){
-    const a=await dialog({title:'Gift member balance',description:'This credits the selected member account and records the adjustment in the server ledger.',fields:[{name:'amount',label:'Gift amount (PHP)',type:'number',min:'0.01',step:'0.01',value:'100'}],confirmText:'Gift balance'});
-    if(!a)return;const n=Number(a.amount);if(!Number.isFinite(n)||n<=0){saStatus('Enter a valid gift amount.',true);return}
-    try{await saApi('/api/admin/members/'+id,{method:'PATCH',body:JSON.stringify({giftBalance:n})});await loadSecureAdminMembers();saStatus('Gift balance credited.')}catch(e){saStatus('Gift failed: '+e.message,true)}
-  };
-  window.secureMemberGiftPlan=async function(id){
-    try{
-      const d=await saApi('/api/admin/plans'),plans=d.plans||[];if(!plans.length){saStatus('Create a plan first.',true);return}
-      const a=await dialog({title:'Gift a trading plan',description:'Assign a plan to this member. No wallet debit will occur.',fields:[
-        {name:'planId',label:'Trading plan',type:'select',options:plans.map(p=>({value:p.id,label:p.name+' · '+p.term_days+' days'}))},
-        {name:'principal',label:'Display principal (PHP)',type:'number',min:'0.01',step:'0.01',value:'1000'},
-        {name:'createdAt',label:'Purchase / start date',type:'datetime-local',value:new Date().toISOString().slice(0,16)}
-      ],confirmText:'Assign plan'});
-      if(!a)return;const principal=Number(a.principal);const date=new Date(a.createdAt);
-      if(!Number.isFinite(principal)||principal<=0||Number.isNaN(date.getTime())){saStatus('Check the principal and date.',true);return}
-      await saApi('/api/admin/members/'+id+'/gift-plan',{method:'POST',body:JSON.stringify({planId:a.planId,principal,createdAt:date.toISOString()})});
-      await loadSecureAdminMembers();saStatus('Gifted plan assigned. No member wallet debit was made.');
-    }catch(e){saStatus('Gift plan failed: '+e.message,true)}
-  };
-})();
-</script>
-
-
-<script id="tradax-payment-method-management">
-(function(){
- 'use strict';
- const order=['gcash','maya','gotyme','qrph','manual','usdt'];
- const names={gcash:'GCash',maya:'Maya',gotyme:'GoTyme Bank',qrph:'QRPh',manual:'Manual Deposit',usdt:'USDT'};
- const marks={gcash:'G',maya:'M',gotyme:'GT',qrph:'QR',manual:'₱',usdt:'₮'};
- const descriptions={gcash:'GCash wallet payment',maya:'Maya wallet payment',gotyme:'GoTyme Bank transfer',qrph:'Scan using a supported bank or wallet',manual:'Administrator-provided payment instructions',usdt:'USDT · BEP20 / ERC20 / TRC20'};
- const defaultNotes={gcash:'Transfer the exact amount, then submit your reference number and receipt.',maya:'Transfer the exact amount, then submit your reference number and receipt.',gotyme:'Use the account details below to complete your transfer.',qrph:'Scan the QR code using a supported banking or wallet app.',manual:'Follow the administrator payment instructions.'};
- const defaultNetworks=[
-  {id:'BEP20',enabled:false,address:'',qr:'',note:'Send only USDT using BEP20 (BNB Smart Chain).'},
-  {id:'ERC20',enabled:false,address:'',qr:'',note:'Send only USDT using ERC20 (Ethereum).'},
-  {id:'TRC20',enabled:false,address:'',qr:'',note:'Send only USDT using TRC20 (TRON).'}
- ];
- let methods=[];
- let publicLoaded=false;
- const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const byId=id=>methods.find(x=>x.id===id);
- async function api(url,opt={}){
-  const r=await fetch(url,{credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json',...(opt.headers||{})},...opt});
-  const d=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(d.error||('HTTP '+r.status));
-  return d;
- }
- function normalize(rows){
-  const map=new Map((rows||[]).map(x=>[x.id,x]));
-  return order.map(id=>{
-   const x=map.get(id)||{};
-   if(id==='usdt')return {id,name:names[id],enabled:!!x.enabled,networks:Array.isArray(x.networks)?x.networks:defaultNetworks.map(n=>({...n}))};
-   return {id,name:names[id],enabled:!!x.enabled,accountName:x.accountName||'',accountNumber:x.accountNumber||'',qr:x.qr||'',note:x.note||defaultNotes[id]};
-  });
- }
- function logo(id){return `<span class="tradax-pay-logo tradax-pay-${id}" aria-hidden="true">${marks[id]}</span>`}
- function renderAdminEditor(){
-  const root=document.getElementById('saPaymentMethodsEditor');if(!root)return;
-  root.innerHTML=methods.map(m=>{
-   const toggle=`<label class="tradax-switch"><input type="checkbox" id="payEnabled_${m.id}" ${m.enabled?'checked':''}><span class="tradax-switch-track"></span><b>${m.enabled?'ON':'OFF'}</b></label>`;
-   if(m.id==='usdt'){
-    return `<article class="tradax-pay-admin-card"><header class="tradax-pay-admin-head">${logo(m.id)}<div class="tradax-pay-admin-title"><strong>${m.name}</strong><small>${descriptions[m.id]}</small></div>${toggle}</header><div class="tradax-networks-editor">${(m.networks||[]).map(n=>`<section class="tradax-network-card"><div class="tradax-network-head"><b>${esc(n.id)}</b><label class="tradax-mini-toggle"><input type="checkbox" id="payNetEnabled_${n.id}" ${n.enabled?'checked':''}> Enable network</label></div><label class="field">Wallet address<input id="payNetAddress_${n.id}" maxlength="180" value="${esc(n.address)}" placeholder="Enter USDT wallet address"></label><label class="field">QR image<input type="file" id="payNetQrFile_${n.id}" accept="image/png,image/jpeg,image/webp"><small class="muted">${n.qr?'QR image uploaded':'No QR uploaded'}</small></label><img class="tradax-pay-qr-preview" id="payNetQrPreview_${n.id}" src="${n.qr||''}" alt="${n.qr?'USDT '+n.id+' QR':''}" ${n.qr?'':'hidden'}><label class="field">Network instructions<textarea id="payNetNote_${n.id}" maxlength="500">${esc(n.note)}</textarea></label></section>`).join('')}</div></article>`;
-   }
-   return `<article class="tradax-pay-admin-card"><header class="tradax-pay-admin-head">${logo(m.id)}<div class="tradax-pay-admin-title"><strong>${m.name}</strong><small>${descriptions[m.id]}</small></div>${toggle}</header><div class="tradax-pay-fields"><label class="field">Account name<input id="payName_${m.id}" maxlength="100" value="${esc(m.accountName)}" placeholder="Account holder name"></label><label class="field">Account number / mobile number<input id="payNumber_${m.id}" maxlength="100" value="${esc(m.accountNumber)}" placeholder="Account or wallet number"></label><label class="field">QR image upload<input type="file" id="payQrFile_${m.id}" accept="image/png,image/jpeg,image/webp"><small class="muted">${m.qr?'QR image uploaded':'No QR uploaded'}</small></label><img class="tradax-pay-qr-preview" id="payQrPreview_${m.id}" src="${m.qr||''}" alt="${m.qr?m.name+' QR':''}" ${m.qr?'':'hidden'}><label class="field">Payment instructions<textarea id="payNote_${m.id}" maxlength="500">${esc(m.note)}</textarea></label></div></article>`;
-  }).join('');
-  order.forEach(id=>{
-   const m=byId(id);if(!m)return;
-   if(id==='usdt'){(m.networks||[]).forEach(n=>{const file=document.getElementById('payNetQrFile_'+n.id);file?.addEventListener('change',()=>previewFile(file,'payNetQrPreview_'+n.id));});}
-   else {const file=document.getElementById('payQrFile_'+id);file?.addEventListener('change',()=>previewFile(file,'payQrPreview_'+id));}
-  });
- }
- function previewFile(input,previewId){
-  const f=input.files?.[0];if(!f)return;
-  if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>350000){input.value='';window.toast?.('Choose a PNG, JPG or WEBP QR image under 350 KB.');return;}
-  const reader=new FileReader();reader.onload=()=>{const img=document.getElementById(previewId);if(img){img.src=String(reader.result);img.hidden=false;}};reader.readAsDataURL(f);
- }
- async function fileData(inputId,oldValue){
-  const f=document.getElementById(inputId)?.files?.[0];if(!f)return oldValue||'';
-  if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>350000)throw new Error('QR image must be PNG, JPG or WEBP under 350 KB.');
-  return await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=()=>reject(new Error('Could not read QR image.'));r.readAsDataURL(f);});
- }
- window.loadSecureAdminPaymentMethods=async function(){
-  try{const d=await api('/api/admin/deposit-methods');methods=normalize(d.methods);renderAdminEditor();}
-  catch(e){const root=document.getElementById('saPaymentMethodsEditor');if(root)root.innerHTML=`<div class="empty">Could not load payment methods: ${esc(e.message)}</div>`;throw e;}
- };
- window.saveSecureAdminPaymentMethods=async function(){
-  const btn=document.getElementById('saSavePaymentMethods');if(btn){btn.disabled=true;btn.textContent='Saving…';}
-  try{
-   const payload=[];
-   for(const id of order){
-    const m=byId(id);if(!m)continue;
-    if(id==='usdt'){
-     const networks=[];
-     for(const old of (m.networks||defaultNetworks)){
-      networks.push({id:old.id,enabled:!!document.getElementById('payNetEnabled_'+old.id)?.checked,address:document.getElementById('payNetAddress_'+old.id)?.value.trim()||'',qr:await fileData('payNetQrFile_'+old.id,old.qr),note:document.getElementById('payNetNote_'+old.id)?.value.trim()||''});
-     }
-     payload.push({id,enabled:!!document.getElementById('payEnabled_'+id)?.checked,networks});
-    }else{
-     payload.push({id,enabled:!!document.getElementById('payEnabled_'+id)?.checked,accountName:document.getElementById('payName_'+id)?.value.trim()||'',accountNumber:document.getElementById('payNumber_'+id)?.value.trim()||'',qr:await fileData('payQrFile_'+id,m.qr),note:document.getElementById('payNote_'+id)?.value.trim()||''});
-    }
-   }
-   const d=await api('/api/admin/deposit-methods',{method:'PUT',body:JSON.stringify({methods:payload})});
-   methods=normalize(d.methods);renderAdminEditor();
-   if(typeof window.saStatus==='function')window.saStatus('Deposit methods saved to the database. Member deposit options updated.');
-   else document.getElementById('secureAdminStatus')?.replaceChildren(document.createTextNode('Deposit methods saved to the database.'));
-  }catch(e){if(typeof window.saStatus==='function')window.saStatus('Could not save deposit methods: '+e.message,true);else alert('Could not save deposit methods: '+e.message);}
-  finally{if(btn){btn.disabled=false;btn.textContent='Save payment methods';}}
- };
- async function loadPublicMethods(){
-  const d=await api('/api/deposit-methods');
-  const rows=d.methods||[];
-  const oldNetworks=state.networks||[];
-  state.channels=rows.filter(x=>x.id!=='usdt').map(x=>({...x}));
-  const u=rows.find(x=>x.id==='usdt');
-  state.usdtDepositEnabled=!!u?.enabled;
-  state.networks=u?.networks||oldNetworks;
-  publicLoaded=true;
-  return rows;
- }
- const originalOpen=window.openDeposit;
- window.openDeposit=async function(){
-  const choices=document.getElementById('depositMethodChoices');
-  if(choices)choices.innerHTML='<div class="empty">Loading available payment methods…</div>';
-  try{await loadPublicMethods();}
-  catch(e){if(choices)choices.innerHTML='<div class="empty">Payment methods are temporarily unavailable. Please try again later.</div>';window.toast?.('Could not load deposit methods: '+e.message);if(typeof window.openModal==='function')window.openModal('depositModal');return;}
-  if(!state.channels.some(x=>x.enabled)&&!state.usdtDepositEnabled){
-   if(choices)choices.innerHTML='<div class="empty">No deposit methods are currently available. Please contact support.</div>';
-   if(typeof window.depositStep==='function')window.depositStep(1);
-   if(typeof window.openModal==='function')window.openModal('depositModal');
-   return;
-  }
-  const first=state.channels.find(x=>x.enabled);
-  selectedDepositMethod=first?.id||(state.usdtDepositEnabled?'usdt':'');window.selectedDepositMethod=selectedDepositMethod;
-  if(typeof window.depositStep==='function')window.depositStep(1);
-  window.renderDepositMethods();
-  if(typeof window.openModal==='function')window.openModal('depositModal');
- };
- window.renderDepositMethods=function(){
-  const list=document.getElementById('depositMethodChoices');if(!list)return;
-  const items=state.channels.filter(c=>c.enabled).map(c=>({id:c.id,name:c.name,sub:descriptions[c.id]||'PHP payment channel'}));
-  if(state.usdtDepositEnabled)items.push({id:'usdt',name:'USDT',sub:descriptions.usdt});
-  list.innerHTML=items.map(m=>`<button class="choice-row tradax-deposit-choice" onclick="selectDepositMethod('${m.id}')">${logo(m.id)}<span><b>${esc(m.name)}</b><small>${esc(m.sub)}</small></span><span class="arr">→</span></button>`).join('');
- };
- window.selectDepositMethod=function(id){
-  if(id==='usdt'&&!state.usdtDepositEnabled)return;
-  if(id!=='usdt'&&!state.channels.some(c=>c.id===id&&c.enabled))return;
-  selectedDepositMethod=id;window.selectedDepositMethod=id;
-  document.getElementById('depositAmount').value='';
-  document.getElementById('depositLimits').textContent='Minimum deposit: '+(typeof money==='function'?money(state.settings.minDeposit):'')+' · Maximum: '+(typeof money==='function'?money(state.settings.maxDeposit):'');
-  document.getElementById('depositStep1').hidden=true;document.getElementById('depositStep2').hidden=false;document.getElementById('depositStep3').hidden=true;document.getElementById('depositStep4').hidden=true;
-  const panel=document.getElementById('depositChannelPanel');
-  if(id==='usdt'){
-   const nets=(state.networks||[]).filter(n=>n.enabled);
-   if(!nets.length){document.getElementById('depositPaymentDetails').innerHTML='<div class="empty">No USDT networks are enabled.</div>';return;}
-   if(!nets.some(n=>n.id===selectedNetwork))selectedNetwork=nets[0].id;window.selectedNetwork=selectedNetwork;
-   panel.innerHTML='<h3>Choose your network</h3><p>Select the exact network used by your wallet.</p><div class="choice-grid">'+nets.map(n=>`<button class="choice ${n.id===window.selectedNetwork?'active':''}" onclick="selectNetwork('${n.id}')">${esc(n.id)}</button>`).join('')+'</div>';
-   window.renderNetworkDetails();
-  }else{
-   const c=state.channels.find(x=>x.id===id);
-   panel.innerHTML=`<h3>Payment channel</h3><p>Selected payment method: ${esc(c?.name||id)}</p>`;
-   window.renderChannelDetails();
-  }
-  document.getElementById('depositLimits').textContent='Minimum deposit: '+money(state.settings.minDeposit)+' · Maximum per transaction: '+money(state.settings.maxDeposit);
- };
- window.renderChannelDetails=function(){
-  const c=state.channels.find(x=>x.id===window.selectedDepositMethod),el=document.getElementById('depositPaymentDetails');if(!el)return;
-  if(!c){el.innerHTML='<div class="empty">Payment channel not configured.</div>';return;}
-  el.innerHTML=`<h3>${esc(c.name)} payment details</h3>${c.qr?`<img class="upload-preview" src="${esc(c.qr)}" alt="${esc(c.name)} QR code">`:'<div class="notice">QR image has not been uploaded.</div>'}<label class="field">Account name<div class="copy-row"><div class="data-box">${esc(c.accountName||'Not configured')}</div>${c.accountName?`<button class="copy-btn" onclick="copyLiteral('${esc(c.accountName)}')">▢</button>`:''}</div></label><label class="field">Account number<div class="copy-row"><div class="data-box">${esc(c.accountNumber||'Not configured')}</div>${c.accountNumber?`<button class="copy-btn" onclick="copyLiteral('${esc(c.accountNumber)}')">▢</button>`:''}</div></label><div class="notice">${esc(c.note||'Follow the payment instructions, then submit your receipt for verification.')}</div>`;
- };
- window.renderNetworkDetails=function(){
-  const n=(state.networks||[]).find(x=>x.id===selectedNetwork&&x.enabled),el=document.getElementById('depositPaymentDetails');if(!el)return;
-  if(!n){el.innerHTML='<div class="empty">Select an enabled USDT network.</div>';return;}
-  el.innerHTML=`<h3>USDT · ${esc(n.id)}</h3>${n.qr?`<img class="upload-preview" src="${esc(n.qr)}" alt="USDT ${esc(n.id)} QR">`:''}<label class="field">Wallet address<div class="copy-row"><div class="data-box">${esc(n.address||'Wallet address not configured')}</div>${n.address?`<button class="copy-btn" onclick="copyLiteral('${esc(n.address)}')">▢</button>`:''}</div></label><div class="notice">${esc(n.note||'Confirm the network and wallet address before sending. Crypto transfers are irreversible.')}</div>`;
- };
- window.selectNetwork=function(id){
-  if(!(state.networks||[]).some(n=>n.id===id&&n.enabled))return;
-  selectedNetwork=id;window.selectedNetwork=id;document.querySelectorAll('#depositChannelPanel .choice').forEach(b=>b.classList.toggle('active',b.textContent===id));window.renderNetworkDetails();
- };
- const oldContinue=window.depositContinue;
- window.depositContinue=function(){
-  const a=Number(document.getElementById('depositAmount')?.value);
-  if(!Number.isFinite(a)||a<state.settings.minDeposit||a>state.settings.maxDeposit){window.toast?.('Enter an amount within the configured deposit limits.');return;}
-  if(window.selectedDepositMethod==='usdt'){
-   const n=(state.networks||[]).find(x=>x.id===selectedNetwork&&x.enabled);
-   if(!n||!n.address){window.toast?.('The selected USDT network has no wallet address configured.');return;}
-  }else{
-   const c=state.channels.find(x=>x.id===window.selectedDepositMethod&&x.enabled);
-   if(!c||(!c.accountName&&!c.accountNumber&&!c.qr)){window.toast?.('This payment channel is not fully configured by admin.');return;}
-  }
-  window.depositStep(3);
- };
- // Keep global references used by the legacy inline handlers synchronized.
- window.selectedDepositMethod=window.selectedDepositMethod||'gcash';
- window.selectedNetwork=window.selectedNetwork||'BEP20';
- const style=document.createElement('style');
- style.textContent=`
- .tradax-pay-admin-card{border:1px solid #e4eaf0;border-radius:18px;padding:17px;margin:14px 0;background:#fff}
- .tradax-pay-admin-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
- .tradax-pay-logo{width:43px;height:43px;min-width:43px;border-radius:13px;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;letter-spacing:-.5px;color:#17283b;background:#dff7f4;border:1px solid #c5ebe7}
- .tradax-pay-gcash{background:#dff6ff;color:#0075ad}.tradax-pay-maya{background:#e9e2ff;color:#5833a3}.tradax-pay-gotyme{background:#e5f5eb;color:#237a4a}.tradax-pay-qrph{background:#fff2d9;color:#8c5b00}.tradax-pay-manual{background:#edf0f5;color:#526078}.tradax-pay-usdt{background:#e8f5e9;color:#287a45}
- .tradax-pay-admin-title{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.tradax-pay-admin-title strong{font-size:16px;color:#20283a}.tradax-pay-admin-title small{font-size:11px;color:#7c8797}
- .tradax-switch{display:flex;align-items:center;gap:7px;font-size:10px;font-weight:900;color:#748094;white-space:nowrap}.tradax-switch input{position:absolute;opacity:0;width:1px;height:1px}.tradax-switch-track{width:40px;height:23px;border-radius:30px;background:#cbd2dc;position:relative;transition:.2s}.tradax-switch-track:after{content:'';position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0002;transition:.2s}.tradax-switch input:checked+.tradax-switch-track{background:#35bcb6}.tradax-switch input:checked+.tradax-switch-track:after{transform:translateX(17px)}.tradax-switch input:checked~b{color:#208b82}
- .tradax-pay-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 13px}.tradax-pay-fields .field:last-child{grid-column:1/-1}.tradax-pay-fields textarea,.tradax-network-card textarea{min-height:76px}
- .tradax-pay-qr-preview{display:block;max-width:180px;max-height:180px;object-fit:contain;border:1px solid #e4e9ef;border-radius:12px;padding:7px;margin:0 0 13px;background:#fff}.tradax-pay-qr-preview[hidden]{display:none}
- .tradax-network-card{padding:14px;border:1px solid #e8edf1;border-radius:15px;margin-top:12px;background:#f8fafc}.tradax-network-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;color:#273146}.tradax-mini-toggle{font-size:11px;color:#68758a}.tradax-mini-toggle input{accent-color:#2bbab6}
- .tradax-deposit-choice{display:flex!important;align-items:center;gap:13px!important}.tradax-deposit-choice .tradax-pay-logo{width:40px;height:40px;min-width:40px}.tradax-deposit-choice>span:nth-child(2){flex:1;text-align:left;min-width:0}
- @media(max-width:600px){.tradax-pay-fields{grid-template-columns:1fr}.tradax-pay-fields .field:last-child{grid-column:auto}.tradax-pay-admin-card{padding:14px}.tradax-pay-admin-head{gap:9px}.tradax-pay-admin-head .tradax-pay-logo{width:39px;height:39px;min-width:39px}.tradax-switch{gap:5px}.tradax-deposit-choice{padding:14px!important}}
- `;
- document.head.appendChild(style);
-})();
-</script>
-
-
-<script>
-/* TRADAX withdrawal click guard: runs after all existing scripts and captures the
-   dashboard withdrawal action so legacy handlers cannot swallow the click. */
-(function () {
-  function showWithdrawalSetup() {
-    var modal = document.getElementById('withdrawModal');
-    var setup = document.getElementById('withdrawSetup');
-    var request = document.getElementById('withdrawRequest');
-    var form = document.getElementById('withdrawSetupForm');
-    if (!modal || !setup || !request || !form) {
-      alert('Withdrawal window is unavailable: required page elements are missing.');
-      return;
-    }
-
-    setup.hidden = false;
-    request.hidden = true;
-    form.innerHTML = '<div class="empty">Loading your withdrawal setup…</div>';
-    modal.classList.add('open');
-    document.body.style.overflow = 'hidden';
-
-    fetch('/api/withdrawal-setup', {
-      method: 'GET',
-      credentials: 'same-origin',
-      cache: 'no-store',
-      headers: { 'Accept': 'application/json', 'Cache-Control': 'no-cache' }
-    }).then(async function (response) {
-      var data = {};
-      try { data = await response.json(); } catch (_) {}
-      if (!response.ok) throw new Error(data.error || ('HTTP ' + response.status));
-
-      var pinSet = !!data.pinConfigured;
-      var destinations = Array.isArray(data.destinations) ? data.destinations : [];
-      var pinStatus = document.getElementById('pinStatus');
-      var destinationStatus = document.getElementById('destinationStatus');
-      if (pinStatus) pinStatus.textContent = pinSet ? 'Configured' : 'Not configured';
-      if (destinationStatus) destinationStatus.textContent =
-        destinations.length ? destinations.length + ' saved destination(s)' : 'No saved destination';
-
-      form.innerHTML =
-        '<div class="light-card">' +
-          '<h3>Withdrawal security</h3>' +
-          '<p class="muted">Set your withdrawal PIN and save a payout destination before requesting a withdrawal.</p>' +
-          '<div class="inline-actions">' +
-            '<button type="button" class="btn btn-outline" id="tradaxSetupPin">' +
-              (pinSet ? 'Change PIN' : 'Set PIN') +
-            '</button>' +
-            '<button type="button" class="btn btn-outline" id="tradaxSetupDestination">Add payout details</button>' +
-          '</div>' +
-        '</div>';
-
-      document.getElementById('tradaxSetupPin').addEventListener('click', function () {
-        if (typeof window.showWithdrawPin === 'function') window.showWithdrawPin();
-        else form.innerHTML = '<div class="notice danger">PIN setup handler is unavailable. Reload the page and try again.</div>';
-      });
-      document.getElementById('tradaxSetupDestination').addEventListener('click', function () {
-        if (typeof window.showWithdrawDestination === 'function') window.showWithdrawDestination();
-        else form.innerHTML = '<div class="notice danger">Payout details handler is unavailable. Reload the page and try again.</div>';
-      });
-
-      var continueButton = setup.querySelector('button[onclick*="showWithdrawRequest"]');
-      if (continueButton) continueButton.disabled = false;
-    }).catch(function (error) {
-      form.innerHTML =
-        '<div class="notice danger">Could not load withdrawal setup: ' +
-        String(error.message).replace(/[&<>"]/g, function (c) {
-          return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]);
-        }) +
-        '</div><button type="button" class="btn btn-outline btn-block" id="tradaxRetryWithdraw">Try again</button>';
-      document.getElementById('tradaxRetryWithdraw').addEventListener('click', showWithdrawalSetup);
-    });
-  }
-
-  document.addEventListener('click', function (event) {
-    var button = event.target && event.target.closest
-      ? event.target.closest('button[onclick*="openWithdraw"]')
-      : null;
-    if (!button) return;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    showWithdrawalSetup();
-  }, true);
-
-  /* Explicit public entry point for any other dashboard withdrawal links. */
-  window.openWithdraw = showWithdrawalSetup;
-})();
 </script>
 
 </body>

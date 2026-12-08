@@ -1,0 +1,20 @@
+{
+  "name": "tradax-website",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TRADAX website and PostgreSQL backend foundation",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "prestart": "node migrate.js",
+    "db:migrate": "node migrate.js",
+    "check": "node --check server.js && node --check migrate.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
+  }
+}

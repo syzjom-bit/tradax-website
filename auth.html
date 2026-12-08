@@ -57,7 +57,19 @@ async function send(ev,m){
     if(!response.ok) throw new Error('http_'+response.status+'_'+(data.error||'request_failed'));
     msg.style.color='#16734b';
     msg.textContent=isRegister?'Account created. Redirecting…':'Signed in. Redirecting…';
-    setTimeout(()=>location.href='/portal',700);
+    // Confirm the server actually stored the session cookie before leaving.
+    const check=await fetch('/api/auth/me',{
+      method:'GET',
+      credentials:'same-origin',
+      headers:{'Accept':'application/json','Cache-Control':'no-store'}
+    });
+    let session={};
+    try { session=await check.json(); } catch {}
+    if(!check.ok || !session.authenticated || !session.member){
+      throw new Error('session_not_created');
+    }
+    // The original TRADAX dashboard is served at /; /portal is a separate page.
+    setTimeout(()=>location.replace('/'),500);
   } catch(error) {
     const map={
       password_mismatch:'Passwords do not match.',
@@ -66,6 +78,8 @@ async function send(ev,m){
       invalid_email:'Enter a valid email address.',
       invalid_credentials:'Email or password is incorrect.',
       password_length:'Use a password between 12 and 72 characters.',
+      password_must_be_12_to_72_chars:'Use a password between 12 and 72 characters.',
+      session_not_created:'Login was accepted, but the session was not saved. Please try again.',
       too_many_attempts:'Too many attempts. Try again in 15 minutes.',
       database_unavailable:'Database is unavailable. Please try again later.',
       registration_failed:'Server could not complete registration. Check Railway logs.',

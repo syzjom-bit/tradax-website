@@ -704,6 +704,7 @@ These terms are a starting draft only. They must be reviewed by qualified Philip
 <button class="admin-tab" onclick="secureAdminTab('withdrawals',this)">Withdrawals</button>
 <button class="admin-tab" onclick="secureAdminTab('plans',this)">Plans</button>
 <button class="admin-tab" onclick="secureAdminTab('members',this)">Members</button>
+<button class="admin-tab" onclick="secureAdminTab('paymentMethods',this)">Deposit Methods</button>
 <button class="admin-tab" onclick="secureAdminTab('settings',this)">Settings</button>
 </div>
 <div id="secureAdminStatus" class="muted small" role="status">Admin data has not been loaded yet.</div>
@@ -740,6 +741,17 @@ These terms are a starting draft only. They must be reviewed by qualified Philip
 <div class="admin-pane" id="secureAdmin-members">
 <div class="light-card"><div class="section-title"><h3>Registered members</h3><button class="btn btn-outline btn-sm" onclick="loadSecureAdminMembers()">Refresh</button></div><div id="saMemberList" class="table-wrap">Loading…</div></div>
 </div>
+
+<div class="admin-pane" id="secureAdmin-paymentMethods">
+ <div class="light-card">
+  <div class="section-title"><div><h3>Deposit method management</h3><p class="muted small">Configure payment details and choose which methods members can see.</p></div><button class="btn btn-outline btn-sm" onclick="loadSecureAdminPaymentMethods()">Refresh</button></div>
+  <div class="notice info">Switch a method ON only after checking its account details and QR image. OFF methods are hidden from the member Deposit Funds screen. Changes are saved to the database.</div>
+  <div id="saPaymentMethodsEditor"><div class="empty">Loading payment methods…</div></div>
+  <button class="btn btn-primary btn-block" id="saSavePaymentMethods" onclick="saveSecureAdminPaymentMethods()">Save payment methods</button>
+  <p class="muted small">QR images are stored with the payment method in the TRADAX database. Use a clear, current QR image. Do not upload receipts or personal documents here.</p>
+ </div>
+</div>
+
 <div class="admin-pane" id="secureAdmin-settings">
 <div class="light-card referral-setting-card">
   <div class="referral-setting-head"><div class="referral-setting-icon" aria-hidden="true">↗</div><div><h3>Referral reward</h3><p class="muted small">Set the PHP credit for each qualified referral.</p></div></div>
@@ -1523,7 +1535,7 @@ function secureAdminTab(name,button){
  document.querySelectorAll('#admin .admin-pane').forEach(x=>x.classList.remove('active'));
  if(button)button.classList.add('active');
  const pane=document.getElementById('secureAdmin-'+name);if(pane)pane.classList.add('active');
- const loaders={overview:loadSecureAdminOverview,deposits:loadSecureAdminDeposits,withdrawals:loadSecureAdminWithdrawals,plans:loadSecureAdminPlans,members:loadSecureAdminMembers,settings:loadSecureAdminSettings};
+ const loaders={overview:loadSecureAdminOverview,deposits:loadSecureAdminDeposits,withdrawals:loadSecureAdminWithdrawals,plans:loadSecureAdminPlans,members:loadSecureAdminMembers,settings:loadSecureAdminSettings,paymentMethods:loadSecureAdminPaymentMethods};
  if(loaders[name])loaders[name]().catch(e=>saStatus('Could not load '+name+': '+e.message,true));
 }
 async function loadSecureAdmin(){
@@ -1537,6 +1549,7 @@ async function loadSecureAdmin(){
   await loadSecureAdminPlans();
   await loadSecureAdminMembers();
   await loadSecureAdminSettings();
+  await loadSecureAdminPaymentMethods();
   saStatus('Connected to protected TRADAX admin APIs.');
  }catch(e){saStatus('Admin API unavailable or access denied: '+e.message,true)}
 }
@@ -1714,6 +1727,195 @@ async function secureFundReserve(){
       await loadSecureAdminMembers();saStatus('Gifted plan assigned. No member wallet debit was made.');
     }catch(e){saStatus('Gift plan failed: '+e.message,true)}
   };
+})();
+</script>
+
+
+<script id="tradax-payment-method-management">
+(function(){
+ 'use strict';
+ const order=['gcash','maya','gotyme','qrph','manual','usdt'];
+ const names={gcash:'GCash',maya:'Maya',gotyme:'GoTyme Bank',qrph:'QRPh',manual:'Manual Deposit',usdt:'USDT'};
+ const marks={gcash:'G',maya:'M',gotyme:'GT',qrph:'QR',manual:'₱',usdt:'₮'};
+ const descriptions={gcash:'GCash wallet payment',maya:'Maya wallet payment',gotyme:'GoTyme Bank transfer',qrph:'Scan using a supported bank or wallet',manual:'Administrator-provided payment instructions',usdt:'USDT · BEP20 / ERC20 / TRC20'};
+ const defaultNotes={gcash:'Transfer the exact amount, then submit your reference number and receipt.',maya:'Transfer the exact amount, then submit your reference number and receipt.',gotyme:'Use the account details below to complete your transfer.',qrph:'Scan the QR code using a supported banking or wallet app.',manual:'Follow the administrator payment instructions.'};
+ const defaultNetworks=[
+  {id:'BEP20',enabled:false,address:'',qr:'',note:'Send only USDT using BEP20 (BNB Smart Chain).'},
+  {id:'ERC20',enabled:false,address:'',qr:'',note:'Send only USDT using ERC20 (Ethereum).'},
+  {id:'TRC20',enabled:false,address:'',qr:'',note:'Send only USDT using TRC20 (TRON).'}
+ ];
+ let methods=[];
+ let publicLoaded=false;
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const byId=id=>methods.find(x=>x.id===id);
+ async function api(url,opt={}){
+  const r=await fetch(url,{credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json',...(opt.headers||{})},...opt});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.error||('HTTP '+r.status));
+  return d;
+ }
+ function normalize(rows){
+  const map=new Map((rows||[]).map(x=>[x.id,x]));
+  return order.map(id=>{
+   const x=map.get(id)||{};
+   if(id==='usdt')return {id,name:names[id],enabled:!!x.enabled,networks:Array.isArray(x.networks)?x.networks:defaultNetworks.map(n=>({...n}))};
+   return {id,name:names[id],enabled:!!x.enabled,accountName:x.accountName||'',accountNumber:x.accountNumber||'',qr:x.qr||'',note:x.note||defaultNotes[id]};
+  });
+ }
+ function logo(id){return `<span class="tradax-pay-logo tradax-pay-${id}" aria-hidden="true">${marks[id]}</span>`}
+ function renderAdminEditor(){
+  const root=document.getElementById('saPaymentMethodsEditor');if(!root)return;
+  root.innerHTML=methods.map(m=>{
+   const toggle=`<label class="tradax-switch"><input type="checkbox" id="payEnabled_${m.id}" ${m.enabled?'checked':''}><span class="tradax-switch-track"></span><b>${m.enabled?'ON':'OFF'}</b></label>`;
+   if(m.id==='usdt'){
+    return `<article class="tradax-pay-admin-card"><header class="tradax-pay-admin-head">${logo(m.id)}<div class="tradax-pay-admin-title"><strong>${m.name}</strong><small>${descriptions[m.id]}</small></div>${toggle}</header><div class="tradax-networks-editor">${(m.networks||[]).map(n=>`<section class="tradax-network-card"><div class="tradax-network-head"><b>${esc(n.id)}</b><label class="tradax-mini-toggle"><input type="checkbox" id="payNetEnabled_${n.id}" ${n.enabled?'checked':''}> Enable network</label></div><label class="field">Wallet address<input id="payNetAddress_${n.id}" maxlength="180" value="${esc(n.address)}" placeholder="Enter USDT wallet address"></label><label class="field">QR image<input type="file" id="payNetQrFile_${n.id}" accept="image/png,image/jpeg,image/webp"><small class="muted">${n.qr?'QR image uploaded':'No QR uploaded'}</small></label><img class="tradax-pay-qr-preview" id="payNetQrPreview_${n.id}" src="${n.qr||''}" alt="${n.qr?'USDT '+n.id+' QR':''}" ${n.qr?'':'hidden'}><label class="field">Network instructions<textarea id="payNetNote_${n.id}" maxlength="500">${esc(n.note)}</textarea></label></section>`).join('')}</div></article>`;
+   }
+   return `<article class="tradax-pay-admin-card"><header class="tradax-pay-admin-head">${logo(m.id)}<div class="tradax-pay-admin-title"><strong>${m.name}</strong><small>${descriptions[m.id]}</small></div>${toggle}</header><div class="tradax-pay-fields"><label class="field">Account name<input id="payName_${m.id}" maxlength="100" value="${esc(m.accountName)}" placeholder="Account holder name"></label><label class="field">Account number / mobile number<input id="payNumber_${m.id}" maxlength="100" value="${esc(m.accountNumber)}" placeholder="Account or wallet number"></label><label class="field">QR image upload<input type="file" id="payQrFile_${m.id}" accept="image/png,image/jpeg,image/webp"><small class="muted">${m.qr?'QR image uploaded':'No QR uploaded'}</small></label><img class="tradax-pay-qr-preview" id="payQrPreview_${m.id}" src="${m.qr||''}" alt="${m.qr?m.name+' QR':''}" ${m.qr?'':'hidden'}><label class="field">Payment instructions<textarea id="payNote_${m.id}" maxlength="500">${esc(m.note)}</textarea></label></div></article>`;
+  }).join('');
+  order.forEach(id=>{
+   const m=byId(id);if(!m)return;
+   if(id==='usdt'){(m.networks||[]).forEach(n=>{const file=document.getElementById('payNetQrFile_'+n.id);file?.addEventListener('change',()=>previewFile(file,'payNetQrPreview_'+n.id));});}
+   else {const file=document.getElementById('payQrFile_'+id);file?.addEventListener('change',()=>previewFile(file,'payQrPreview_'+id));}
+  });
+ }
+ function previewFile(input,previewId){
+  const f=input.files?.[0];if(!f)return;
+  if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>350000){input.value='';window.toast?.('Choose a PNG, JPG or WEBP QR image under 350 KB.');return;}
+  const reader=new FileReader();reader.onload=()=>{const img=document.getElementById(previewId);if(img){img.src=String(reader.result);img.hidden=false;}};reader.readAsDataURL(f);
+ }
+ async function fileData(inputId,oldValue){
+  const f=document.getElementById(inputId)?.files?.[0];if(!f)return oldValue||'';
+  if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>350000)throw new Error('QR image must be PNG, JPG or WEBP under 350 KB.');
+  return await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=()=>reject(new Error('Could not read QR image.'));r.readAsDataURL(f);});
+ }
+ window.loadSecureAdminPaymentMethods=async function(){
+  try{const d=await api('/api/admin/deposit-methods');methods=normalize(d.methods);renderAdminEditor();}
+  catch(e){const root=document.getElementById('saPaymentMethodsEditor');if(root)root.innerHTML=`<div class="empty">Could not load payment methods: ${esc(e.message)}</div>`;throw e;}
+ };
+ window.saveSecureAdminPaymentMethods=async function(){
+  const btn=document.getElementById('saSavePaymentMethods');if(btn){btn.disabled=true;btn.textContent='Saving…';}
+  try{
+   const payload=[];
+   for(const id of order){
+    const m=byId(id);if(!m)continue;
+    if(id==='usdt'){
+     const networks=[];
+     for(const old of (m.networks||defaultNetworks)){
+      networks.push({id:old.id,enabled:!!document.getElementById('payNetEnabled_'+old.id)?.checked,address:document.getElementById('payNetAddress_'+old.id)?.value.trim()||'',qr:await fileData('payNetQrFile_'+old.id,old.qr),note:document.getElementById('payNetNote_'+old.id)?.value.trim()||''});
+     }
+     payload.push({id,enabled:!!document.getElementById('payEnabled_'+id)?.checked,networks});
+    }else{
+     payload.push({id,enabled:!!document.getElementById('payEnabled_'+id)?.checked,accountName:document.getElementById('payName_'+id)?.value.trim()||'',accountNumber:document.getElementById('payNumber_'+id)?.value.trim()||'',qr:await fileData('payQrFile_'+id,m.qr),note:document.getElementById('payNote_'+id)?.value.trim()||''});
+    }
+   }
+   const d=await api('/api/admin/deposit-methods',{method:'PUT',body:JSON.stringify({methods:payload})});
+   methods=normalize(d.methods);renderAdminEditor();
+   if(typeof window.saStatus==='function')window.saStatus('Deposit methods saved to the database. Member deposit options updated.');
+   else document.getElementById('secureAdminStatus')?.replaceChildren(document.createTextNode('Deposit methods saved to the database.'));
+  }catch(e){if(typeof window.saStatus==='function')window.saStatus('Could not save deposit methods: '+e.message,true);else alert('Could not save deposit methods: '+e.message);}
+  finally{if(btn){btn.disabled=false;btn.textContent='Save payment methods';}}
+ };
+ async function loadPublicMethods(){
+  const d=await api('/api/deposit-methods');
+  const rows=d.methods||[];
+  const oldNetworks=state.networks||[];
+  state.channels=rows.filter(x=>x.id!=='usdt').map(x=>({...x}));
+  const u=rows.find(x=>x.id==='usdt');
+  state.usdtDepositEnabled=!!u?.enabled;
+  state.networks=u?.networks||oldNetworks;
+  publicLoaded=true;
+  return rows;
+ }
+ const originalOpen=window.openDeposit;
+ window.openDeposit=async function(){
+  const choices=document.getElementById('depositMethodChoices');
+  if(choices)choices.innerHTML='<div class="empty">Loading available payment methods…</div>';
+  try{await loadPublicMethods();}
+  catch(e){if(choices)choices.innerHTML='<div class="empty">Payment methods are temporarily unavailable. Please try again later.</div>';window.toast?.('Could not load deposit methods: '+e.message);if(typeof window.openModal==='function')window.openModal('depositModal');return;}
+  if(!state.channels.some(x=>x.enabled)&&!state.usdtDepositEnabled){
+   if(choices)choices.innerHTML='<div class="empty">No deposit methods are currently available. Please contact support.</div>';
+   if(typeof window.depositStep==='function')window.depositStep(1);
+   if(typeof window.openModal==='function')window.openModal('depositModal');
+   return;
+  }
+  const first=state.channels.find(x=>x.enabled);
+  selectedDepositMethod=first?.id||(state.usdtDepositEnabled?'usdt':'');window.selectedDepositMethod=selectedDepositMethod;
+  if(typeof window.depositStep==='function')window.depositStep(1);
+  window.renderDepositMethods();
+  if(typeof window.openModal==='function')window.openModal('depositModal');
+ };
+ window.renderDepositMethods=function(){
+  const list=document.getElementById('depositMethodChoices');if(!list)return;
+  const items=state.channels.filter(c=>c.enabled).map(c=>({id:c.id,name:c.name,sub:descriptions[c.id]||'PHP payment channel'}));
+  if(state.usdtDepositEnabled)items.push({id:'usdt',name:'USDT',sub:descriptions.usdt});
+  list.innerHTML=items.map(m=>`<button class="choice-row tradax-deposit-choice" onclick="selectDepositMethod('${m.id}')">${logo(m.id)}<span><b>${esc(m.name)}</b><small>${esc(m.sub)}</small></span><span class="arr">→</span></button>`).join('');
+ };
+ window.selectDepositMethod=function(id){
+  if(id==='usdt'&&!state.usdtDepositEnabled)return;
+  if(id!=='usdt'&&!state.channels.some(c=>c.id===id&&c.enabled))return;
+  selectedDepositMethod=id;window.selectedDepositMethod=id;
+  document.getElementById('depositAmount').value='';
+  document.getElementById('depositLimits').textContent='Minimum deposit: '+(typeof money==='function'?money(state.settings.minDeposit):'')+' · Maximum: '+(typeof money==='function'?money(state.settings.maxDeposit):'');
+  document.getElementById('depositStep1').hidden=true;document.getElementById('depositStep2').hidden=false;document.getElementById('depositStep3').hidden=true;document.getElementById('depositStep4').hidden=true;
+  const panel=document.getElementById('depositChannelPanel');
+  if(id==='usdt'){
+   const nets=(state.networks||[]).filter(n=>n.enabled);
+   if(!nets.length){document.getElementById('depositPaymentDetails').innerHTML='<div class="empty">No USDT networks are enabled.</div>';return;}
+   if(!nets.some(n=>n.id===selectedNetwork))selectedNetwork=nets[0].id;window.selectedNetwork=selectedNetwork;
+   panel.innerHTML='<h3>Choose your network</h3><p>Select the exact network used by your wallet.</p><div class="choice-grid">'+nets.map(n=>`<button class="choice ${n.id===window.selectedNetwork?'active':''}" onclick="selectNetwork('${n.id}')">${esc(n.id)}</button>`).join('')+'</div>';
+   window.renderNetworkDetails();
+  }else{
+   const c=state.channels.find(x=>x.id===id);
+   panel.innerHTML=`<h3>Payment channel</h3><p>Selected payment method: ${esc(c?.name||id)}</p>`;
+   window.renderChannelDetails();
+  }
+  document.getElementById('depositLimits').textContent='Minimum deposit: '+money(state.settings.minDeposit)+' · Maximum per transaction: '+money(state.settings.maxDeposit);
+ };
+ window.renderChannelDetails=function(){
+  const c=state.channels.find(x=>x.id===window.selectedDepositMethod),el=document.getElementById('depositPaymentDetails');if(!el)return;
+  if(!c){el.innerHTML='<div class="empty">Payment channel not configured.</div>';return;}
+  el.innerHTML=`<h3>${esc(c.name)} payment details</h3>${c.qr?`<img class="upload-preview" src="${esc(c.qr)}" alt="${esc(c.name)} QR code">`:'<div class="notice">QR image has not been uploaded.</div>'}<label class="field">Account name<div class="copy-row"><div class="data-box">${esc(c.accountName||'Not configured')}</div>${c.accountName?`<button class="copy-btn" onclick="copyLiteral('${esc(c.accountName)}')">▢</button>`:''}</div></label><label class="field">Account number<div class="copy-row"><div class="data-box">${esc(c.accountNumber||'Not configured')}</div>${c.accountNumber?`<button class="copy-btn" onclick="copyLiteral('${esc(c.accountNumber)}')">▢</button>`:''}</div></label><div class="notice">${esc(c.note||'Follow the payment instructions, then submit your receipt for verification.')}</div>`;
+ };
+ window.renderNetworkDetails=function(){
+  const n=(state.networks||[]).find(x=>x.id===selectedNetwork&&x.enabled),el=document.getElementById('depositPaymentDetails');if(!el)return;
+  if(!n){el.innerHTML='<div class="empty">Select an enabled USDT network.</div>';return;}
+  el.innerHTML=`<h3>USDT · ${esc(n.id)}</h3>${n.qr?`<img class="upload-preview" src="${esc(n.qr)}" alt="USDT ${esc(n.id)} QR">`:''}<label class="field">Wallet address<div class="copy-row"><div class="data-box">${esc(n.address||'Wallet address not configured')}</div>${n.address?`<button class="copy-btn" onclick="copyLiteral('${esc(n.address)}')">▢</button>`:''}</div></label><div class="notice">${esc(n.note||'Confirm the network and wallet address before sending. Crypto transfers are irreversible.')}</div>`;
+ };
+ window.selectNetwork=function(id){
+  if(!(state.networks||[]).some(n=>n.id===id&&n.enabled))return;
+  selectedNetwork=id;window.selectedNetwork=id;document.querySelectorAll('#depositChannelPanel .choice').forEach(b=>b.classList.toggle('active',b.textContent===id));window.renderNetworkDetails();
+ };
+ const oldContinue=window.depositContinue;
+ window.depositContinue=function(){
+  const a=Number(document.getElementById('depositAmount')?.value);
+  if(!Number.isFinite(a)||a<state.settings.minDeposit||a>state.settings.maxDeposit){window.toast?.('Enter an amount within the configured deposit limits.');return;}
+  if(window.selectedDepositMethod==='usdt'){
+   const n=(state.networks||[]).find(x=>x.id===selectedNetwork&&x.enabled);
+   if(!n||!n.address){window.toast?.('The selected USDT network has no wallet address configured.');return;}
+  }else{
+   const c=state.channels.find(x=>x.id===window.selectedDepositMethod&&x.enabled);
+   if(!c||(!c.accountName&&!c.accountNumber&&!c.qr)){window.toast?.('This payment channel is not fully configured by admin.');return;}
+  }
+  window.depositStep(3);
+ };
+ // Keep global references used by the legacy inline handlers synchronized.
+ window.selectedDepositMethod=window.selectedDepositMethod||'gcash';
+ window.selectedNetwork=window.selectedNetwork||'BEP20';
+ const style=document.createElement('style');
+ style.textContent=`
+ .tradax-pay-admin-card{border:1px solid #e4eaf0;border-radius:18px;padding:17px;margin:14px 0;background:#fff}
+ .tradax-pay-admin-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+ .tradax-pay-logo{width:43px;height:43px;min-width:43px;border-radius:13px;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;letter-spacing:-.5px;color:#17283b;background:#dff7f4;border:1px solid #c5ebe7}
+ .tradax-pay-gcash{background:#dff6ff;color:#0075ad}.tradax-pay-maya{background:#e9e2ff;color:#5833a3}.tradax-pay-gotyme{background:#e5f5eb;color:#237a4a}.tradax-pay-qrph{background:#fff2d9;color:#8c5b00}.tradax-pay-manual{background:#edf0f5;color:#526078}.tradax-pay-usdt{background:#e8f5e9;color:#287a45}
+ .tradax-pay-admin-title{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.tradax-pay-admin-title strong{font-size:16px;color:#20283a}.tradax-pay-admin-title small{font-size:11px;color:#7c8797}
+ .tradax-switch{display:flex;align-items:center;gap:7px;font-size:10px;font-weight:900;color:#748094;white-space:nowrap}.tradax-switch input{position:absolute;opacity:0;width:1px;height:1px}.tradax-switch-track{width:40px;height:23px;border-radius:30px;background:#cbd2dc;position:relative;transition:.2s}.tradax-switch-track:after{content:'';position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0002;transition:.2s}.tradax-switch input:checked+.tradax-switch-track{background:#35bcb6}.tradax-switch input:checked+.tradax-switch-track:after{transform:translateX(17px)}.tradax-switch input:checked~b{color:#208b82}
+ .tradax-pay-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 13px}.tradax-pay-fields .field:last-child{grid-column:1/-1}.tradax-pay-fields textarea,.tradax-network-card textarea{min-height:76px}
+ .tradax-pay-qr-preview{display:block;max-width:180px;max-height:180px;object-fit:contain;border:1px solid #e4e9ef;border-radius:12px;padding:7px;margin:0 0 13px;background:#fff}.tradax-pay-qr-preview[hidden]{display:none}
+ .tradax-network-card{padding:14px;border:1px solid #e8edf1;border-radius:15px;margin-top:12px;background:#f8fafc}.tradax-network-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;color:#273146}.tradax-mini-toggle{font-size:11px;color:#68758a}.tradax-mini-toggle input{accent-color:#2bbab6}
+ .tradax-deposit-choice{display:flex!important;align-items:center;gap:13px!important}.tradax-deposit-choice .tradax-pay-logo{width:40px;height:40px;min-width:40px}.tradax-deposit-choice>span:nth-child(2){flex:1;text-align:left;min-width:0}
+ @media(max-width:600px){.tradax-pay-fields{grid-template-columns:1fr}.tradax-pay-fields .field:last-child{grid-column:auto}.tradax-pay-admin-card{padding:14px}.tradax-pay-admin-head{gap:9px}.tradax-pay-admin-head .tradax-pay-logo{width:39px;height:39px;min-width:39px}.tradax-switch{gap:5px}.tradax-deposit-choice{padding:14px!important}}
+ `;
+ document.head.appendChild(style);
 })();
 </script>
 

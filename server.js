@@ -1,221 +1,44 @@
-
 'use strict';
 const express = require('express');
 const path = require('path');
 const crypto = require('crypto');
+const bcrypt = require('bcryptjs');
 const { Pool } = require('pg');
-
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
 const DATABASE_URL = process.env.DATABASE_URL;
-
 app.disable('x-powered-by');
 app.use(express.json({ limit: '1mb' }));
+app.use((req,res,next)=>{res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');next();});
+let pool=null;
+if(DATABASE_URL){const sslDisabled=String(process.env.DB_SSL||'').toLowerCase()==='false';pool=new Pool({connectionString:DATABASE_URL,ssl:sslDisabled?false:{rejectUnauthorized:false},max:5,idleTimeoutMillis:30000,connectionTimeoutMillis:10000,statement_timeout:10000});pool.on('error',e=>console.error('[db] idle client error:',e.message));}
+function requireDb(_req,res,next){if(!pool)return res.status(503).json({error:'database_unavailable'});next();}
+function readCookie(req,name){const part=(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(name+'='));return part?decodeURIComponent(part.slice(name.length+1)):'';}
+function sha256(v){return crypto.createHash('sha256').update(v).digest('hex');}
+function setSessionCookie(res,token){res.cookie('tradax_session',token,{httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'lax',path:'/',maxAge:7*24*60*60*1000});}
+function clearSessionCookie(res){res.clearCookie('tradax_session',{httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'lax',path:'/'});}
+const attempts=new Map();
+function rateLimitAuth(req,res,next){const ip=req.ip||req.socket.remoteAddress||'unknown';const now=Date.now();let x=attempts.get(ip)||{count:0,start:now};if(now-x.start>15*60*1000)x={count:0,start:now};x.count++;attempts.set(ip,x);if(x.count>30)return res.status(429).json({error:'too_many_attempts',message:'Try again in 15 minutes.'});next();}
+async function createSession(memberId,res){const token=crypto.randomBytes(32).toString('hex');await pool.query('DELETE FROM member_sessions WHERE expires_at<NOW()');await pool.query("INSERT INTO member_sessions(member_id,token_hash,expires_at) VALUES($1,$2,NOW()+INTERVAL '7 days')",[memberId,sha256(token)]);setSessionCookie(res,token);}
+async function optionalIdentity(req,res,next){try{const token=readCookie(req,'tradax_session');if(token){const q=await pool.query(`SELECT m.id,m.email,m.display_name,m.username,m.status FROM member_sessions s JOIN members m ON m.id=s.member_id WHERE s.token_hash=$1 AND s.expires_at>NOW() AND m.status='active'`,[sha256(token)]);if(q.rowCount){req.member=q.rows[0];await pool.query('UPDATE member_sessions SET last_seen_at=NOW() WHERE token_hash=$1',[sha256(token)]);return next();}}next();}catch(e){console.error('[auth] session lookup failed:',e.message);res.status(500).json({error:'authentication_check_failed'});}}
+async function requireMember(req,res,next){optionalIdentity(req,res,()=>{if(!req.member)return res.status(401).json({error:'authentication_required'});next();});}
 
-let pool = null;
-if (DATABASE_URL) {
-  const sslDisabled = String(process.env.DB_SSL || '').toLowerCase() === 'false';
-  pool = new Pool({
-    connectionString: DATABASE_URL,
-    ssl: sslDisabled ? false : { rejectUnauthorized: false },
-    max: 5,
-    idleTimeoutMillis: 30000,
-    connectionTimeoutMillis: 10000,
-    statement_timeout: 10000
-  });
-  pool.on('error', err => console.error('[db] idle client error:', err.message));
-}
+app.get('/api/health',async(_req,res)=>{const base={ok:true,service:'tradax-api',databaseConfigured:Boolean(DATABASE_URL),database:'not-tested'};if(!pool)return res.status(503).json({...base,ok:false,database:'missing DATABASE_URL'});try{await pool.query('SELECT 1');res.json({...base,database:'connected'});}catch(e){console.error('[db] health check failed:',e.message);res.status(503).json({...base,ok:false,database:'connection-failed'});}});
 
-function requireDb(_req, res, next) {
-  if (!pool) return res.status(503).json({ error: 'database_unavailable' });
-  next();
-}
+// Registration: active account with email + bcrypt password. Email verification and password reset are separate launch requirements.
+app.post('/api/auth/register',requireDb,rateLimitAuth,async(req,res)=>{const email=String(req.body.email||'').trim().toLowerCase();const password=String(req.body.password||'');const displayName=String(req.body.displayName||'Member').trim().slice(0,60)||'Member';if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254)return res.status(400).json({error:'invalid_email'});if(password.length<12||password.length>72)return res.status(400).json({error:'password_length',message:'Use a password between 12 and 72 characters.'});try{const hash=await bcrypt.hash(password,12);const client=await pool.connect();let member;try{await client.query('BEGIN');const q=await client.query("INSERT INTO members(email,display_name,status,password_hash) VALUES($1,$2,'active',$3) RETURNING id,email,display_name,username,status",[email,displayName,hash]);member=q.rows[0];await client.query("INSERT INTO wallets(member_id,currency,available,locked) VALUES($1,'PHP',0,0)",[member.id]);await client.query('COMMIT');}catch(e){await client.query('ROLLBACK').catch(()=>{});if(e.code==='23505')return res.status(409).json({error:'email_already_registered'});throw e;}finally{client.release();}await createSession(member.id,res);res.status(201).json({ok:true,member:{id:member.id,email:member.email,displayName:member.display_name,status:member.status}});}catch(e){console.error('[auth] registration failed:',e.message);res.status(500).json({error:'registration_failed'});}});
 
-function cookieSecret() {
-  return process.env.SESSION_SECRET || DATABASE_URL || '';
-}
+app.post('/api/auth/login',requireDb,rateLimitAuth,async(req,res)=>{const email=String(req.body.email||'').trim().toLowerCase();const password=String(req.body.password||'');if(!email||!password)return res.status(400).json({error:'email_and_password_required'});try{const q=await pool.query("SELECT id,email,display_name,status,password_hash FROM members WHERE LOWER(email)=LOWER($1) LIMIT 1",[email]);if(!q.rowCount||q.rows[0].status!=='active'||!q.rows[0].password_hash||!(await bcrypt.compare(password,q.rows[0].password_hash)))return res.status(401).json({error:'invalid_credentials'});const m=q.rows[0];await createSession(m.id,res);res.json({ok:true,member:{id:m.id,email:m.email,displayName:m.display_name,status:m.status}});}catch(e){console.error('[auth] login failed:',e.message);res.status(500).json({error:'login_failed'});}});
+app.get('/api/auth/me',requireDb,optionalIdentity,(req,res)=>{if(!req.member)return res.json({authenticated:false});res.json({authenticated:true,member:{id:req.member.id,email:req.member.email,displayName:req.member.display_name,username:req.member.username,status:req.member.status}});});
+app.post('/api/auth/logout',requireDb,async(req,res)=>{const token=readCookie(req,'tradax_session');if(token)await pool.query('DELETE FROM member_sessions WHERE token_hash=$1',[sha256(token)]).catch(e=>console.error('[auth] logout failed:',e.message));clearSessionCookie(res);res.json({ok:true});});
 
-function signGuestId(id) {
-  return crypto.createHmac('sha256', cookieSecret()).update(String(id)).digest('hex');
-}
-
-function readCookie(req, name) {
-  const raw = req.headers.cookie || '';
-  const part = raw.split(';').map(x => x.trim()).find(x => x.startsWith(name + '='));
-  return part ? decodeURIComponent(part.slice(name.length + 1)) : '';
-}
-
-async function guestMember(req, res) {
-  const token = readCookie(req, 'tradax_guest');
-
-  if (token) {
-    const pieces = token.split('.');
-    if (pieces.length === 2 && /^\d+$/.test(pieces[0])) {
-      const expected = signGuestId(pieces[0]);
-      const a = Buffer.from(pieces[1]);
-      const b = Buffer.from(expected);
-
-      if (a.length === b.length && crypto.timingSafeEqual(a, b)) {
-        const found = await pool.query(
-          'SELECT id FROM members WHERE id=$1 AND status <> $2',
-          [pieces[0], 'closed']
-        );
-        if (found.rowCount) return pieces[0];
-      }
-    }
-  }
-
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
-    const m = await client.query(
-      "INSERT INTO members(display_name,status) VALUES ('TRADAX Guest','pending') RETURNING id"
-    );
-    const id = m.rows[0].id;
-
-    await client.query(
-      "INSERT INTO wallets(member_id,currency,available,locked) VALUES ($1,'PHP',0,0) ON CONFLICT (member_id) DO NOTHING",
-      [id]
-    );
-
-    await client.query('COMMIT');
-
-    const value = String(id) + '.' + signGuestId(id);
-    res.cookie('tradax_guest', value, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/',
-      maxAge: 30 * 24 * 60 * 60 * 1000
-    });
-
-    return String(id);
-  } catch (e) {
-    await client.query('ROLLBACK').catch(() => {});
-    throw e;
-  } finally {
-    client.release();
-  }
-}
-
-app.get('/api/health', async (_req, res) => {
-  const base = {
-    ok: true,
-    service: 'tradax-api',
-    databaseConfigured: Boolean(DATABASE_URL),
-    database: 'not-tested'
-  };
-
-  if (!pool) {
-    return res.status(503).json({
-      ...base,
-      ok: false,
-      database: 'missing DATABASE_URL'
-    });
-  }
-
-  try {
-    await pool.query('SELECT 1');
-    return res.json({ ...base, database: 'connected' });
-  } catch (e) {
-    console.error('[db] health check failed:', e.message);
-    return res.status(503).json({
-      ...base,
-      ok: false,
-      database: 'connection-failed'
-    });
-  }
-});
-
-// Guest wallet endpoints are read-only.
-// No public credit/debit endpoint exists.
-app.get('/api/wallet', requireDb, async (req, res) => {
-  try {
-    const memberId = await guestMember(req, res);
-    const q = await pool.query(
-      `SELECT
-        w.available::text AS available,
-        w.locked::text AS locked,
-        w.currency,
-        (SELECT COUNT(*)::int
-         FROM wallet_ledger l
-         WHERE l.member_id=w.member_id AND l.status='posted') AS "ledgerCount"
-       FROM wallets w WHERE w.member_id=$1`,
-      [memberId]
-    );
-
-    if (!q.rowCount) {
-      return res.status(404).json({ error: 'wallet_not_found' });
-    }
-
-    const w = q.rows[0];
-    return res.json({
-      currency: w.currency,
-      available: Number(w.available),
-      locked: Number(w.locked),
-      ledgerCount: w.ledgerCount,
-      mode: 'guest_read_only'
-    });
-  } catch (e) {
-    console.error('[wallet] read failed:', e.message);
-    return res.status(500).json({ error: 'wallet_read_failed' });
-  }
-});
-
-app.get('/api/wallet/ledger', requireDb, async (req, res) => {
-  try {
-    const memberId = await guestMember(req, res);
-    const raw = Number(req.query.limit || 10);
-    const limit = Number.isInteger(raw) ? Math.min(50, Math.max(1, raw)) : 10;
-
-    const q = await pool.query(
-      `SELECT
-        reference,
-        entry_type AS "entryType",
-        amount::text AS amount,
-        direction,
-        created_at AS "createdAt"
-       FROM wallet_ledger
-       WHERE member_id=$1 AND status='posted'
-       ORDER BY created_at DESC, id DESC
-       LIMIT $2`,
-      [memberId, limit]
-    );
-
-    return res.json({
-      entries: q.rows.map(x => ({ ...x, amount: Number(x.amount) }))
-    });
-  } catch (e) {
-    console.error('[wallet] ledger read failed:', e.message);
-    return res.status(500).json({ error: 'ledger_read_failed' });
-  }
-});
-
-app.get('/api', (_req, res) => {
-  res.json({
-    name: 'TRADAX API',
-    version: '1.1.0',
-    health: '/api/health',
-    wallet: '/api/wallet'
-  });
-});
-
-app.use(express.static(path.join(__dirname), { extensions: ['html'] }));
-app.get('*', (_req, res) => res.sendFile(path.join(__dirname, 'index.html')));
-
-const server = app.listen(PORT, '0.0.0.0', () => {
-  console.log(`[server] TRADAX listening on ${PORT}`);
-  console.log(`[db] DATABASE_URL configured: ${Boolean(DATABASE_URL)}`);
-});
-
-async function shutdown(signal) {
-  console.log(`[server] ${signal} received`);
-  server.close(async () => {
-    if (pool) await pool.end().catch(() => {});
-    process.exit(0);
-  });
-  setTimeout(() => process.exit(1), 10000).unref();
-}
-
-process.on('SIGTERM', () => shutdown('SIGTERM'));
-process.on('SIGINT', () => shutdown('SIGINT'));
+app.get('/api/wallet',requireDb,optionalIdentity,async(req,res)=>{try{if(!req.member)return res.status(401).json({error:'authentication_required'});const q=await pool.query(`SELECT w.available::text AS available,w.locked::text AS locked,w.currency,(SELECT COUNT(*)::int FROM wallet_ledger l WHERE l.member_id=w.member_id AND l.status='posted') AS "ledgerCount" FROM wallets w WHERE w.member_id=$1`,[req.member.id]);if(!q.rowCount)return res.status(404).json({error:'wallet_not_found'});const w=q.rows[0];res.json({currency:w.currency,available:Number(w.available),locked:Number(w.locked),ledgerCount:w.ledgerCount,mode:'authenticated_read_only'});}catch(e){console.error('[wallet] read failed:',e.message);res.status(500).json({error:'wallet_read_failed'});}});
+app.get('/api/wallet/ledger',requireDb,optionalIdentity,async(req,res)=>{try{if(!req.member)return res.status(401).json({error:'authentication_required'});const raw=Number(req.query.limit||10),limit=Number.isInteger(raw)?Math.min(50,Math.max(1,raw)):10;const q=await pool.query(`SELECT reference,entry_type AS "entryType",amount::text AS amount,direction,created_at AS "createdAt" FROM wallet_ledger WHERE member_id=$1 AND status='posted' ORDER BY created_at DESC,id DESC LIMIT $2`,[req.member.id,limit]);res.json({entries:q.rows.map(x=>({...x,amount:Number(x.amount)}))});}catch(e){console.error('[wallet] ledger read failed:',e.message);res.status(500).json({error:'ledger_read_failed'});}});
+app.get('/api',(_req,res)=>res.json({name:'TRADAX API',version:'1.3.1',health:'/api/health',auth:'/api/auth'}));
+// Keep missing API endpoints and parser failures in JSON; never return an HTML fallback to API callers.
+app.use('/api',(req,res)=>res.status(404).json({error:'api_route_not_found',method:req.method,path:req.path}));
+app.use((err,req,res,next)=>{console.error('[http] request failed:',err.message);if(res.headersSent)return next(err);if(req.path.startsWith('/api/'))return res.status(err.status||400).json({error:'invalid_api_request',message:'The API request could not be processed.'});return res.status(500).send('Internal server error');});
+app.use(express.static(path.join(__dirname),{extensions:['html']}));app.get('*',(_req,res)=>res.sendFile(path.join(__dirname,'index.html')));
+const server=app.listen(PORT,'0.0.0.0',()=>{console.log(`[server] TRADAX listening on ${PORT}`);console.log(`[db] DATABASE_URL configured: ${Boolean(DATABASE_URL)}`);});
+async function shutdown(signal){console.log(`[server] ${signal} received`);server.close(async()=>{if(pool)await pool.end().catch(()=>{});process.exit(0);});setTimeout(()=>process.exit(1),10000).unref();}
+process.on('SIGTERM',()=>shutdown('SIGTERM'));process.on('SIGINT',()=>shutdown('SIGINT'));

@@ -51,8 +51,11 @@ async function send(ev,m){
     } finally { clearTimeout(timeout); }
     const raw=await response.text();
     let data={};
-    try { data=raw?JSON.parse(raw):{}; } catch { throw new Error('invalid_server_response'); }
-    if(!response.ok) throw new Error(data.error||'request_failed');
+    try { data=raw?JSON.parse(raw):{}; } catch {
+      const preview=raw.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,140);
+      throw new Error('http_'+response.status+'_non_json'+(preview?' | '+preview:''));
+    }
+    if(!response.ok) throw new Error('http_'+response.status+'_'+(data.error||'request_failed'));
     msg.style.color='#16734b';
     msg.textContent=isRegister?'Account created. Redirecting…':'Signed in. Redirecting…';
     setTimeout(()=>location.href='/',700);
@@ -68,11 +71,13 @@ async function send(ev,m){
       database_unavailable:'Database is unavailable. Please try again later.',
       registration_failed:'Server could not complete registration. Check Railway logs.',
       login_failed:'Server could not complete sign in. Check Railway logs.',
-      invalid_server_response:'Server returned an unexpected response.'
+      invalid_server_response:'Server returned an unexpected response.',
+      registration_failed:'The server could not save the account. Check Railway Deploy logs.',
+      email_already_registered:'This email is already registered. Please sign in.'
     };
     msg.textContent=error.name==='AbortError'
       ? 'The server took too long to respond. Please try again.'
-      : (map[error.message]||'Request failed: '+error.message);
+      : (map[error.message]||('Registration request failed: '+error.message));
   } finally {
     btn.disabled=false;
   }

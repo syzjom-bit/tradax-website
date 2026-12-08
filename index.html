@@ -524,32 +524,51 @@ These terms are a starting draft only. They must be reviewed by qualified Philip
 </section>
 
 <section class="page" id="admin">
-<div class="page-head"><div><h1>Admin Control Center</h1><p>Configure the local prototype</p></div><span class="pill">LOCAL </span></div>
-<div class="notice danger">Admin tools are not protected by server authentication. This browser prototype cannot manage real members or funds. Server-side access controls, tamper-resistant audit logs and verified payment integrations are required before launch.</div>
-<div class="admin-tabs">
-<button class="admin-tab active" onclick="adminTab('overview',this)">Overview</button><button class="admin-tab" onclick="adminTab('payments',this)">Payments</button><button class="admin-tab" onclick="adminTab('withdrawals',this)">Withdraw</button><button class="admin-tab" onclick="adminTab('plansAdmin',this)">Plans</button><button class="admin-tab" onclick="adminTab('referralsAdmin',this)">Referrals</button><button class="admin-tab" onclick="adminTab('requests',this)">Requests</button><button class="admin-tab" onclick="adminTab('content',this)">Content</button><button class="admin-tab" onclick="adminTab('engagement',this)">Engagement</button><button class="admin-tab" onclick="adminTab('members',this)">Members</button><button class="admin-tab" onclick="adminTab('supportInbox',this)">Support Inbox <span id="supportUnreadCount"></span></button>
+<div class="page-head"><div><h1>Admin Control Center</h1><p>Secure server-managed operations</p></div><span class="pill">SERVER VERIFIED</span></div>
+<div class="notice info">Admin data and actions below are loaded from the TRADAX database. Access is checked by the server on every admin API request. Deposit approvals require independent payment verification; marking a withdrawal paid does not send the payout.</div>
+<div class="admin-tabs" role="tablist">
+<button class="admin-tab active" onclick="secureAdminTab('overview',this)">Overview</button>
+<button class="admin-tab" onclick="secureAdminTab('deposits',this)">Deposits</button>
+<button class="admin-tab" onclick="secureAdminTab('withdrawals',this)">Withdrawals</button>
+<button class="admin-tab" onclick="secureAdminTab('plans',this)">Plans</button>
+<button class="admin-tab" onclick="secureAdminTab('members',this)">Members</button>
+<button class="admin-tab" onclick="secureAdminTab('settings',this)">Settings</button>
 </div>
-<div class="admin-pane active" id="pane-overview"><div class="grid-2"><div class="metric"><small>AVAILABLE  FUNDS</small><strong id="adminBalance">₱0.00</strong></div><div class="metric"><small>PENDING REQUESTS</small><strong id="adminPending">0</strong></div></div><div class="light-card"><h3>Legacy wallet adjustment (disabled)</h3><p class="muted small">This browser-only adjustment is disabled. Use approved deposit requests to credit member wallets.</p><label class="field">Amount (PHP)<input type="number" id="demoCredit" min="1" step="0.01" placeholder="1000"></label><button class="btn btn-primary" onclick="demoCredit()">Add funds (disabled)</button><button class="btn btn-outline" onclick="resetDemo()">Reset local preview (disabled)</button></div></div>
-<div class="admin-pane" id="pane-payments"><div class="light-card"><h3>Deposit limits</h3><div class="field-row"><label class="field">Minimum deposit<input type="number" id="minDeposit" min="1"></label><label class="field">Maximum per transaction<input type="number" id="maxDeposit" min="1"></label></div><button class="btn btn-primary btn-block" onclick="savePaymentLimits()">Save limits</button></div><div class="light-card"><h3>Payment channels</h3><p class="muted small">Enable or disable channels and edit public payment instructions. Never place private API keys in this HTML.</p><div id="paymentEditors"></div></div><div class="light-card"><h3>USDT networks</h3><div id="networkEditors"></div></div></div>
-<div class="admin-pane" id="pane-withdrawals"><div class="light-card"><h3>Withdrawal settings</h3><div class="field-row"><label class="field">Minimum withdrawal<input type="number" id="minWithdraw" min="1"></label><label class="field">Maximum withdrawal<input type="number" id="maxWithdraw" min="1"></label></div><label class="field">Withdrawal processing note<textarea id="withdrawNote"></textarea></label><label class="field">Allowed payout methods<input id="payoutMethods" placeholder="GCash, Maya, Bank"></label><button class="btn btn-primary btn-block" onclick="saveWithdrawSettings()">Save withdrawal settings</button></div></div>
-<div class="admin-pane" id="pane-plansAdmin"><div class="light-card"><div class="section-title"><h3>Plan management</h3><span id="planAdminCount">0 plans</span></div><div id="adminPlanList"></div><button class="btn btn-primary btn-block" onclick="newPlan()">+ Add new plan</button></div><div class="light-card"><h3>Edit selected plan</h3><label class="field">Select plan<select id="editPlanSelect" onchange="loadPlanEditor()"></select></label><label class="field">Plan name<input id="editPlanName" maxlength="50"></label><label class="field">Description<textarea id="editPlanDesc" maxlength="240"></textarea></label><div class="field-row"><label class="field">Display rate (%)<input type="number" id="editPlanRate" min="0" max="1000" step=".1"></label><label class="field">Term (days)<input type="number" id="editPlanTerm" min="1" max="3650"></label></div><label class="field">Status<select id="editPlanStatus"><option>Active</option><option>Inactive</option></select></label><label class="field">Plan type<select id="editPlanPromo" onchange="$('promoPlanFields').hidden=this.value!=='true'"><option value="false">Regular plan</option><option value="true">Limited-time promotion</option></select></label><div id="promoPlanFields"><div class="field-row"><label class="field">Maximum slots<input type="number" id="editPlanMaxSlots" min="1" step="1"></label><label class="field">Claimed count<input type="number" id="editPlanClaimed" min="0" step="1"></label></div><div class="field-row"><label class="field">Starts at<input type="datetime-local" id="editPlanStarts"></label><label class="field">Closes at<input type="datetime-local" id="editPlanEnds"></label></div><div class="notice">Capacity is enforced by the server using recorded plan positions.</div></div><div class="inline-actions"><button class="btn btn-primary" onclick="savePlan()">Save plan</button><button class="btn btn-danger" onclick="removePlan()">Remove plan</button></div><div class="notice">Rates are display examples only, not promised returns. This prototype does not accept real investments.</div></div><div class="light-card"><h3>Trade settings</h3><label class="field">Minimum trade amount<input type="number" id="minTrade" min="1"></label><button class="btn btn-primary" onclick="saveTradeSettings()">Save trade settings</button></div></div>
-<div class="admin-pane" id="pane-referralsAdmin"><div class="light-card"><h3>Referral reward settings</h3><div class="field-row"><label class="field">Level 1 (%)<input type="number" id="ref1" min="0" max="100" step=".1"></label><label class="field">Level 2 (%)<input type="number" id="ref2" min="0" max="100" step=".1"></label><label class="field">Level 3 (%)<input type="number" id="ref3" min="0" max="100" step=".1"></label><label class="field">Level 4 (%)<input type="number" id="ref4" min="0" max="100" step=".1"></label><label class="field">Level 5 (%)<input type="number" id="ref5" min="0" max="100" step=".1"></label></div><button class="btn btn-primary btn-block" onclick="saveReferralSettings()">Save referral settings</button><div class="notice">Referral rates are configuration placeholders. No commission is earned or paid in this front-end demo.</div></div></div>
-<div class="admin-pane" id="pane-requests"><div class="light-card"><h3>Pending deposit requests</h3><div id="adminDeposits" class="empty">No pending deposits.</div></div><div class="light-card"><h3>Pending withdrawal requests</h3><div id="adminWithdrawals" class="empty">No pending withdrawals.</div></div></div>
-<div class="admin-pane" id="pane-content"><div class="light-card"><h3>Training and support content</h3><label class="field">Zoom/session URL<input id="contentZoom" type="url" placeholder="https://..."></label><label class="field">Training topics<textarea id="contentTopics"></textarea></label><label class="field">Support contact<textarea id="contentSupport"></textarea></label><label class="field">FAQs<textarea id="contentFaq" placeholder="One question per line"></textarea></label><label class="field">Privacy Notice<textarea id="contentPrivacy" rows="8"></textarea></label><label class="field">Terms / risk disclosure<textarea id="contentTerms" rows="8"></textarea></label><button class="btn btn-primary btn-block" onclick="saveContent()">Save content</button></div></div>
-<div class="admin-pane" id="pane-engagement">
-  <div class="light-card"><h3>Campaign and promotion banner</h3><p class="muted small">Use genuine campaign details and a real end date. No fake member counts, fake deposits, false scarcity or guaranteed-profit claims.</p>
-    <label class="field">Enable campaign banner<select id="campaignEnabled"><option value="false">Disabled</option><option value="true">Enabled</option></select></label>
-    <label class="field">Campaign title<input id="campaignTitleAdmin" maxlength="70" placeholder="Member information campaign"></label>
-    <label class="field">Campaign message<textarea id="campaignMessageAdmin" maxlength="240" placeholder="Describe the offer, eligibility and conditions clearly."></textarea></label>
-    <label class="field">Actual campaign deadline<input id="campaignEndAdmin" type="datetime-local"></label>
-    <label class="field">Campaign terms / note<input id="campaignFootAdmin" maxlength="160" placeholder="Eligibility and full terms apply."></label>
-    <button class="btn btn-primary btn-block" onclick="saveEngagement()">Save campaign</button>
-  </div>
-  
-  <div class="light-card"><h3>Admin activity log</h3><p class="muted small">Local browser audit trail for prototype configuration changes only. Production audit logs must be server-side and tamper-resistant.</p><div id="adminAuditLog" class="empty">No admin changes recorded.</div></div>
+<div id="secureAdminStatus" class="muted small" role="status">Admin data has not been loaded yet.</div>
+<div class="admin-pane active" id="secureAdmin-overview">
+<div class="grid-2">
+<div class="metric"><small>TOTAL MEMBERS</small><strong id="saMembers">—</strong></div>
+<div class="metric"><small>PENDING DEPOSITS</small><strong id="saPendingDeposits">—</strong></div>
+<div class="metric"><small>PENDING WITHDRAWALS</small><strong id="saPendingWithdrawals">—</strong></div>
+<div class="metric"><small>ACTIVE POSITIONS</small><strong id="saPositions">—</strong></div>
+<div class="metric"><small>RECORDED PLATFORM RESERVE</small><strong id="saReserve">—</strong></div>
 </div>
-<div class="admin-pane" id="pane-supportInbox"><div class="light-card"><h3>Member Support Inbox</h3><p class="muted small">Conversations submitted in this browser preview appear here. A shared inbox across members/devices requires a connected backend.</p><div id="supportInboxList" class="support-inbox-list"></div></div><div class="light-card"><h3>Selected conversation</h3><div id="supportAdminThread" class="empty">Select a conversation to view messages.</div><label class="field">Admin reply<textarea id="supportAdminReply" maxlength="1000" placeholder="Write a response..."></textarea></label><button class="btn btn-primary btn-block" onclick="sendAdminSupportReply()">Send reply</button></div></div>
-<div class="admin-pane" id="pane-members"><div class="light-card"><h3>Member management</h3><p class="muted">Member directory, account status controls and server-side member search will become available after registration, sign-in and the shared database are implemented. This browser-only prototype cannot see or manage other members.</p><span class="pill">BACKEND REQUIRED</span></div></div>
+<div class="light-card"><div class="section-title"><h3>Record verified reserve funding</h3></div>
+<p class="muted small">Record only funds already received and independently verified outside TRADAX. This form updates the internal reserve ledger; it does not verify a bank or wallet balance.</p>
+<div class="field-row"><label class="field">Amount (PHP)<input id="saReserveAmount" type="number" min="0.01" step="0.01"></label><label class="field">External reference<input id="saReserveReference" maxlength="120"></label></div>
+<button class="btn btn-primary" onclick="secureFundReserve()">Record reserve funding</button></div>
+</div>
+<div class="admin-pane" id="secureAdmin-deposits">
+<div class="light-card"><div class="section-title"><h3>Deposit requests</h3><button class="btn btn-outline btn-sm" onclick="loadSecureAdminDeposits()">Refresh</button></div><div id="saDepositList" class="table-wrap">Loading…</div></div>
+</div>
+<div class="admin-pane" id="secureAdmin-withdrawals">
+<div class="light-card"><div class="section-title"><h3>Withdrawal requests</h3><button class="btn btn-outline btn-sm" onclick="loadSecureAdminWithdrawals()">Refresh</button></div><div id="saWithdrawalList" class="table-wrap">Loading…</div></div>
+</div>
+<div class="admin-pane" id="secureAdmin-plans">
+<div class="light-card"><div class="section-title"><h3>Database trading plans</h3><button class="btn btn-outline btn-sm" onclick="loadSecureAdminPlans()">Refresh</button></div><div id="saPlanList" class="table-wrap">Loading…</div></div>
+<div class="light-card"><h3>Add a plan</h3><div class="field-row"><label class="field">Plan code<input id="saPlanCode" maxlength="30" placeholder="PLAN01"></label><label class="field">Plan name<input id="saPlanName" maxlength="80"></label></div>
+<label class="field">Description<textarea id="saPlanDescription" maxlength="500"></textarea></label>
+<div class="field-row"><label class="field">Display rate (%)<input id="saPlanRate" type="number" min="0" max="100" step="0.01"></label><label class="field">Term (days)<input id="saPlanDays" type="number" min="1" max="3650" step="1"></label></div>
+<div class="field-row"><label class="field">Minimum amount (PHP)<input id="saPlanMin" type="number" min="0" step="0.01"></label><label class="field">Maximum amount (PHP)<input id="saPlanMax" type="number" min="0" step="0.01"></label></div>
+<label class="field"><span><input id="saPlanEnabled" type="checkbox"> Enable plan for members</span></label>
+<button class="btn btn-primary btn-block" onclick="secureCreatePlan()">Create plan</button></div>
+</div>
+<div class="admin-pane" id="secureAdmin-members">
+<div class="light-card"><div class="section-title"><h3>Registered members</h3><button class="btn btn-outline btn-sm" onclick="loadSecureAdminMembers()">Refresh</button></div><div id="saMemberList" class="table-wrap">Loading…</div></div>
+</div>
+<div class="admin-pane" id="secureAdmin-settings">
+<div class="light-card"><h3>Referral reward setting</h3><p class="muted small">Reward is credited only through the backend qualification workflow. Set to zero to disable referral credits.</p><label class="field">Reward per qualified referral (PHP)<input id="saReferralReward" type="number" min="0" max="100000" step="0.01"></label><button class="btn btn-primary" onclick="secureSaveReferralReward()">Save referral reward</button></div>
+</div>
 </section>
 </main>
 <div class="footer-note">TRADAX • Member registration, sign-in, sign-out and account identity are connected to the server. Wallet display is read-only. Deposits, withdrawals, trading, referrals and admin management are not enabled for real transactions yet. Privacy Notice and Terms are drafts requiring legal review.</div>
@@ -652,7 +671,7 @@ normalizePlans();
 const $=id=>document.getElementById(id);
 const DISPLAY_USD_RATE=63;
 const money=n=>state.displayCurrency==="USD"?"$"+(Number(n||0)/DISPLAY_USD_RATE).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):"₱"+Number(n||0).toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2});
-function setDisplayCurrency(currency){state.displayCurrency=currency==="USD"?"USD":"PHP";localStorage.setItem(STORE_KEY,JSON.stringify(state));$("currencyPHP").classList.toggle("active",state.displayCurrency==="PHP");$("currencyUSD").classList.toggle("active",state.displayCurrency==="USD");renderAll();if($("admin").classList.contains("active"))renderAdmin();toast("Display currency set to "+state.displayCurrency+". PHP remains your account currency.");}
+function setDisplayCurrency(currency){state.displayCurrency=currency==="USD"?"USD":"PHP";localStorage.setItem(STORE_KEY,JSON.stringify(state));$("currencyPHP").classList.toggle("active",state.displayCurrency==="PHP");$("currencyUSD").classList.toggle("active",state.displayCurrency==="USD");renderAll();if($("admin")&&$("admin").classList.contains("active"))loadSecureAdmin();toast("Display currency set to "+state.displayCurrency+". PHP remains your account currency.");}
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function save(){localStorage.setItem(STORE_KEY,JSON.stringify(state));renderAll()}
 function normalizePlans(){state.plans=(state.plans||[]).map(p=>({...p,promotional:!!p.promotional,maxSlots:Number(p.maxSlots||0),claimed:Number(p.claimed||0),startsAt:p.startsAt||"",endsAt:p.endsAt||""}));}
@@ -744,7 +763,7 @@ function saveEngagement(){
  state.engagement={...state.engagement,campaignEnabled:enabled,campaignTitle:title||"Member information",campaignMessage:message,campaignEndAt:String(endAt||""),campaignFoot:$("campaignFootAdmin").value.trim()||"Eligibility and full terms apply.",announcementEnabled:false};
  auditEvent("Updated campaign and announcement settings");save();renderEngagement();renderAuditLog();toast("Campaign and announcement settings saved in this browser.");
 }
-function go(id){if(id==="admin"&&(!window.TRADAX_USER||window.TRADAX_USER.role!=="admin")){toast("Admin access is restricted.");return}document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));const page=$(id);if(page)page.classList.add("active");window.scrollTo({top:0,behavior:"smooth"});toggleMenu(false);if(id==="admin")renderAdmin();if(id==="myTrade")renderTradeHistory();if(id==="planDetailPage")renderPlanDetail()}
+function go(id){if(id==="admin"&&(!window.TRADAX_USER||window.TRADAX_USER.role!=="admin")){toast("Admin access is restricted.");return}document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));const page=$(id);if(page)page.classList.add("active");window.scrollTo({top:0,behavior:"smooth"});toggleMenu(false);if(id==="admin")loadSecureAdmin();if(id==="myTrade")renderTradeHistory();if(id==="planDetailPage")renderPlanDetail()}
 function menuGo(id){go(id)}
 function toggleMenu(force){const o=$("menuOverlay"),open=typeof force==="boolean"?force:!o.classList.contains("open");o.classList.toggle("open",open);$("menuFab").setAttribute("aria-expanded",String(open));$("menuFab").style.visibility=open?"hidden":"visible";document.body.style.overflow=open?"hidden":""}
 function menuBackdrop(e){if(e.target.id==="menuOverlay")toggleMenu(false)}
@@ -890,18 +909,23 @@ The final operator must specify the applicable governing law, dispute-resolution
 12. FINALIZATION BEFORE LAUNCH
 These terms are a starting draft only. They must be reviewed by qualified Philippine counsel and aligned with the actual TRADAX business model, products, licenses or authorizations, payment arrangements, refund policy and consumer-protection obligations before the website accepts real users or funds.`;
 function renderContent(){
- $("trainingZoom").textContent=state.content.zoom||"Meeting link will be announced by the administrator.";
- $("trainingTopics").textContent=state.content.topics||"No sessions have been published.";
- $("supportContact").textContent=state.content.support||"Use the TRADAX Support Chat for assistance.";
+ const setText=(id,value)=>{const el=$(id);if(el)el.textContent=value;};
+ setText("trainingZoom",state.content.zoom||"Meeting link will be announced by the administrator.");
+ setText("trainingTopics",state.content.topics||"No sessions have been published.");
+ // supportContact is not present in every TRADAX dashboard build.
+ setText("supportContact",state.content.support||"Use the TRADAX Support Chat for assistance.");
  const privacy=(state.content.privacy||"").trim()||BUILTIN_PRIVACY;
  const terms=(state.content.terms||"").trim()||BUILTIN_TERMS;
- $("termsText").textContent=terms;
- $("privacyText").textContent=privacy;
- const savedFaq=(state.content.faq||"").trim();
- if(savedFaq){
-   $("faqList").innerHTML=savedFaq.split("\n").filter(Boolean).map(line=>`<p>• ${esc(line)}</p>`).join("");
- }else{
-   $("faqList").innerHTML=BUILTIN_FAQ.map(([q,a])=>`<details class="faq-entry"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("");
+ setText("termsText",terms);
+ setText("privacyText",privacy);
+ const faq=$("faqList");
+ if(faq){
+   const savedFaq=(state.content.faq||"").trim();
+   if(savedFaq){
+     faq.innerHTML=savedFaq.split("\\n").filter(Boolean).map(line=>`<p>• ${esc(line)}</p>`).join("");
+   }else{
+     faq.innerHTML=BUILTIN_FAQ.map(([q,a])=>`<details class="faq-entry"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("");
+   }
  }
  renderMemberSupportChat();
 }
@@ -986,11 +1010,11 @@ function saveTradeSettings(){const n=Number($("minTrade").value);if(n<=0){toast(
 function saveReferralSettings(){const rates=[1,2,3,4,5].map(i=>Number($("ref"+i).value));if(rates.some(x=>!Number.isFinite(x)||x<0||x>100)){toast("Referral rates must be between 0 and 100.");return}state.referralRates=rates;auditEvent("Updated referral display settings");save();toast("Referral display rates saved locally.")}
 function saveContent(){state.content.zoom=$("contentZoom").value.trim();state.content.topics=$("contentTopics").value.trim();state.content.support=$("contentSupport").value.trim();state.content.faq=$("contentFaq").value;state.content.privacy=$("contentPrivacy").value.trim();state.content.terms=$("contentTerms").value.trim();auditEvent("Updated training, support and policy content");save();renderContent();toast("Website content saved locally.")}
 function demoCredit(){const n=Number($("demoCredit").value);if(!Number.isFinite(n)||n<=0){toast("Enter a positive demo amount.");return}state.balance+=n;state.transactions.unshift({id:"-"+Date.now(),type:"Admin demo credit",amount:n,status:"Completed",createdAt:Date.now()});$("demoCredit").value="";auditEvent("Added account balance credit");save();toast("Demo funds added. No real funds were transferred.")}
-function resetDemo(){if(!confirm("Reset all TRADAX prototype data in this browser?"))return;localStorage.removeItem(STORE_KEY);state=clone(defaults);save();renderAdmin();toast("Prototype data reset.")}
+function resetDemo(){if(!confirm("Reset all TRADAX prototype data in this browser?"))return;localStorage.removeItem(STORE_KEY);state=clone(defaults);save();loadSecureAdmin();toast("Prototype data reset.")}
 function renderRequests(){const d=state.deposits.filter(x=>x.status==="Pending Review"),w=state.withdrawals.filter(x=>x.status==="Pending Review");$("adminDeposits").innerHTML=d.length?`<div class="table-wrap"><table class="data-table"><thead><tr><th>ID</th><th>AMOUNT</th><th>METHOD</th><th>PROOF</th><th>ACTION</th></tr></thead><tbody>${d.map(x=>`<tr><td>${esc(x.id)}</td><td>${money(x.amount)}</td><td>${esc(x.method)}</td><td>${esc(x.receiptName)}</td><td><button class="btn btn-primary btn-sm" onclick="reviewDeposit('${esc(x.id)}','Approved')">Approve</button> <button class="btn btn-danger btn-sm" onclick="reviewDeposit('${esc(x.id)}','Rejected')">Reject</button></td></tr>`).join("")}</tbody></table></div>`:"<div class='empty'>No pending deposits.</div>";$("adminWithdrawals").innerHTML=w.length?`<div class="table-wrap"><table class="data-table"><thead><tr><th>ID</th><th>AMOUNT</th><th>DESTINATION</th><th>ACTION</th></tr></thead><tbody>${w.map(x=>`<tr><td>${esc(x.id)}</td><td>${money(x.amount)}</td><td>${esc(x.destination)}</td><td><button class="btn btn-primary btn-sm" onclick="reviewWithdrawal('${esc(x.id)}','Approved')">Approve</button> <button class="btn btn-danger btn-sm" onclick="reviewWithdrawal('${esc(x.id)}','Rejected')">Reject</button></td></tr>`).join("")}</tbody></table></div>`:"<div class='empty'>No pending withdrawals.</div>"}
-function reviewDeposit(id,status){const d=state.deposits.find(x=>x.id===id);if(!d||d.status!=="Pending Review")return;d.status=status;if(status==="Approved"){state.balance+=d.amount;const tx=state.transactions.find(t=>t.id===id);if(tx)tx.status="Approved"}else{const tx=state.transactions.find(t=>t.id===id);if(tx)tx.status="Rejected"}auditEvent("Reviewed a deposit request");save();renderAdmin();toast("Deposit marked "+status.toLowerCase()+" in server-backed.")}
-function reviewWithdrawal(id,status){const w=state.withdrawals.find(x=>x.id===id);if(!w||w.status!=="Pending Review")return;w.status=status;if(status==="Rejected"){state.balance+=w.amount}const tx=state.transactions.find(t=>t.id===id);if(tx)tx.status=status;auditEvent("Reviewed a withdrawal request");save();renderAdmin();toast("Withdrawal marked "+status.toLowerCase()+" in server-backed.")}
-function renderAll(){processMaturities();if($("currencyPHP")){$("currencyPHP").classList.toggle("active",state.displayCurrency!=="USD");$("currencyUSD").classList.toggle("active",state.displayCurrency==="USD")}$("memberName").textContent=state.profile.name;$("memberHandle").textContent=state.profile.username;$("profileName").value=state.profile.name;$("profileUsername").value=state.profile.username;renderPlans();renderWallet();renderTransactions();renderReferrals();renderTradeHistory();renderContent();if($("planDetailPage").classList.contains("active"))renderPlanDetail();if($("admin").classList.contains("active"))renderAdmin();renderEngagement();renderHomeActivity();renderFloatingActivity();renderPortfolio();renderSecurity()}
+function reviewDeposit(id,status){const d=state.deposits.find(x=>x.id===id);if(!d||d.status!=="Pending Review")return;d.status=status;if(status==="Approved"){state.balance+=d.amount;const tx=state.transactions.find(t=>t.id===id);if(tx)tx.status="Approved"}else{const tx=state.transactions.find(t=>t.id===id);if(tx)tx.status="Rejected"}auditEvent("Reviewed a deposit request");save();loadSecureAdmin();toast("Deposit marked "+status.toLowerCase()+" in server-backed.")}
+function reviewWithdrawal(id,status){const w=state.withdrawals.find(x=>x.id===id);if(!w||w.status!=="Pending Review")return;w.status=status;if(status==="Rejected"){state.balance+=w.amount}const tx=state.transactions.find(t=>t.id===id);if(tx)tx.status=status;auditEvent("Reviewed a withdrawal request");save();loadSecureAdmin();toast("Withdrawal marked "+status.toLowerCase()+" in server-backed.")}
+function renderAll(){processMaturities();if($("currencyPHP")){$("currencyPHP").classList.toggle("active",state.displayCurrency!=="USD");$("currencyUSD").classList.toggle("active",state.displayCurrency==="USD")}$("memberName").textContent=state.profile.name;$("memberHandle").textContent=state.profile.username;$("profileName").value=state.profile.name;$("profileUsername").value=state.profile.username;renderPlans();renderWallet();renderTransactions();renderReferrals();renderTradeHistory();renderContent();if($("planDetailPage").classList.contains("active"))renderPlanDetail();if($("admin").classList.contains("active"))loadSecureAdmin();renderEngagement();renderHomeActivity();renderFloatingActivity();renderPortfolio();renderSecurity()}
 
 // TRADAX server wallet integration (read-only until member authentication and payment review are deployed).
 async function refreshServerWallet(){
@@ -1010,7 +1034,7 @@ async function refreshServerWallet(){
  }catch(e){status.textContent="NOT CONNECTED";note.textContent="Server wallet could not be loaded. The server-backed wallet below is not the database wallet.";rows.textContent="Server ledger unavailable.";console.warn("TRADAX server wallet:",e.message)}
 }
 
-function init(){try{renderContent()}catch(e){console.error("Help Center render error",e)}try{renderFloatingActivity()}catch(e){console.error("Activity feed render error",e)}renderAll();renderAdmin();renderEngagement();renderAuditLog();renderSupportInbox();setInterval(()=>{updateCampaignTimer();updatePromoCountdowns()},1000);const inviteUrl="https://tradax.example/invite/"+encodeURIComponent(state.profile.username.replace(/^@/,"").toUpperCase()||"01");$("inviteLink").textContent=inviteUrl;$("inviteCode").textContent=(state.profile.username.replace(/^@/,"").toUpperCase()||"01").slice(0,12);setInterval(()=>{const before=state.trades.filter(t=>t.status==="Active").length;processMaturities();const after=state.trades.filter(t=>t.status==="Active").length;if(before!==after)renderAll()},30000)}
+function init(){try{renderContent()}catch(e){console.error("Help Center render error",e)}try{renderFloatingActivity()}catch(e){console.error("Activity feed render error",e)}renderAll();renderEngagement();setInterval(()=>{updateCampaignTimer();updatePromoCountdowns()},1000);const inviteUrl="https://tradax.example/invite/"+encodeURIComponent(state.profile.username.replace(/^@/,"").toUpperCase()||"01");$("inviteLink").textContent=inviteUrl;$("inviteCode").textContent=(state.profile.username.replace(/^@/,"").toUpperCase()||"01").slice(0,12);setInterval(()=>{const before=state.trades.filter(t=>t.status==="Active").length;processMaturities();const after=state.trades.filter(t=>t.status==="Active").length;if(before!==after)renderAll()},30000)}
 window.TRADAX_USER=null;
 async function tradaxSignOut(){
   try{await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin',headers:{'Accept':'application/json'}});}catch(e){console.warn('Sign out request:',e.message)}
@@ -1281,5 +1305,102 @@ window.openTradeDesk=function(){const p=(state.plans||[]).find(x=>x.status==='Ac
  const claimed=document.getElementById('editPlanClaimed');if(claimed)claimed.closest('label')?.setAttribute('hidden','');
 });
 </script>
+
+<script>
+/* Secure TRADAX admin UI: all displayed records/actions come from protected server endpoints. */
+const secureAdminState={plans:[]};
+const saMoney=v=>'₱'+Number(v||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
+const saEsc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function saApi(url,options={}){
+ const response=await fetch(url,{credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json','Content-Type':'application/json',...(options.headers||{})},...options});
+ let data={};try{data=await response.json()}catch{}
+ if(!response.ok)throw new Error(data.error||('HTTP '+response.status));
+ return data;
+}
+function saStatus(message,isError=false){const el=document.getElementById('secureAdminStatus');if(el){el.textContent=message;el.style.color=isError?'#c65362':''}}
+function secureAdminTab(name,button){
+ document.querySelectorAll('#admin .admin-tab').forEach(x=>x.classList.remove('active'));
+ document.querySelectorAll('#admin .admin-pane').forEach(x=>x.classList.remove('active'));
+ if(button)button.classList.add('active');
+ const pane=document.getElementById('secureAdmin-'+name);if(pane)pane.classList.add('active');
+ const loaders={overview:loadSecureAdminOverview,deposits:loadSecureAdminDeposits,withdrawals:loadSecureAdminWithdrawals,plans:loadSecureAdminPlans,members:loadSecureAdminMembers,settings:loadSecureAdminSettings};
+ if(loaders[name])loaders[name]().catch(e=>saStatus('Could not load '+name+': '+e.message,true));
+}
+async function loadSecureAdmin(){
+ if(!window.TRADAX_USER||window.TRADAX_USER.role!=='admin'){saStatus('Access denied. This account is not an administrator.',true);return}
+ saStatus('Verifying administrator access…');
+ try{
+  await saApi('/api/admin/overview');
+  await loadSecureAdminOverview();
+  await loadSecureAdminDeposits();
+  await loadSecureAdminWithdrawals();
+  await loadSecureAdminPlans();
+  await loadSecureAdminMembers();
+  await loadSecureAdminSettings();
+  saStatus('Connected to protected TRADAX admin APIs.');
+ }catch(e){saStatus('Admin API unavailable or access denied: '+e.message,true)}
+}
+async function loadSecureAdminOverview(){
+ const d=await saApi('/api/admin/overview');
+ document.getElementById('saMembers').textContent=d.members??'0';
+ document.getElementById('saPendingDeposits').textContent=d.pendingDeposits?.count??'0';
+ document.getElementById('saPendingWithdrawals').textContent=d.pendingWithdrawals?.count??'0';
+ document.getElementById('saPositions').textContent=d.activePositions??'0';
+ document.getElementById('saReserve').textContent=saMoney(d.reserve);
+}
+async function loadSecureAdminDeposits(){
+ const d=await saApi('/api/admin/deposits'),el=document.getElementById('saDepositList'),rows=d.requests||[];
+ el.innerHTML=rows.length?'<table class="data-table"><thead><tr><th>ID / MEMBER</th><th>AMOUNT</th><th>METHOD / REFERENCE</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody>'+rows.map(x=>`<tr><td>#${saEsc(x.id)}<br>${saEsc(x.display_name)}<br><small>${saEsc(x.email)}</small></td><td>${saMoney(x.amount)}</td><td>${saEsc(x.method)}<br><small>${saEsc(x.payment_reference||'—')}</small></td><td>${saEsc(x.status)}</td><td>${x.status==='pending'?`<button class="btn btn-primary btn-sm" onclick="secureReviewDeposit(${Number(x.id)},'approved')">Approve</button> <button class="btn btn-danger btn-sm" onclick="secureReviewDeposit(${Number(x.id)},'rejected')">Reject</button>`:'—'}</td></tr>`).join('')+'</tbody></table>':'<div class="empty">No deposit requests found in the database.</div>';
+}
+async function secureReviewDeposit(id,decision){
+ if(decision==='approved'&&!confirm('Confirm that the payment was independently received and verified before approving this deposit?'))return;
+ if(decision==='rejected'&&!confirm('Reject this deposit request?'))return;
+ try{await saApi('/api/admin/deposits/'+id+'/review',{method:'POST',body:JSON.stringify({decision})});await loadSecureAdminDeposits();await loadSecureAdminOverview();saStatus('Deposit request #'+id+' '+decision+'.')}catch(e){saStatus('Deposit review failed: '+e.message,true)}
+}
+async function loadSecureAdminWithdrawals(){
+ const d=await saApi('/api/admin/withdrawals'),el=document.getElementById('saWithdrawalList'),rows=d.requests||[];
+ el.innerHTML=rows.length?'<table class="data-table"><thead><tr><th>ID / MEMBER</th><th>AMOUNT</th><th>PAYOUT METHOD</th><th>PAYOUT DETAILS</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody>'+rows.map(x=>`<tr><td>#${saEsc(x.id)}<br>${saEsc(x.display_name)}<br><small>${saEsc(x.email)}</small></td><td>${saMoney(x.amount)}</td><td>${saEsc(x.payout_method)}</td><td><small>${saEsc(x.payout_details_encrypted||'Not supplied')}</small></td><td>${saEsc(x.status)}</td><td>${x.status==='pending'?`<button class="btn btn-primary btn-sm" onclick="secureReviewWithdrawal(${Number(x.id)},'paid')">Mark paid</button> <button class="btn btn-danger btn-sm" onclick="secureReviewWithdrawal(${Number(x.id)},'rejected')">Reject</button>`:'—'}</td></tr>`).join('')+'</tbody></table>':'<div class="empty">No withdrawal requests found in the database.</div>';
+}
+async function secureReviewWithdrawal(id,decision){
+ const promptText=decision==='paid'?'Confirm the payout has already been sent outside TRADAX?':'Reject this request and release the held amount?';
+ if(!confirm(promptText))return;
+ try{await saApi('/api/admin/withdrawals/'+id+'/review',{method:'POST',body:JSON.stringify({decision})});await loadSecureAdminWithdrawals();await loadSecureAdminOverview();saStatus('Withdrawal request #'+id+' updated: '+decision+'.')}catch(e){saStatus('Withdrawal review failed: '+e.message,true)}
+}
+async function loadSecureAdminPlans(){
+ const d=await saApi('/api/admin/plans'),rows=d.plans||[];secureAdminState.plans=rows;
+ const el=document.getElementById('saPlanList');
+ el.innerHTML=rows.length?'<table class="data-table"><thead><tr><th>PLAN</th><th>RATE</th><th>TERM</th><th>STATUS</th><th>UPDATE</th></tr></thead><tbody>'+rows.map(x=>`<tr><td><strong>${saEsc(x.name)}</strong><br><small>${saEsc(x.code)}</small><br><small>${saEsc(x.description||'')}</small></td><td>${saEsc(x.display_rate)}%</td><td>${saEsc(x.term_days)} days</td><td>${x.enabled?'Enabled':'Disabled'}</td><td><button class="btn btn-outline btn-sm" onclick="secureTogglePlan(${Number(x.id)},${!x.enabled})">${x.enabled?'Disable':'Enable'}</button> <button class="btn btn-outline btn-sm" onclick="secureEditPlan(${Number(x.id)})">Edit</button></td></tr>`).join('')+'</tbody></table>':'<div class="empty">No plans have been created in the database.</div>';
+}
+async function secureCreatePlan(){
+ const code=document.getElementById('saPlanCode').value.trim(),name=document.getElementById('saPlanName').value.trim(),description=document.getElementById('saPlanDescription').value.trim(),rate=Number(document.getElementById('saPlanRate').value),termDays=Number(document.getElementById('saPlanDays').value),minAmount=Number(document.getElementById('saPlanMin').value||0),maxRaw=document.getElementById('saPlanMax').value,enabled=document.getElementById('saPlanEnabled').checked;
+ try{await saApi('/api/admin/plans',{method:'POST',body:JSON.stringify({code,name,description,rate,termDays,minAmount,maxAmount:maxRaw?Number(maxRaw):null,enabled})});await loadSecureAdminPlans();await loadSecureAdminOverview();saStatus('Plan created in the database.');}catch(e){saStatus('Plan creation failed: '+e.message,true)}
+}
+async function secureTogglePlan(id,enabled){
+ try{await saApi('/api/admin/plans/'+id,{method:'PATCH',body:JSON.stringify({enabled})});await loadSecureAdminPlans();saStatus('Plan '+(enabled?'enabled':'disabled')+'.')}catch(e){saStatus('Plan update failed: '+e.message,true)}
+}
+async function secureEditPlan(id){
+ const p=secureAdminState.plans.find(x=>Number(x.id)===Number(id));if(!p)return;
+ const name=prompt('Plan name:',p.name);if(name===null)return;
+ const description=prompt('Plan description:',p.description||'');if(description===null)return;
+ const rate=prompt('Display rate (%):',p.display_rate);if(rate===null)return;
+ const termDays=prompt('Term in days:',p.term_days);if(termDays===null)return;
+ try{await saApi('/api/admin/plans/'+id,{method:'PATCH',body:JSON.stringify({name,description,rate:Number(rate),termDays:Number(termDays)})});await loadSecureAdminPlans();saStatus('Plan updated in the database.')}catch(e){saStatus('Plan update failed: '+e.message,true)}
+}
+async function loadSecureAdminMembers(){
+ const d=await saApi('/api/admin/members'),rows=d.members||[],el=document.getElementById('saMemberList');
+ el.innerHTML=rows.length?'<table class="data-table"><thead><tr><th>MEMBER</th><th>STATUS</th><th>AVAILABLE</th><th>LOCKED</th><th>JOINED</th></tr></thead><tbody>'+rows.map(x=>`<tr><td>${saEsc(x.display_name)}<br><small>${saEsc(x.email)}</small><br><small>#${saEsc(x.id)}</small></td><td>${saEsc(x.status)}</td><td>${saMoney(x.available)}</td><td>${saMoney(x.locked)}</td><td><small>${x.created_at?saEsc(new Date(x.created_at).toLocaleDateString()):'—'}</small></td></tr>`).join('')+'</tbody></table>':'<div class="empty">No members found.</div>';
+}
+async function loadSecureAdminSettings(){const d=await saApi('/api/admin/settings/referral');document.getElementById('saReferralReward').value=Number(d.reward||0)}
+async function secureSaveReferralReward(){
+ const reward=Number(document.getElementById('saReferralReward').value);
+ try{await saApi('/api/admin/settings/referral',{method:'PUT',body:JSON.stringify({reward})});saStatus('Referral reward setting saved.')}catch(e){saStatus('Could not save referral reward: '+e.message,true)}
+}
+async function secureFundReserve(){
+ const amount=Number(document.getElementById('saReserveAmount').value),reference=document.getElementById('saReserveReference').value.trim();
+ if(!confirm('Confirm this amount has already been received and verified externally?'))return;
+ try{await saApi('/api/admin/reserve/fund',{method:'POST',body:JSON.stringify({amount,reference})});document.getElementById('saReserveAmount').value='';document.getElementById('saReserveReference').value='';await loadSecureAdminOverview();saStatus('Reserve record updated.')}catch(e){saStatus('Reserve update failed: '+e.message,true)}
+}
+</script>
+
 </body>
 </html>

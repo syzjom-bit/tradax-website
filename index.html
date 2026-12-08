@@ -339,11 +339,6 @@
 .faq-entry p{font-size:13px;line-height:1.65;color:#687487;margin:10px 0 2px;white-space:pre-wrap}
 .policy-text{white-space:pre-wrap;overflow-wrap:anywhere}
 
-
-.backend-status{display:flex;align-items:center;gap:8px;width:max-content;max-width:100%;margin:-8px 0 16px 4px;padding:7px 11px;border:1px solid #46516a;border-radius:999px;background:#191e30;color:#b8c2d3;font-size:11px;font-weight:750;letter-spacing:.2px}
-.backend-status .backend-dot{width:7px;height:7px;border-radius:50%;background:#d49b45;box-shadow:0 0 0 3px rgba(212,155,69,.12)}
-.backend-status[data-state="connected"] .backend-dot{background:#36c58a;box-shadow:0 0 0 3px rgba(54,197,138,.12)}
-.backend-status[data-state="error"] .backend-dot{background:#e16d78;box-shadow:0 0 0 3px rgba(225,109,120,.12)}
 </style>
 </head>
 <body>
@@ -353,7 +348,6 @@
 <div class="brand">TRADAX<small>TRADING HUB</small></div>
 <button class="icon-btn" aria-label="Notifications" onclick="showNotifications()"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></button>
 </header>
-<div class="backend-status" id="backendStatus" data-state="checking" role="status" aria-live="polite"><span class="backend-dot"></span><span id="backendStatusText">Checking backend connection…</span></div>
 <main>
 <section class="page active" id="home">
 <div class="wallet-hero">
@@ -412,6 +406,7 @@
 
 <section class="page" id="walletPage">
 <div class="page-head"><div><h1>My Wallet</h1><p>Available, locked and pending balances</p></div></div>
+<div class="light-card" id="serverWalletCard"><div class="section-title"><h2>Server wallet</h2><span id="serverWalletStatus">Checking connection…</span></div><div class="grid-2"><div class="metric"><small>DATABASE AVAILABLE (PHP)</small><strong id="serverWalletAvailable">₱0.00</strong></div><div class="metric"><small>LEDGER ENTRIES</small><strong id="serverWalletEntries">0</strong></div></div><p class="muted small" id="serverWalletNote">This is the server-side wallet snapshot. It is separate from the browser demo figures below. No funds are credited by this preview.</p><button class="btn btn-outline btn-sm" onclick="refreshServerWallet()">Refresh server wallet</button><div id="serverLedgerRows" class="empty" style="margin-top:10px">No server ledger entries.</div></div>
 <div class="grid-2"><div class="metric"><small>AVAILABLE</small><strong id="walletAvailable">₱0.00</strong></div><div class="metric"><small>LOCKED CAPITAL</small><strong id="walletLocked">₱0.00</strong></div><div class="metric"><small>PENDING DEPOSIT</small><strong id="walletPending">₱0.00</strong></div><div class="metric"><small>REALIZED DEMO PROFIT</small><strong id="walletProfit">₱0.00</strong></div></div>
 <div class="light-card"><h3>Portfolio overview</h3><p class="muted small">Figures below are calculated from this browser's recorded demo trades only.</p><div class="grid-2"><div class="metric"><small>ACTIVE TRADE CAPITAL</small><strong id="portfolioCapital">₱0.00</strong></div><div class="metric"><small>PROJECTED DEMO PROFIT</small><strong id="portfolioProjected">₱0.00</strong></div><div class="metric"><small>COMPLETED TRADES</small><strong id="portfolioCompleted">0</strong></div><div class="metric"><small>REALIZED DEMO PROFIT</small><strong id="portfolioRealized">₱0.00</strong></div></div></div>
 <div class="light-card"><h3>Wallet actions</h3><div class="inline-actions"><button class="btn btn-primary" onclick="openDeposit()">Deposit</button><button class="btn btn-outline" onclick="openWithdraw()">Withdraw</button><button class="btn btn-outline" onclick="go('transactions')">Transactions</button></div></div>
@@ -996,30 +991,27 @@ function renderRequests(){const d=state.deposits.filter(x=>x.status==="Pending R
 function reviewDeposit(id,status){const d=state.deposits.find(x=>x.id===id);if(!d||d.status!=="Pending Review")return;d.status=status;if(status==="Approved"){state.balance+=d.amount;const tx=state.transactions.find(t=>t.id===id);if(tx)tx.status="Approved"}else{const tx=state.transactions.find(t=>t.id===id);if(tx)tx.status="Rejected"}auditEvent("Reviewed a deposit request");save();renderAdmin();toast("Deposit marked "+status.toLowerCase()+" in local demo.")}
 function reviewWithdrawal(id,status){const w=state.withdrawals.find(x=>x.id===id);if(!w||w.status!=="Pending Review")return;w.status=status;if(status==="Rejected"){state.balance+=w.amount}const tx=state.transactions.find(t=>t.id===id);if(tx)tx.status=status;auditEvent("Reviewed a withdrawal request");save();renderAdmin();toast("Withdrawal marked "+status.toLowerCase()+" in local demo.")}
 function renderAll(){processMaturities();if($("currencyPHP")){$("currencyPHP").classList.toggle("active",state.displayCurrency!=="USD");$("currencyUSD").classList.toggle("active",state.displayCurrency==="USD")}$("memberName").textContent=state.profile.name;$("memberHandle").textContent=state.profile.username;$("profileName").value=state.profile.name;$("profileUsername").value=state.profile.username;renderPlans();renderWallet();renderTransactions();renderReferrals();renderTradeHistory();renderContent();if($("planDetailPage").classList.contains("active"))renderPlanDetail();if($("admin").classList.contains("active"))renderAdmin();renderEngagement();renderHomeActivity();renderFloatingActivity();renderPortfolio();renderSecurity()}
+
+// TRADAX server wallet integration (read-only until member authentication and payment review are deployed).
+async function refreshServerWallet(){
+ const status=$("serverWalletStatus"),note=$("serverWalletNote"),amount=$("serverWalletAvailable"),count=$("serverWalletEntries"),rows=$("serverLedgerRows");
+ if(!status)return;status.textContent="Connecting…";
+ try{
+  const r=await fetch("/api/wallet",{credentials:"same-origin",headers:{"Accept":"application/json"}});
+  if(!r.ok)throw new Error("Wallet API returned "+r.status);
+  const data=await r.json();
+  amount.textContent="₱"+Number(data.available||0).toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2});
+  count.textContent=String(data.ledgerCount||0);status.textContent="SERVER CONNECTED";
+  note.textContent="Server-side guest wallet · PHP · read-only at this stage. Deposits, withdrawals and credits are not enabled.";
+  const lr=await fetch("/api/wallet/ledger?limit=10",{credentials:"same-origin",headers:{"Accept":"application/json"}});
+  if(!lr.ok)throw new Error("Ledger API returned "+lr.status);const ld=await lr.json();
+  rows.innerHTML=(ld.entries||[]).length?'<div class="table-wrap"><table class="data-table"><thead><tr><th>REFERENCE</th><th>TYPE</th><th>AMOUNT</th><th>DATE</th></tr></thead><tbody>'+(ld.entries||[]).map(x=>'<tr><td>'+esc(x.reference)+'</td><td>'+esc(x.entryType)+'</td><td>'+esc(x.direction)+ ' ₱'+Number(x.amount).toFixed(2)+'</td><td>'+esc(new Date(x.createdAt).toLocaleString())+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">No server ledger entries yet.</div>';
+ }catch(e){status.textContent="NOT CONNECTED";note.textContent="Server wallet could not be loaded. The local demo wallet below is not the database wallet.";rows.textContent="Server ledger unavailable.";console.warn("TRADAX server wallet:",e.message)}
+}
+
 function init(){try{renderContent()}catch(e){console.error("Help Center render error",e)}try{renderFloatingActivity()}catch(e){console.error("Activity feed render error",e)}renderAll();renderAdmin();renderEngagement();renderAuditLog();renderSupportInbox();setInterval(()=>{updateCampaignTimer();updatePromoCountdowns()},1000);const inviteUrl="https://tradax.example/invite/"+encodeURIComponent(state.profile.username.replace(/^@/,"").toUpperCase()||"DEMO01");$("inviteLink").textContent=inviteUrl;$("inviteCode").textContent=(state.profile.username.replace(/^@/,"").toUpperCase()||"DEMO01").slice(0,12);setInterval(()=>{const before=state.trades.filter(t=>t.status==="Active").length;processMaturities();const after=state.trades.filter(t=>t.status==="Active").length;if(before!==after)renderAll()},30000)}
 init();
-
-// Read-only connection check. This does not move wallet data or enable money actions.
-async function checkBackendConnection(){
- const badge=document.getElementById("backendStatus");
- const label=document.getElementById("backendStatusText");
- if(!badge||!label)return;
- try{
-  const response=await fetch("/api/health",{method:"GET",headers:{Accept:"application/json"},cache:"no-store"});
-  const data=await response.json();
-  if(response.ok&&data.database==="connected"){
-   badge.dataset.state="connected";
-   label.textContent="Backend connected · PostgreSQL verified";
-  }else{
-   badge.dataset.state="error";
-   label.textContent=data.databaseConfigured?"Backend online · Database not connected":"Backend not configured";
-  }
- }catch(_){
-  badge.dataset.state="error";
-  label.textContent="Backend unavailable · open through Railway deployment";
- }
-}
-checkBackendConnection();
+refreshServerWallet();
 </script>
 </body>
 </html>

@@ -1,4 +1,3 @@
-
 -- TRADAX initial PostgreSQL schema foundation.
 -- No demo balance is inserted. Monetary balances begin at zero.
 
@@ -7,8 +6,7 @@ CREATE TABLE IF NOT EXISTS members (
   email TEXT UNIQUE,
   display_name TEXT NOT NULL DEFAULT 'Member',
   username TEXT UNIQUE,
-  status TEXT NOT NULL DEFAULT 'pending'
-    CHECK (status IN ('pending','active','suspended','closed')),
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','active','suspended','closed')),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -29,8 +27,7 @@ CREATE TABLE IF NOT EXISTS wallet_ledger (
   currency CHAR(3) NOT NULL DEFAULT 'PHP' CHECK (currency = 'PHP'),
   direction TEXT NOT NULL CHECK (direction IN ('credit','debit')),
   reference TEXT NOT NULL UNIQUE,
-  status TEXT NOT NULL DEFAULT 'posted'
-    CHECK (status IN ('pending','posted','reversed')),
+  status TEXT NOT NULL DEFAULT 'posted' CHECK (status IN ('pending','posted','reversed')),
   description TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -42,8 +39,7 @@ CREATE TABLE IF NOT EXISTS deposit_requests (
   method TEXT NOT NULL,
   payment_reference TEXT,
   proof_storage_key TEXT,
-  status TEXT NOT NULL DEFAULT 'pending'
-    CHECK (status IN ('pending','approved','rejected','cancelled')),
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','approved','rejected','cancelled')),
   reviewed_by BIGINT REFERENCES members(id) ON DELETE RESTRICT,
   reviewed_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -55,8 +51,7 @@ CREATE TABLE IF NOT EXISTS withdrawal_requests (
   amount NUMERIC(18,2) NOT NULL CHECK (amount > 0),
   payout_method TEXT NOT NULL,
   payout_details_encrypted TEXT NOT NULL,
-  status TEXT NOT NULL DEFAULT 'pending'
-    CHECK (status IN ('pending','approved','rejected','paid','cancelled')),
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','approved','rejected','paid','cancelled')),
   reviewed_by BIGINT REFERENCES members(id) ON DELETE RESTRICT,
   reviewed_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -108,15 +103,28 @@ CREATE TABLE IF NOT EXISTS admin_audit_log (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX IF NOT EXISTS idx_deposits_member_created
-  ON deposit_requests(member_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_deposits_status_created
-  ON deposit_requests(status, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_withdrawals_member_created
-  ON withdrawal_requests(member_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_withdrawals_status_created
-  ON withdrawal_requests(status, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_ledger_member_created
-  ON wallet_ledger(member_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_transactions_member_created
-  ON member_transactions(member_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_deposits_member_created ON deposit_requests(member_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_deposits_status_created ON deposit_requests(status, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_withdrawals_member_created ON withdrawal_requests(member_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_withdrawals_status_created ON withdrawal_requests(status, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_ledger_member_created ON wallet_ledger(member_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_transactions_member_created ON member_transactions(member_id, created_at DESC);
+
+-- Authentication additions required by server.js.
+-- ALTER TABLE is safe to rerun on existing deployments.
+ALTER TABLE members
+  ADD COLUMN IF NOT EXISTS password_hash TEXT;
+
+CREATE TABLE IF NOT EXISTS member_sessions (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  member_id BIGINT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  token_hash TEXT NOT NULL UNIQUE,
+  expires_at TIMESTAMPTZ NOT NULL,
+  last_seen_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_member_sessions_member_expires
+  ON member_sessions(member_id, expires_at);
+CREATE INDEX IF NOT EXISTS idx_member_sessions_expires
+  ON member_sessions(expires_at);

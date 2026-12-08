@@ -66,3 +66,4 @@ let maturityBusy=false;
 setInterval(async()=>{if(!pool||maturityBusy)return;maturityBusy=true;const c=await pool.connect().catch(()=>null);if(!c){maturityBusy=false;return}try{await c.query('BEGIN');await processDueMaturities(c);await c.query('COMMIT')}catch(e){await c.query('ROLLBACK').catch(()=>{});console.error('[maturity]',e.message)}finally{c.release();maturityBusy=false}},60000);
 async function stop(){server.close(async()=>{if(pool)await pool.end();process.exit(0)})}
 process.on('SIGTERM',stop);process.on('SIGINT',stop);
+

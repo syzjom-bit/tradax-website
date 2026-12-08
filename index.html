@@ -1017,24 +1017,61 @@ async function tradaxSignOut(){
   window.TRADAX_USER=null;location.href='/auth?mode=login';
 }
 async function bootstrapTradax(){
+  let data;
+  // Keep authentication failures separate from dashboard or wallet failures.
   try{
-    const response=await fetch('/api/auth/me',{credentials:'same-origin',headers:{'Accept':'application/json'}});
-    if(!response.ok)throw new Error('auth_check_'+response.status);
-    const data=await response.json();
-    if(!data.authenticated||!data.member){location.replace('/auth?mode=login');return;}
-    window.TRADAX_USER=data.member;
-    state.profile.name=data.member.displayName||data.member.email||'Member';
-    state.profile.username=data.member.username?'@'+data.member.username:'@'+String(data.member.email||'member').split('@')[0];
-    $('memberName').textContent=state.profile.name;
-    $('memberHandle').textContent=state.profile.username;
-    $('memberStatus').textContent='MEMBER ACCOUNT';
-    $('profileName').value=state.profile.name;
-    $('profileUsername').value=state.profile.username;
-    const adminItem=$('adminMenuItem');
-    if(adminItem)adminItem.hidden=data.member.role!=='admin';
+    const response=await fetch('/api/auth/me',{
+      method:'GET',
+      credentials:'same-origin',
+      cache:'no-store',
+      headers:{'Accept':'application/json','Cache-Control':'no-cache'}
+    });
+    let body={};
+    try{body=await response.json();}catch(_){}
+    if(!response.ok){
+      const reason=body.error||('HTTP '+response.status);
+      throw new Error('AUTH_API_'+response.status+': '+reason);
+    }
+    data=body;
+  }catch(error){
+    console.error('TRADAX /api/auth/me failed:',error);
+    const reason=String(error&&error.message||'Network request failed');
+    document.body.innerHTML='<main style="max-width:520px;margin:15vh auto;padding:28px;font:16px Arial;color:#20283a;background:white;border-radius:20px"><h2>TRADAX sign-in check failed</h2><p>The server could not confirm your sign-in.</p><p style="font-size:13px;color:#a44855;overflow-wrap:anywhere">Details: '+String(reason).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</p><a href="/auth?mode=login">Return to sign in</a></main>';
+    return;
+  }
+  if(!data.authenticated||!data.member){
+    location.replace('/auth?mode=login');
+    return;
+  }
+
+  window.TRADAX_USER=data.member;
+  state.profile.name=data.member.displayName||data.member.email||'Member';
+  state.profile.username=data.member.username?'@'+data.member.username:'@'+String(data.member.email||'member').split('@')[0];
+  $('memberName').textContent=state.profile.name;
+  $('memberHandle').textContent=state.profile.username;
+  $('memberStatus').textContent='MEMBER ACCOUNT';
+  $('profileName').value=state.profile.name;
+  $('profileUsername').value=state.profile.username;
+  const adminItem=$('adminMenuItem');
+  if(adminItem)adminItem.hidden=data.member.role!=='admin';
+
+  try{
     init();
-    await refreshServerWallet();
-  }catch(error){console.error('TRADAX authentication check failed:',error);document.body.innerHTML='<main style="max-width:520px;margin:15vh auto;padding:28px;font:16px Arial;color:#20283a;background:white;border-radius:20px"><h2>Could not verify your TRADAX session</h2><p>Please check your connection and sign in again.</p><a href="/auth?mode=login">Return to sign in</a></main>';}
+  }catch(error){
+    console.error('TRADAX dashboard initialization failed:',error);
+    const app=document.querySelector('.app');
+    if(app){
+      const warning=document.createElement('div');
+      warning.setAttribute('role','alert');
+      warning.style.cssText='margin:12px 0;padding:14px 16px;border-radius:14px;background:#fff2f3;color:#a44855;font:13px/1.5 Arial,sans-serif';
+      warning.textContent='Your account is signed in, but the dashboard could not finish loading. Please contact support with this error: '+String(error&&error.message||error);
+      app.prepend(warning);
+    }
+    return;
+  }
+  // Wallet helper handles its own API errors; it must not invalidate a valid login.
+  try{await refreshServerWallet();}
+  catch(error){console.error('TRADAX wallet refresh failed:',error);}
 }
 bootstrapTradax();
 </script>

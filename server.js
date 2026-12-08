@@ -50,7 +50,7 @@ app.get('/api',(_q,res)=>res.json({name:'TRADAX API',version:'2.0.0'}));app.use(
 // Explicit page routes must run BEFORE static middleware so the root always serves the original TRADAX Trading Hub.
 app.get('/',(_q,res)=>res.sendFile(path.join(__dirname,'index.html')));
 app.get('/auth',(req,res)=>res.sendFile(path.join(__dirname,'auth.html')));app.get('/auth.html',(req,res)=>res.sendFile(path.join(__dirname,'auth.html')));
-app.get('/portal',(req,res)=>res.sendFile(path.join(__dirname,'portal.html')));app.get('/portal.html',(req,res)=>res.sendFile(path.join(__dirname,'portal.html')));
+app.get('/portal',(req,res)=>res.redirect(302,'/'));app.get('/portal.html',(req,res)=>res.redirect(302,'/'));
 app.use(express.static(__dirname,{index:false,extensions:['html']}));
 app.use((e,req,res,next)=>{console.error('[http]',e.message);if(res.headersSent)return next(e);res.status(e.status||400).json({error:'invalid_request'})});app.get('*',(_q,res)=>res.status(404).send('Not found'));
 const server=app.listen(PORT,'0.0.0.0',()=>console.log(`[TRADAX] listening ${PORT}; DB configured=${!!DATABASE_URL}`));

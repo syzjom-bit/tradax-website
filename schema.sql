@@ -161,3 +161,12 @@ INSERT INTO platform_settings(setting_key,setting_value) VALUES('referral_reward
 ALTER TABLE referral_links ADD COLUMN IF NOT EXISTS reward_amount NUMERIC(18,2) NOT NULL DEFAULT 0;
 ALTER TABLE referral_links ADD COLUMN IF NOT EXISTS reward_paid_at TIMESTAMPTZ;
 ALTER TABLE withdrawal_requests ADD COLUMN IF NOT EXISTS ledger_reference TEXT;
+
+
+-- Actual deposit proof storage (bounded by the API to 3 MiB per file).
+ALTER TABLE deposit_requests ADD COLUMN IF NOT EXISTS proof_data BYTEA;
+ALTER TABLE deposit_requests ADD COLUMN IF NOT EXISTS proof_mime TEXT;
+ALTER TABLE deposit_requests ADD COLUMN IF NOT EXISTS proof_filename TEXT;
+
+ALTER TABLE trading_plans ADD COLUMN IF NOT EXISTS min_amount NUMERIC(18,2) NOT NULL DEFAULT 0 CHECK (min_amount >= 0);
+ALTER TABLE trading_plans ADD COLUMN IF NOT EXISTS max_amount NUMERIC(18,2) CHECK (max_amount IS NULL OR max_amount > 0);

@@ -376,7 +376,7 @@
 <header class="topbar">
 <button class="icon-btn" aria-label="Open profile" onclick="go('profile')"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20v-1.5a7.5 7.5 0 0 1 15 0V20z"/></svg></button>
 <div class="brand">TRADAX<small>TRADING HUB</small></div>
-<button class="icon-btn" aria-label="Notifications" onclick="showNotifications()"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></button>
+<button class="icon-btn notification-trigger" id="notificationTrigger" aria-label="Notifications" onclick="showNotifications()"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span class="notification-badge" id="notificationBadge" hidden></span></button>
 </header>
 <main>
 <section class="page active" id="home">
@@ -396,6 +396,20 @@
   <p class="campaign-foot" id="campaignFoot">See campaign terms for details.</p><button class="btn btn-primary btn-sm" style="margin-top:10px" onclick="go('plans')">EXPLORE PLANS</button>
 </section>
 <div class="grid-2" style="margin:12px 0 20px"><div class="metric"><small>ACTIVE POSITIONS</small><strong id="platformActiveCount">0</strong></div><div class="metric"><small>AVAILABLE PROMO SLOTS</small><strong id="platformPromoSlots">—</strong></div></div>
+<section class="vip-insights" aria-label="VIP portfolio overview">
+ <div class="vip-insights-head"><div><span class="eyebrow">MEMBER OVERVIEW</span><h2>VIP Portfolio</h2><p>Summary from your account records</p></div><button class="btn btn-outline btn-sm" type="button" onclick="go('walletPage')">View wallet</button></div>
+ <div class="vip-metric-grid">
+  <div class="vip-metric"><small>ACTIVE CAPITAL</small><strong id="homeActiveCapital">₱0.00</strong></div>
+  <div class="vip-metric"><small>PROJECTED PROFIT*</small><strong id="homeProjectedProfit">₱0.00</strong></div>
+  <div class="vip-metric"><small>COMPLETED POSITIONS</small><strong id="homeCompletedPositions">0</strong></div>
+  <div class="vip-metric"><small>REALIZED REWARDS</small><strong id="homeRealizedRewards">₱0.00</strong></div>
+ </div>
+ <p class="vip-insights-note">*Projection only. Not a guaranteed return. Realized rewards reflect recorded credits only.</p>
+</section>
+<section class="home-activity-card" aria-label="Recent account activity">
+ <div class="vip-insights-head"><div><span class="eyebrow">ACCOUNT RECORDS</span><h2>Recent Activity</h2><p>Latest entries from your wallet ledger</p></div><button class="btn btn-outline btn-sm" type="button" onclick="go('transactions')">View all</button></div>
+ <div id="homeActivity" class="empty">Loading verified account activity…</div>
+</section>
 <div class="section-title"><h2>Trading Plans</h2><span>Swipe to explore →</span></div><div class="plan-grid" id="homePlans"></div>
 <div class="light-card" id="giftedPlanSummary" hidden></div>
 
@@ -672,7 +686,12 @@ These terms are a starting draft only. They must be reviewed by qualified Philip
 
 <!-- Support ticket -->
 <div class="modal-backdrop" id="supportModal" onclick="modalBackdrop(event,'supportModal')"><div class="modal"><div class="modal-head"><h2>Support ticket</h2><button class="modal-close" onclick="closeModal('supportModal')">×</button></div><label class="field">Subject<input id="ticketSubject" maxlength="80"></label><label class="field">Message<textarea id="ticketMessage" maxlength="1000"></textarea></label><button class="btn btn-primary btn-block" onclick="submitTicket()">Submit support ticket</button></div></div>
-<div class="floating-activity" id="floatingActivity" aria-live="polite" aria-label="Simulated sample activity notifications" hidden></div>
+<div class="modal-backdrop" id="notificationsModal" onclick="modalBackdrop(event,'notificationsModal')"><div class="modal notifications-modal">
+ <div class="modal-head"><div><span class="eyebrow">VIP ACCOUNT</span><h2>Notifications</h2></div><button class="modal-close" aria-label="Close notifications" onclick="closeModal('notificationsModal')">×</button></div>
+ <p class="modal-sub">Account updates and wallet records from the server.</p>
+ <div id="notificationsList" class="notifications-list"><div class="empty">Loading account updates…</div></div>
+ </div></div>
+<div class="floating-activity" id="floatingActivity" aria-live="polite" aria-label="Recent account activity" hidden></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -731,53 +750,34 @@ function updateCampaignTimer(){
 }
 function renderHomeActivity(){
  const el=$("homeActivity");if(!el)return;
- const rows=(state.transactions||[]).slice(0,5);
- if(!rows.length){el.className="empty";el.textContent="Your verified account activity will appear here after server transactions are recorded.";return}
+ const rows=[...(state.transactions||[])].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,5);
+ if(!rows.length){el.className="empty";el.textContent="No verified wallet activity has been recorded yet.";return}
  el.className="activity-list";
- el.innerHTML=rows.map(t=>`<div class="activity-item"><div><strong>${esc(t.type)}</strong><small>${esc(t.id)} · ${new Date(t.createdAt).toLocaleString()}</small></div><div class="activity-amount">${money(t.amount)}<small>${esc(t.status)}</small></div></div>`).join("");
+ el.innerHTML=rows.map(t=>`<div class="activity-item"><div><strong>${esc(t.type||"Wallet entry")}</strong><small>${esc(t.id||"—")} · ${t.createdAt?new Date(t.createdAt).toLocaleString():"Date unavailable"}</small></div><div class="activity-amount">${money(t.amount)}<small>${esc(t.status||"Recorded")}</small></div></div>`).join("");
 }
-const demoActivityNames=[
- "Juan Dela Cruz","Maria Santos","Mark Reyes","Angelica Cruz","Joshua Garcia",
- "Andrea Mendoza","Carlo Bautista","Patricia Flores","Miguel Ramos","Sofia Navarro",
- "Christian Aquino","Bianca Castillo","Daniel Torres","Nicole Villanueva","Gabriel Lim",
- "Camille Rivera","Rafael Gonzales","Jasmine Mercado","Paolo Fernandez","Trisha Santiago",
- "Adrian Valdez","Bea Domingo","Nathaniel Lopez","Mikaela Perez","Francis Javier",
- "Katrina Salazar","Jerome Manalo","Alyssa Robles","Kevin Soriano","Isabella Ramos",
- "Marco Evangelista","Erika Cabrera","Luis Mendoza","Denise Aguilar","Noah Pascual",
- "Chloe Herrera","Enzo Villarin","Faith Dizon","Aaron Macaraeg","Lara Samson"
-];
-let demoActivityTimer=null,demoActivityHideTimer=null,demoActivityLast=-1;
-function randomInt(min,max){return Math.floor(Math.random()*(max-min+1))+min}
-function pickDemoActivity(){
- const idx=randomInt(0,demoActivityNames.length-1);
- const name=demoActivityNames[idx];
- const type=randomInt(1,3);
- const amount=randomInt(5,50)*100;
- const plan=["Scalp Trade","Intra Trade","Swing Trade"][randomInt(0,2)];
- if(type===1)return {name,icon:"↓",headline:`${name} made a demo deposit`,detail:`${money(amount)} · Sample activity`};
- if(type===2)return {name,icon:"↑",headline:`${name} requested a demo withdrawal`,detail:`${money(amount)} · Sample activity`};
- return {name,icon:"↗",headline:`${name} activated ${plan}`,detail:`Demo plan activation · Sample activity`};
+function renderHomePortfolio(){
+ const active=state.trades.filter(t=>t.status==="Active"),done=state.trades.filter(t=>t.status==="Completed");
+ const capital=active.reduce((n,t)=>n+Number(t.amount||0),0),projected=active.reduce((n,t)=>n+Number(t.profit||0),0),realized=done.reduce((n,t)=>n+Number(t.profit||0),0);
+ if($("homeActiveCapital"))$("homeActiveCapital").textContent=money(capital);
+ if($("homeProjectedProfit"))$("homeProjectedProfit").textContent=money(projected);
+ if($("homeCompletedPositions"))$("homeCompletedPositions").textContent=String(done.length);
+ if($("homeRealizedRewards"))$("homeRealizedRewards").textContent=money(realized);
 }
-function renderFloatingActivity(){
- const box=$("floatingActivity");if(!box)return;
- if(demoActivityTimer)clearTimeout(demoActivityTimer);
- if(demoActivityHideTimer)clearTimeout(demoActivityHideTimer);
- const scheduleNext=(initial=false)=>{
-   demoActivityTimer=setTimeout(()=>{
-     let item=pickDemoActivity(),tries=0;
-     while(item.name===demoActivityNames[demoActivityLast]&&tries++<8)item=pickDemoActivity();
-     demoActivityLast=demoActivityNames.indexOf(item.name);
-     box.innerHTML=`<div class="floating-activity-card demo-pop"><span class="fa-icon">${item.icon}</span><div><strong>${esc(item.headline)}</strong><small>${esc(item.detail)}</small></div><span class="fa-tag"></span></div>`;
-     box.hidden=false;
-     demoActivityHideTimer=setTimeout(()=>{
-       box.hidden=true;
-       scheduleNext(false);
-     },randomInt(3800,5200));
-   },initial?1800:randomInt(6500,13500));
- };
- box.hidden=true;
- scheduleNext(true);
+function showNotifications(){
+ const el=$("notificationsList");if(!el)return;
+ const pending=[...(state.deposits||[]).filter(x=>x.status==="Pending Review").map(x=>({type:"Deposit request",amount:x.amount,status:"Pending review",createdAt:x.createdAt,reference:x.id})),...(state.withdrawals||[]).filter(x=>x.status==="Pending Review").map(x=>({type:"Withdrawal request",amount:x.amount,status:"Pending review",createdAt:x.createdAt,reference:x.id}))];
+ const entries=[...pending,...(state.transactions||[]).map(x=>({type:x.type||"Wallet entry",amount:x.amount,status:x.status||"Recorded",createdAt:x.createdAt,reference:x.id}))].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,12);
+ el.className=entries.length?"notifications-list":"empty";
+ el.innerHTML=entries.length?entries.map(x=>`<div class="notification-row"><span class="notification-symbol">${x.type.toLowerCase().includes("withdraw")?"↑":x.type.toLowerCase().includes("deposit")?"↓":"•"}</span><div class="notification-copy"><strong>${esc(x.type)}</strong><small>${esc(x.reference||"Account record")} · ${x.createdAt?new Date(x.createdAt).toLocaleString():"Date unavailable"}</small></div><div class="notification-value"><strong>${money(x.amount)}</strong><small>${esc(x.status)}</small></div></div>`).join(""):'No account updates yet.';
+ openModal("notificationsModal");
 }
+function renderNotificationBadge(){
+ const badge=$("notificationBadge"),button=$("notificationTrigger");if(!badge||!button)return;
+ const count=(state.deposits||[]).filter(x=>x.status==="Pending Review").length+(state.withdrawals||[]).filter(x=>x.status==="Pending Review").length;
+ badge.hidden=count===0;badge.textContent=count>9?"9+":String(count);
+ button.setAttribute("aria-label",count?"Notifications, "+count+" pending requests":"Notifications");
+}
+function renderFloatingActivity(){const box=$("floatingActivity");if(box){box.hidden=true;box.innerHTML="";}}
 function renderPortfolio(){
  const active=state.trades.filter(t=>t.status==="Active"),done=state.trades.filter(t=>t.status==="Completed");
  const capital=active.reduce((n,t)=>n+Number(t.amount||0),0),projected=active.reduce((n,t)=>n+Number(t.profit||0),0),realized=done.reduce((n,t)=>n+Number(t.profit||0),0);
@@ -1160,7 +1160,7 @@ function resetDemo(){if(!confirm("Reset all TRADAX prototype data in this browse
 function renderRequests(){const d=state.deposits.filter(x=>x.status==="Pending Review"),w=state.withdrawals.filter(x=>x.status==="Pending Review");$("adminDeposits").innerHTML=d.length?`<div class="table-wrap"><table class="data-table"><thead><tr><th>ID</th><th>AMOUNT</th><th>METHOD</th><th>PROOF</th><th>ACTION</th></tr></thead><tbody>${d.map(x=>`<tr><td>${esc(x.id)}</td><td>${money(x.amount)}</td><td>${esc(x.method)}</td><td>${esc(x.receiptName)}</td><td><button class="btn btn-primary btn-sm" onclick="reviewDeposit('${esc(x.id)}','Approved')">Approve</button> <button class="btn btn-danger btn-sm" onclick="reviewDeposit('${esc(x.id)}','Rejected')">Reject</button></td></tr>`).join("")}</tbody></table></div>`:"<div class='empty'>No pending deposits.</div>";$("adminWithdrawals").innerHTML=w.length?`<div class="table-wrap"><table class="data-table"><thead><tr><th>ID</th><th>AMOUNT</th><th>DESTINATION</th><th>ACTION</th></tr></thead><tbody>${w.map(x=>`<tr><td>${esc(x.id)}</td><td>${money(x.amount)}</td><td>${esc(x.destination)}</td><td><button class="btn btn-primary btn-sm" onclick="reviewWithdrawal('${esc(x.id)}','Approved')">Approve</button> <button class="btn btn-danger btn-sm" onclick="reviewWithdrawal('${esc(x.id)}','Rejected')">Reject</button></td></tr>`).join("")}</tbody></table></div>`:"<div class='empty'>No pending withdrawals.</div>"}
 function reviewDeposit(id,status){if(window.TRADAX_USER){toast('Use the server-verified Admin Control Center to review real requests.');return;}const d=state.deposits.find(x=>x.id===id);if(!d||d.status!=="Pending Review")return;d.status=status;if(status==="Approved"){state.balance+=d.amount;const tx=state.transactions.find(t=>t.id===id);if(tx)tx.status="Approved"}else{const tx=state.transactions.find(t=>t.id===id);if(tx)tx.status="Rejected"}auditEvent("Reviewed a deposit request");save();loadSecureAdmin();toast("Deposit marked "+status.toLowerCase()+" in server-backed.")}
 function reviewWithdrawal(id,status){if(window.TRADAX_USER){toast('Use the server-verified Admin Control Center to review real requests.');return;}const w=state.withdrawals.find(x=>x.id===id);if(!w||w.status!=="Pending Review")return;w.status=status;if(status==="Rejected"){state.balance+=w.amount}const tx=state.transactions.find(t=>t.id===id);if(tx)tx.status=status;auditEvent("Reviewed a withdrawal request");save();loadSecureAdmin();toast("Withdrawal marked "+status.toLowerCase()+" in server-backed.")}
-function renderAll(){processMaturities();if($("currencyPHP")){$("currencyPHP").classList.toggle("active",state.displayCurrency!=="USD");$("currencyUSD").classList.toggle("active",state.displayCurrency==="USD")}$("memberName").textContent=state.profile.name;$("memberHandle").textContent=state.profile.username;$("profileName").value=state.profile.name;$("profileUsername").value=state.profile.username;renderPlans();renderWallet();renderTransactions();renderReferrals();renderTradeHistory();renderContent();if($("planDetailPage").classList.contains("active"))renderPlanDetail();if($("admin").classList.contains("active"))loadSecureAdmin();renderEngagement();renderHomeActivity();renderFloatingActivity();renderPortfolio();renderSecurity()}
+function renderAll(){processMaturities();renderHomePortfolio();renderHomeActivity();renderNotificationBadge();if($("currencyPHP")){$("currencyPHP").classList.toggle("active",state.displayCurrency!=="USD");$("currencyUSD").classList.toggle("active",state.displayCurrency==="USD")}$("memberName").textContent=state.profile.name;$("memberHandle").textContent=state.profile.username;$("profileName").value=state.profile.name;$("profileUsername").value=state.profile.username;renderPlans();renderWallet();renderTransactions();renderReferrals();renderTradeHistory();renderContent();if($("planDetailPage").classList.contains("active"))renderPlanDetail();if($("admin").classList.contains("active"))loadSecureAdmin();renderEngagement();renderHomeActivity();renderFloatingActivity();renderPortfolio();renderSecurity()}
 
 // TRADAX server wallet integration (read-only until member authentication and payment review are deployed).
 async function refreshServerWallet(){
@@ -1277,7 +1277,7 @@ bootstrapTradax();
     state.referrals=(referrals.referrals||[]).map(x=>({name:x.display_name||x.email,status:x.qualified_at?'Qualified':'Registered',joinedAt:new Date(x.created_at).getTime()}));
     renderReferrals();
     state.trades=(positions.positions||[]).map(x=>({id:String(x.id),planId:String(x.plan_id),plan:x.name,amount:Number(x.principal),profit:x.status==='active'?Number(x.principal)*Number(x.rate_percent)/100:Number(x.reward_paid||0),isGift:!!x.is_gift,status:x.status==='active'?'Active':'Completed',createdAt:new Date(x.created_at||Date.now()).getTime(),activationAt:x.activation_at,maturesAt:x.matures_at}));
-    renderWallet(); renderTransactions(); renderTradeHistory(); renderPortfolio(); renderWithdrawalHistory();
+    renderWallet(); renderTransactions(); renderTradeHistory(); renderPortfolio(); renderHomePortfolio(); renderHomeActivity(); renderNotificationBadge(); renderWithdrawalHistory();
     const rows=$('serverLedgerRows');
     if(rows) rows.innerHTML=(ledger.entries||[]).length?'<div class="table-wrap"><table class="data-table"><thead><tr><th>REFERENCE</th><th>TYPE</th><th>AMOUNT</th><th>STATUS</th><th>DATE</th></tr></thead><tbody>'+(ledger.entries||[]).map(x=>'<tr><td>'+escHtml(x.reference)+'</td><td>'+escHtml(x.entryType)+'</td><td>'+escHtml(x.direction)+' '+fmt(x.amount)+'</td><td>'+escHtml(x.status)+'</td><td>'+escHtml(new Date(x.createdAt).toLocaleString())+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">No server ledger entries yet.</div>';
     const a=$('serverWalletAvailable'),st=$('serverWalletStatus'),note=$('serverWalletNote');
@@ -1471,6 +1471,39 @@ window.openTradeDesk=function(){const p=(state.plans||[]).find(x=>x.status==='Ac
  #secureAdmin-plans .sa-plan-actions button{width:100%;padding:10px 7px;font-size:12px}
  #secureAdmin-plans #saAddPlanCard{padding:16px}
 }
+/* TRADAX VIP dashboard enhancements — additive, preserving the existing layout */
+.vip-insights,.home-activity-card{margin:16px 0 20px;padding:18px 19px;border:1px solid #46516a;border-radius:22px;background:linear-gradient(145deg,#293047,#1c2234);box-shadow:0 12px 30px rgba(5,10,22,.13)}
+.vip-insights-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+.vip-insights-head h2{margin:4px 0 3px;font-size:20px;letter-spacing:-.3px;color:#fff}
+.vip-insights-head p{margin:0;color:#aeb8c9;font-size:11px}
+.vip-insights-head .eyebrow{color:var(--teal)}
+.vip-metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.vip-metric{min-width:0;padding:13px 14px;border:1px solid #ffffff17;border-radius:15px;background:#ffffff08}
+.vip-metric small{display:block;color:#aeb8c9;font-size:9px;font-weight:850;letter-spacing:1px}
+.vip-metric strong{display:block;margin-top:7px;color:#fff;font-size:clamp(17px,3.8vw,22px);font-weight:850;overflow-wrap:anywhere}
+.vip-metric:nth-child(2) strong,.vip-metric:nth-child(4) strong{color:var(--teal)}
+.vip-insights-note{margin:12px 2px 0;color:#9da8ba;font-size:10px;line-height:1.5}
+.home-activity-card .activity-list{display:grid;gap:0}
+.home-activity-card .activity-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 2px;border-bottom:1px solid #ffffff18}
+.home-activity-card .activity-item:last-child{border-bottom:0}
+.home-activity-card .activity-item strong{display:block;color:#f4f7fb;font-size:12px}
+.home-activity-card .activity-item small{display:block;margin-top:4px;color:#9da8ba;font-size:10px;overflow-wrap:anywhere}
+.home-activity-card .activity-amount{color:var(--teal);font-size:13px;font-weight:850;text-align:right;white-space:nowrap}
+.home-activity-card .activity-amount small{color:#aeb8c9;font-weight:650}
+.home-activity-card .empty{color:#aeb8c9;padding:18px 8px}
+.notification-trigger{position:relative;display:grid;place-items:center}
+.notification-trigger .line-icon{width:24px;height:24px}
+.notification-badge{position:absolute;top:5px;right:5px;min-width:17px;height:17px;padding:0 4px;border:2px solid var(--navy);border-radius:99px;background:#e16b78;color:#fff;font-size:9px;line-height:13px;font-weight:900;text-align:center}
+.notifications-modal{max-width:560px}
+.notifications-list{display:grid;gap:0;max-height:58dvh;overflow:auto}
+.notification-row{display:flex;align-items:center;gap:11px;padding:13px 2px;border-bottom:1px solid #edf0f3}
+.notification-row:last-child{border-bottom:0}
+.notification-symbol{width:36px;height:36px;flex:none;border-radius:12px;display:grid;place-items:center;background:#e8f8f7;color:#207f7b;font-size:19px;font-weight:900}
+.notification-copy{flex:1;min-width:0}
+.notification-copy strong,.notification-value strong{display:block;color:var(--ink);font-size:12px}
+.notification-copy small,.notification-value small{display:block;margin-top:4px;color:#8992a1;font-size:10px;overflow-wrap:anywhere}
+.notification-value{text-align:right;min-width:100px}
+@media(max-width:650px){.vip-insights,.home-activity-card{padding:16px 14px;border-radius:19px}.vip-insights-head h2{font-size:18px}.vip-metric{padding:12px 11px}.notification-value{min-width:84px}}
 </style>
 <script>
 /* Secure TRADAX admin UI: all displayed records/actions come from protected server endpoints. */

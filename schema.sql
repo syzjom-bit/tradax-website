@@ -71,6 +71,8 @@ CREATE TABLE IF NOT EXISTS trading_plans (
   starts_at TIMESTAMPTZ,
   ends_at TIMESTAMPTZ,
   capacity INTEGER CHECK (capacity IS NULL OR capacity >= 0),
+  claimed_count_override INTEGER CHECK (claimed_count_override IS NULL OR claimed_count_override >= 0),
+  claimed_count_note TEXT NOT NULL DEFAULT '',
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -139,9 +141,10 @@ ALTER TABLE trading_plans ADD COLUMN IF NOT EXISTS max_amount NUMERIC(18,2);
 CREATE TABLE IF NOT EXISTS platform_reserve (
   id INTEGER PRIMARY KEY CHECK (id = 1),
   available NUMERIC(18,2) NOT NULL DEFAULT 0 CHECK (available >= 0),
+  locked NUMERIC(18,2) NOT NULL DEFAULT 0 CHECK (locked >= 0),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-INSERT INTO platform_reserve(id, available) VALUES (1, 0) ON CONFLICT (id) DO NOTHING;
+INSERT INTO platform_reserve(id, available, locked) VALUES (1, 0, 0) ON CONFLICT (id) DO NOTHING;
 
 CREATE TABLE IF NOT EXISTS plan_positions (
   id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

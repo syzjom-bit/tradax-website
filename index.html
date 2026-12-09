@@ -402,7 +402,7 @@
 </section>
 <div class="section-title"><h2>Trading Plans</h2><span>Swipe to explore →</span></div><div class="plan-grid" id="homePlans"></div>
 <section class="vip-insights" aria-label="VIP portfolio summary">
- <div class="vip-insights-head"><div><span class="eyebrow">MEMBER OVERVIEW</span><h2>VIP Portfolio</h2><p>Quick summary of your active positions</p></div><button class="btn btn-outline btn-sm" type="button" onclick="go('walletPage')">View all</button></div>
+ <div class="vip-insights-head"><div><span class="eyebrow">MEMBER OVERVIEW</span><h2>VIP Portfolio</h2><p>Quick summary of your active positions</p></div><button class="btn btn-outline btn-sm" type="button" onclick="go('walletPage')">View portfolio</button></div>
  <div class="vip-metric-grid">
   <div class="vip-metric"><small>ACTIVE CAPITAL</small><strong id="homeActiveCapital">₱0.00</strong></div>
   <div class="vip-metric"><small>PROJECTED PROFIT*</small><strong id="homeProjectedProfit">₱0.00</strong></div>
@@ -411,7 +411,7 @@
 </section>
 <div class="light-card" id="giftedPlanSummary" hidden></div>
 
-<div class="grid-2"><div class="metric"><small>ACTIVE TRADES</small><strong id="activeTradeCount">0</strong></div><div class="metric"><small>TOTAL REFERRALS</small><strong id="refCount">0</strong></div></div>
+<div class="grid-2"><div class="metric"><small>TOTAL REFERRALS</small><strong id="refCount">0</strong></div></div>
 
 </section>
 
@@ -448,10 +448,11 @@
 </section>
 
 <section class="page" id="walletPage">
-<div class="page-head"><div><h1>My Wallet</h1><p>Available, locked and pending balances</p></div></div>
-<div class="light-card" id="serverWalletCard"><div class="section-title"><h2>Server wallet</h2><span id="serverWalletStatus">Checking connection…</span></div><div class="grid-2"><div class="metric"><small>DATABASE AVAILABLE (PHP)</small><strong id="serverWalletAvailable">₱0.00</strong></div><div class="metric"><small>LEDGER ENTRIES</small><strong id="serverWalletEntries">0</strong></div></div><p class="muted small" id="serverWalletNote">This is your server-side wallet balance. All credited funds must come from approved requests or completed server transactions.</p><button class="btn btn-outline btn-sm" onclick="refreshServerWallet()">Refresh server wallet</button><div id="serverLedgerRows" class="empty" style="margin-top:10px">No server ledger entries.</div></div>
-<div class="grid-2"><div class="metric"><small>AVAILABLE</small><strong id="walletAvailable">₱0.00</strong></div><div class="metric"><small>LOCKED CAPITAL</small><strong id="walletLocked">₱0.00</strong></div><div class="metric"><small>PENDING DEPOSIT</small><strong id="walletPending">₱0.00</strong></div><div class="metric"><small>REALIZED  PROFIT</small><strong id="walletProfit">₱0.00</strong></div></div>
+<div class="page-head"><div><h1>VIP Portfolio &amp; Wallet</h1><p>Complete portfolio overview and account balances</p></div></div>
 <div class="light-card"><h3>Portfolio overview</h3><p class="muted small">Figures below are calculated from this browser's recorded positions only.</p><div class="grid-2"><div class="metric"><small>ACTIVE TRADE CAPITAL</small><strong id="portfolioCapital">₱0.00</strong></div><div class="metric"><small>PROJECTED  PROFIT</small><strong id="portfolioProjected">₱0.00</strong></div><div class="metric"><small>COMPLETED TRADES</small><strong id="portfolioCompleted">0</strong></div><div class="metric"><small>REALIZED  PROFIT</small><strong id="portfolioRealized">₱0.00</strong></div></div></div>
+<div class="light-card" id="serverWalletCard"><div class="section-title"><h2>Server Wallet Ledger</h2><span id="serverWalletStatus">Checking connection…</span></div><div class="grid-2"><div class="metric"><small>DATABASE AVAILABLE (PHP)</small><strong id="serverWalletAvailable">₱0.00</strong></div><div class="metric"><small>LEDGER ENTRIES</small><strong id="serverWalletEntries">0</strong></div></div><p class="muted small" id="serverWalletNote">This is your server-side wallet balance. All credited funds must come from approved requests or completed server transactions.</p><button class="btn btn-outline btn-sm" onclick="refreshServerWallet()">Refresh server wallet</button><div id="serverLedgerRows" class="empty" style="margin-top:10px">No server ledger entries.</div></div>
+<div class="grid-2"><div class="metric"><small>AVAILABLE</small><strong id="walletAvailable">₱0.00</strong></div><div class="metric"><small>LOCKED CAPITAL</small><strong id="walletLocked">₱0.00</strong></div><div class="metric"><small>PENDING DEPOSIT</small><strong id="walletPending">₱0.00</strong></div><div class="metric"><small>REALIZED  PROFIT</small><strong id="walletProfit">₱0.00</strong></div></div>
+
 <div class="light-card"><h3>Wallet actions</h3><div class="inline-actions"><button class="btn btn-primary" onclick="openDeposit()">Deposit</button><button class="btn btn-outline" onclick="openWithdraw()">Withdraw</button><button class="btn btn-outline" onclick="go('transactions')">Transactions</button></div></div>
 </section>
 

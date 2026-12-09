@@ -343,6 +343,10 @@
 .faq-entry p{font-size:13px;line-height:1.65;color:#687487;margin:10px 0 2px;white-space:pre-wrap}
 .policy-text{white-space:pre-wrap;overflow-wrap:anywhere}
 
+
+/* VIP wallet identity + matched header icon sizing */
+.topbar .icon-btn{display:grid;place-items:center;width:42px;height:42px;padding:0;line-height:1}
+.topbar .icon-btn .line-icon{width:24px;height:24px;flex:none}
 </style>
 
 <style id="tradax-plan-modal-fix">
@@ -370,14 +374,14 @@
 <body>
 <div class="app">
 <header class="topbar">
-<button class="icon-btn" aria-label="Open profile" onclick="go('profile')">♙</button>
+<button class="icon-btn" aria-label="Open profile" onclick="go('profile')"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20v-1.5a7.5 7.5 0 0 1 15 0V20z"/></svg></button>
 <div class="brand">TRADAX<small>TRADING HUB</small></div>
 <button class="icon-btn" aria-label="Notifications" onclick="showNotifications()"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></button>
 </header>
 <main>
 <section class="page active" id="home">
 <div class="wallet-hero">
-<div class="wallet-head"><div class="avatar">♜</div><div class="member"><div class="eyebrow">MEMBER WALLET</div><div class="member-name" id="memberName">Member Name</div><div class="handle" id="memberHandle">@member</div></div><div class="status-pill"><span class="status-dot"></span><span id="memberStatus"> ACCOUNT</span></div></div>
+<div class="wallet-head"><div class="avatar">♜</div><div class="member"><div class="eyebrow">VIP WALLET</div><div class="member-name" id="memberName">Member Name</div><div class="handle" id="memberHandle">@member</div></div><div class="status-pill"><span class="status-dot"></span><span id="memberStatus">VIP MEMBER</span></div></div>
 <div class="funds"><div class="funds-label">AVAILABLE FUNDS</div><div class="funds-row"><div class="fund-amount" id="fundAmount">₱0.00</div><button class="eye" id="toggleFunds" onclick="toggleBalance()" aria-label="Hide balance">◉</button></div><div class="wallet-sub"><span>Locked: <b id="lockedAmount">₱0.00</b></span><span>Pending: <b id="pendingAmount">₱0.00</b></span></div></div>
 </div>
 <div class="quick-actions">
@@ -1215,7 +1219,7 @@ async function bootstrapTradax(){
   state.profile.username=data.member.username?'@'+data.member.username:'@'+String(data.member.email||'member').split('@')[0];
   $('memberName').textContent=state.profile.name;
   $('memberHandle').textContent=state.profile.username;
-  $('memberStatus').textContent='MEMBER ACCOUNT';
+  $('memberStatus').textContent='VIP MEMBER';
   $('profileName').value=state.profile.name;
   $('profileUsername').value=state.profile.username;
   const adminItem=$('adminMenuItem');

@@ -1405,11 +1405,20 @@ async function loadSecureAdminPlans(){
 }
 async function secureSetClaimedCount(id){
  const p=secureAdminState.plans.find(x=>Number(x.id)===Number(id));if(!p)return;
- saOpenModal('Set verified claimed count',`<label class="field">Verified total claimed<input id="samClaimedCount" type="number" min="${Number(p.database_claimed||0)}" step="1" value="${Number(p.claimed||0)}"></label><label class="field">Verification note / source<input id="samClaimedNote" maxlength="240" placeholder="e.g. Reconciled paid orders through Dec 9"></label><p class="muted small">This is for verified off-platform claims only. It cannot be lower than database-recorded member activations. The change is recorded in the admin audit log; do not enter estimates or invented scarcity numbers.</p>`,async()=>{
+ const dbCount=Number(p.database_claimed||0);
+ saOpenModal('Set verified claimed count',`<label class="field">Verified total claimed<input id="samClaimedCount" type="number" min="${dbCount}" step="1" value="${Number(p.claimed||0)}" required></label><label class="field">Verification note / source (required)<input id="samClaimedNote" maxlength="240" required placeholder="Describe the records checked, e.g. reconciled paid orders / receipt IDs"></label><p class="muted small">Enter only claims supported by real, checked records. The total cannot be below the ${dbCount} database-recorded activations. Your note is saved in the admin audit log. Do not use estimates or invented scarcity numbers.</p>`,async()=>{
   const count=Number(document.getElementById('samClaimedCount').value),note=document.getElementById('samClaimedNote').value.trim();
-  if(!Number.isSafeInteger(count)||count<Number(p.database_claimed||0)||!note)throw Error('Enter a whole number at least as high as the database count and provide a verification note.');
+  if(!Number.isSafeInteger(count)||count<0)throw Error('Claimed total must be a non-negative whole number.');
+  if(count<dbCount)throw Error('The total cannot be lower than the '+dbCount+' database-recorded activations.');
+  if(!note)throw Error('Add the verification note/source before saving.');
   await saApi('/api/admin/plans/'+id+'/claimed-count',{method:'PATCH',body:JSON.stringify({claimedCount:count,verificationNote:note})});
-  await loadSecureAdminPlans();saStatus('Verified claimed count saved and audited.');
+  await loadSecureAdminPlans();
+  const response=await fetch('/api/plans',{credentials:'same-origin',headers:{'Accept':'application/json'}});
+  if(!response.ok)throw Error('Saved, but the dashboard refresh failed. Reload the page to see the latest count.');
+  const publicData=await response.json();
+  state.plans=(publicData.plans||[]).map(x=>({id:String(x.id),name:x.name,desc:x.description||'',rate:Number(x.display_rate),term:Number(x.term_days),status:x.enabled?'Active':'Inactive',promotional:!!x.promotional,maxSlots:Number(x.capacity||0),claimed:Number(x.claimed||0),startsAt:x.starts_at||'',endsAt:x.ends_at||'',minAmount:Number(x.min_amount||0),maxAmount:x.max_amount==null?'':Number(x.max_amount)}));
+  if(typeof renderPlans==='function')renderPlans();
+  saStatus('Verified claimed count saved. Admin table and dashboard refreshed.');
  });
 }
 async function secureCreatePlan(){

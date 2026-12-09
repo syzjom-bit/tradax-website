@@ -575,18 +575,18 @@ These terms are a starting draft only. They must be reviewed by qualified Philip
 <div class="light-card"><div class="section-title"><h3>Withdrawal requests</h3><button class="btn btn-outline btn-sm" onclick="loadSecureAdminWithdrawals()">Refresh</button></div><div id="saWithdrawalList" class="table-wrap">Loading…</div></div>
 </div>
 <div class="admin-pane" id="secureAdmin-plans">
-<div class="light-card" id="saAddPlanCard"><h3>Add a plan</h3><div class="field-row"><label class="field">Plan code<input id="saPlanCode" maxlength="30" placeholder="PLAN01"></label><label class="field">Plan name<input id="saPlanName" maxlength="50"></label></div>
+<div class="light-card" id="saAddPlanCard"><h3>Add a plan</h3>
+<div class="field-row"><label class="field">Plan code<input id="saPlanCode" maxlength="30" placeholder="PLAN01"></label><label class="field">Plan name<input id="saPlanName" maxlength="50"></label></div>
 <label class="field">Description<textarea id="saPlanDescription" maxlength="240"></textarea></label>
 <div class="field-row"><label class="field">Display rate (%)<input id="saPlanRate" type="number" min="0" max="100" step="0.01"></label><label class="field">Term (days)<input id="saPlanDays" type="number" min="1" max="3650" step="1"></label></div>
 <div class="field-row"><label class="field">Minimum amount (PHP)<input id="saPlanMin" type="number" min="0" step="0.01"></label><label class="field">Maximum amount (PHP)<input id="saPlanMax" type="number" min="0" step="0.01"></label></div>
 <label class="field"><span><input id="saPlanEnabled" type="checkbox"> Enable plan for members</span></label>
 <div class="field-row"><label class="field"><span><input id="saPlanPromotional" type="checkbox"> Limited-time FOMO promotion</span></label><label class="field">Capacity (blank = unlimited)<input id="saPlanCapacity" type="number" min="1" step="1" placeholder="e.g. 100"></label></div>
 <div class="field-row"><label class="field">Promotion starts<input id="saPlanStarts" type="datetime-local"></label><label class="field">Promotion ends<input id="saPlanEnds" type="datetime-local"></label></div>
-<p class="muted small">Claimed count is calculated from actual active and matured plan records. It is not manually editable.</p>
-<button class="btn btn-primary btn-block" onclick="secureCreatePlan()">Create plan</button>
-<div class="light-card"><div class="section-title"><h3>Database trading plans</h3><button class="btn btn-outline btn-sm" onclick="loadSecureAdminPlans()">Refresh</button></div><div id="saPlanList" class="table-wrap">Loading…</div></div>
-<div class="light-card"><div class="section-title"><h3>Database trading plans</h3><button class="btn btn-outline btn-sm" onclick="loadSecureAdminPlans()">Refresh</button></div><div id="saPlanList" class="table-wrap">Loading…</div></div>
+<p class="muted small">Claimed count is calculated from actual active and matured plan records. Verified off-platform claims can be adjusted separately with a verification note.</p>
+<button type="button" class="btn btn-primary btn-block" onclick="secureCreatePlan()">Create plan</button>
 </div>
+<div class="light-card"><div class="section-title"><h3>Database trading plans</h3><button type="button" class="btn btn-outline btn-sm" onclick="loadSecureAdminPlans()">Refresh</button></div><div id="saPlanList" class="table-wrap">Loading…</div></div>
 <div class="light-card"><div class="section-title"><h3>Member plan activations</h3><button class="btn btn-outline btn-sm" onclick="loadSecureAdminPositions()">Refresh</button></div><div id="saPositionList" class="table-wrap">Loading…</div></div>
 </div>
 <div class="admin-pane" id="secureAdmin-members">

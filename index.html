@@ -339,6 +339,17 @@
 .faq-entry p{font-size:13px;line-height:1.65;color:#687487;margin:10px 0 2px;white-space:pre-wrap}
 .policy-text{white-space:pre-wrap;overflow-wrap:anywhere}
 
+
+/* TRADAX approved responsive plan-card alignment */
+.plan-grid{align-items:stretch}
+.plan-grid>.plan-card{box-sizing:border-box;display:flex;flex-direction:column;min-width:0}
+.plan-grid>.plan-card>.plan-top{flex:1 0 auto}
+.plan-grid>.plan-card>.plan-activity{margin-top:auto}
+@media(max-width:600px){
+  .plan-grid{align-items:stretch;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+  .plan-grid>.plan-card{flex:0 0 min(320px,88%);scroll-snap-align:start}
+}
+
 </style>
 </head>
 <body>
@@ -365,7 +376,7 @@
   <div class="campaign-main"><div><h3 id="campaignTitle">Member update</h3><p id="campaignMessage"></p></div><div class="campaign-countdown" id="campaignCountdown" hidden><small>CAMPAIGN ENDS IN</small><strong id="campaignTimer">—</strong></div></div>
   <p class="campaign-foot" id="campaignFoot">See campaign terms for details.</p><button class="btn btn-primary btn-sm" style="margin-top:10px" onclick="go('plans')">EXPLORE PLANS</button>
 </section>
-<div class="grid-2" style="margin:12px 0 20px"><div class="metric"><small>ACTIVE ACTIVE POSITIONS</small><strong id="platformActiveCount">0</strong></div><div class="metric"><small>AVAILABLE PROMO SLOTS</small><strong id="platformPromoSlots">—</strong></div></div>
+<div class="grid-2" style="margin:12px 0 20px"><div class="metric"><small>ACTIVE POSITIONS</small><strong id="platformActiveCount">0</strong></div><div class="metric"><small>AVAILABLE PROMO SLOTS</small><strong id="platformPromoSlots">—</strong></div></div>
 <div class="section-title"><h2>Trading Plans</h2><span>Swipe to explore →</span></div><div class="plan-grid" id="homePlans"></div>
 
 <div class="grid-2"><div class="metric"><small>ACTIVE TRADES</small><strong id="activeTradeCount">0</strong></div><div class="metric"><small>TOTAL REFERRALS</small><strong id="refCount">0</strong></div></div>
@@ -775,9 +786,9 @@ function toggleBalance(){hiddenBalance=!hiddenBalance;$("fundAmount").textConten
 function showNotifications(){const count=state.deposits.filter(x=>x.status==="Pending Review").length+state.withdrawals.filter(x=>x.status==="Pending Review").length;toast(count?count+" request(s) awaiting demo review.":"No new notifications.")}
 let currentPlanDetailId=null,planTradeTab="Active";
 function getPlanStats(p){const rows=state.trades.filter(t=>t.planId===p.id),active=rows.filter(t=>t.status==="Active"),done=rows.filter(t=>t.status==="Completed");return{rows,active,done,capital:active.reduce((s,t)=>s+Number(t.amount||0),0),projected:active.reduce((s,t)=>s+Number(t.profit||0),0),earned:done.reduce((s,t)=>s+Number(t.profit||0),0)}}
-function planPromoState(p){if(!p.promotional)return null;const now=Date.now(),start=p.startsAt?new Date(p.startsAt).getTime():0,end=p.endsAt?new Date(p.endsAt).getTime():0,max=Math.max(0,Number(p.maxSlots||0)),claimed=Math.max(0,Number(p.claimed||0)),remaining=max?Math.max(0,max-claimed):null;let status="LIVE";if(start&&now<start)status="UPCOMING";else if(end&&now>=end)status="CLOSED";else if(max&&remaining===0)status="SOLD OUT";return{status,remaining,max,claimed,end,start,live:status==="LIVE"}}
-function renderPlans(){const visible=state.plans.filter(p=>p.status==="Active");const cards=visible.map(p=>{const st=getPlanStats(p),promo=planPromoState(p);if(promo&&!promo.live)return `<article class="plan-card promo-card"><div class="plan-top"><div class="plan-status">${promo.status}</div><div class="plan-name">${esc(p.name)}</div><div class="plan-desc">${esc(p.desc||"")}</div><div class="promo-meta"><span class="promo-chip">${promo.max?promo.remaining+" slots left":"Limited time"}</span><span class="promo-chip">${promo.claimed} claimed · demo count</span></div></div></article>`;return `<article class="plan-card ${promo?"promo-card":""} plan-card-clickable" role="button" tabindex="0" aria-label="Open ${esc(p.name)} trade list" onclick="openPlanPage('${esc(p.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openPlanPage('${esc(p.id)}')}"><div class="plan-top">${promo?'<div class="plan-status">LIMITED-TIME PROMOTION</div>':''}<div class="plan-name">${esc(p.name)}</div><div class="plan-desc">${Number(p.rate)}% illustrative display rate · ${Number(p.term)}-day term</div><div class="plan-status"><span class="status-dot"></span>${esc(p.status)}</div>${promo?`<div class="promo-compact-row"><span class="promo-chip hot">${promo.remaining===null?"Limited availability":promo.remaining+" slots left"}</span><span class="promo-chip" data-promo-countdown="${esc(p.id)}">Closing soon</span><span class="promo-claimed">${promo.claimed} claimed · demo</span></div><div class="promo-progress"><span style="width:${promo.max?Math.min(100,promo.claimed/promo.max*100):0}%"></span></div>`:""}</div><div class="plan-activity"><span><strong>${st.active.length}</strong> active positions</span><span class="arrow" aria-hidden="true">→</span></div><div class="plan-stats"><div class="stat"><span>▣ Capital</span><strong>${money(st.capital)}</strong></div><div class="stat"><span>↗ Projected amount</span><strong>${money(st.projected)}</strong></div><div class="stat"><span>◷ Completed amount</span><strong>${money(st.earned)}</strong></div></div></article>`}).join("");const emptyPlans='<div class="empty">No enabled plans are currently published in the database. The administrator can add and publish a plan from Admin Control Center.</div>';$("homePlans").innerHTML=cards||emptyPlans;$("allPlans").innerHTML=cards||emptyPlans;const slots=visible.filter(p=>p.promotional&&planPromoState(p)?.live).reduce((n,p)=>n+(planPromoState(p).remaining??0),0);if($("platformActiveCount"))$("platformActiveCount").textContent=String(state.trades.filter(t=>t.status==="Active").length);if($("platformPromoSlots"))$("platformPromoSlots").textContent=slots?String(slots):"—";updatePromoCountdowns()}
-function updatePromoCountdowns(){document.querySelectorAll('[data-promo-countdown]').forEach(el=>{const p=state.plans.find(x=>x.id===el.dataset.promoCountdown),end=p?.endsAt?new Date(p.endsAt).getTime():0,left=end-Date.now();if(!end){el.textContent="Limited time";return}if(left<=0){el.textContent="Closed";return}const d=Math.floor(left/86400000),h=Math.floor(left%86400000/3600000),m=Math.floor(left%3600000/60000);el.textContent="Closes in "+(d?d+"d ":"")+h+"h "+m+"m"})}
+function planPromoState(p){if(!p.promotional)return null;const now=Date.now(),start=p.startsAt?new Date(p.startsAt).getTime():0,end=p.endsAt?new Date(p.endsAt).getTime():0,max=Math.max(0,Number(p.maxSlots||0)),claimed=Math.max(0,Number(p.claimed||0)),remaining=max?Math.max(0,max-claimed):null;let status="LIVE";if(max>0&&claimed>=max)status="FULLY CLAIMED";else if(start&&now<start)status="UPCOMING";else if(end&&now>=end)status="PROMO ENDED";return{status,remaining,max,claimed,end,start,live:status==="LIVE"}}
+function renderPlans(){const visible=state.plans.filter(p=>p.status==="Active");const cards=visible.map(p=>{const st=getPlanStats(p),promo=planPromoState(p);if(promo&&!promo.live)return `<article class="plan-card promo-card"><div class="plan-top"><div class="plan-status">${promo.status}</div><div class="plan-name">${esc(p.name)}</div><div class="plan-desc">${esc(p.desc||"")}</div><div class="promo-meta"><span class="promo-chip">${promo.max?promo.remaining+" slots available":"Limited time"}</span><span class="promo-chip">${promo.claimed} verified claimed</span></div></div></article>`;return `<article class="plan-card ${promo?"promo-card":""} plan-card-clickable" role="button" tabindex="0" aria-label="Open ${esc(p.name)} trade list" onclick="openPlanPage('${esc(p.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openPlanPage('${esc(p.id)}')}"><div class="plan-top">${promo?'<div class="plan-status">LIMITED-TIME PROMOTION</div>':''}<div class="plan-name">${esc(p.name)}</div><div class="plan-desc">${Number(p.rate)}% illustrative display rate · ${Number(p.term)}-day term</div><div class="plan-status"><span class="status-dot"></span>${esc(p.status)}</div>${promo?`<div class="promo-compact-row"><span class="promo-chip hot">${promo.remaining===null?"Limited availability":promo.remaining+" slots available"}</span><span class="promo-chip" data-promo-countdown="${esc(p.id)}">Closing soon</span><span class="promo-claimed">${promo.claimed} verified claimed</span></div><div class="promo-progress"><span style="width:${promo.max?Math.min(100,promo.claimed/promo.max*100):0}%"></span></div>`:""}</div><div class="plan-activity"><span><strong>${st.active.length}</strong> active positions</span><span class="arrow" aria-hidden="true">→</span></div><div class="plan-stats"><div class="stat"><span>▣ Capital</span><strong>${money(st.capital)}</strong></div><div class="stat"><span>↗ Projected amount</span><strong>${money(st.projected)}</strong></div><div class="stat"><span>◷ Completed amount</span><strong>${money(st.earned)}</strong></div></div></article>`}).join("");const emptyPlans='<div class="empty">No enabled plans are currently published in the database. The administrator can add and publish a plan from Admin Control Center.</div>';$("homePlans").innerHTML=cards||emptyPlans;$("allPlans").innerHTML=cards||emptyPlans;const slots=visible.filter(p=>p.promotional&&planPromoState(p)?.live).reduce((n,p)=>n+(planPromoState(p).remaining??0),0);if($("platformActiveCount"))$("platformActiveCount").textContent=String(state.trades.filter(t=>t.status==="Active").length);if($("platformPromoSlots"))$("platformPromoSlots").textContent=slots?String(slots):"—";updatePromoCountdowns()}
+function updatePromoCountdowns(){document.querySelectorAll('[data-promo-countdown]').forEach(el=>{const p=state.plans.find(x=>x.id===el.dataset.promoCountdown);if(!p){el.textContent="PROMOTION";return}const now=Date.now(),start=p.startsAt?new Date(p.startsAt).getTime():0,end=p.endsAt?new Date(p.endsAt).getTime():0;let target=0,label="";if(p.maxSlots>0&&p.claimed>=p.maxSlots){el.textContent="FULLY CLAIMED";return}if(start&&now<start){target=start;label="PROMO STARTS IN"}else if(end&&now<end){target=end;label="PROMO ENDS IN"}else if(end&&now>=end){el.textContent="PROMO ENDED";return}else{el.textContent="PROMO LIVE";return}const left=Math.max(0,target-now),d=Math.floor(left/86400000),h=Math.floor(left%86400000/3600000),m=Math.floor(left%3600000/60000);el.textContent=label+" "+(d?d+"d ":"")+h+"h "+m+"m"})}
 function openPlanPage(id){if(!state.plans.some(p=>p.id===id))return;currentPlanDetailId=id;planTradeTab="Active";go("planDetailPage")}
 function setPlanTradeTab(tab){planTradeTab=tab==="Completed"?"Completed":"Active";renderPlanDetail()}
 function renderPlanDetail(){if(!currentPlanDetailId)return;const p=state.plans.find(x=>x.id===currentPlanDetailId);if(!p){go("home");return}const s=getPlanStats(p);$("planDetailName").textContent=p.name;$("planDetailSubtitle").textContent=Number(p.rate)+"% illustrative return · "+Number(p.term)+"-day term";$("planDetailActiveCount").textContent=s.active.length+" ACTIVE";$("planDetailCapital").textContent=money(s.capital);$("planDetailProjected").textContent=money(s.projected);$("planDetailEarned").textContent=money(s.earned);$("planTabActiveCount").textContent=s.active.length;$("planTabCompletedCount").textContent=s.done.length;$("planTabActive").classList.toggle("active",planTradeTab==="Active");$("planTabCompleted").classList.toggle("active",planTradeTab==="Completed");$("planTabActive").setAttribute("aria-selected",String(planTradeTab==="Active"));$("planTabCompleted").setAttribute("aria-selected",String(planTradeTab==="Completed"));const rows=planTradeTab==="Active"?s.active:s.done;const target=$("planTradeList");if(!rows.length){const label=planTradeTab==="Active"?"active":"completed";target.innerHTML=`<div class="plan-trade-empty"><svg class="empty-lock line-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><h3>No ${label} ${esc(p.name)} trades</h3><p>${planTradeTab==="Active"?"Start a position to see its progress here.":"Completed positions appear here after maturity."}</p>${planTradeTab==="Active"?'<button class="btn btn-primary" onclick="openTradingDesk()">Open trading desk</button>':""}</div>`;return}target.innerHTML=rows.map(t=>`<div class="plan-trade-record"><div><strong>${esc(t.id)}</strong><small>${esc(t.status)} · ${new Date(t.createdAt).toLocaleDateString()}</small></div><div class="record-value">${money(t.amount)}<small>${planTradeTab==="Active"?"Projected "+money(t.profit):"Earned "+money(t.profit)}</small></div></div>`).join("")}
@@ -1224,7 +1235,7 @@ bootstrapTradax();
  const $=id=>document.getElementById(id);
  const api=async(url,opt={})=>{const r=await fetch(url,{credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json',...(opt.headers||{})},...opt});let d={};try{d=await r.json()}catch{}if(!r.ok)throw new Error(d.error||'request_failed');return d};
  const say=m=>typeof toast==='function'?toast(m):alert(m);
- function mapPlan(p){return{id:String(p.id),code:p.code,name:p.name,desc:p.description||'',rate:Number(p.display_rate),term:Number(p.term_days),status:p.enabled?'Active':'Inactive',promotional:!!p.promotional,maxSlots:Number(p.capacity||0),claimed:0,startsAt:p.starts_at||'',endsAt:p.ends_at||'',minAmount:Number(p.min_amount||0),maxAmount:p.max_amount==null?'':Number(p.max_amount)}}
+ function mapPlan(p){return{id:String(p.id),code:p.code,name:p.name,desc:p.description||'',rate:Number(p.display_rate),term:Number(p.term_days),status:p.enabled?'Active':'Inactive',promotional:!!p.promotional,maxSlots:Number(p.capacity||0),claimed:Number(p.claimed_count||0),startsAt:p.starts_at||'',endsAt:p.ends_at||'',minAmount:Number(p.min_amount||0),maxAmount:p.max_amount==null?'':Number(p.max_amount)}}
  async function loadAdminPlans(){const d=await api('/api/admin/plans');state.plans=(d.plans||[]).map(mapPlan);refreshPlanAdmin()}
  window.newPlan=function(){const code='PLAN'+Date.now().toString(36).toUpperCase().slice(-8);state.plans.push({id:'new:'+code,code,name:'New plan',desc:'',rate:0,term:7,status:'Inactive',promotional:false,maxSlots:0,claimed:0,startsAt:'',endsAt:'',minAmount:0,maxAmount:''});refreshPlanAdmin();$('editPlanSelect').value='new:'+code;loadPlanEditor()};
  window.savePlan=async function(){const id=$('editPlanSelect').value,p=state.plans.find(x=>x.id===id);if(!p)return;const rate=Number($('editPlanRate').value),term=Number($('editPlanTerm').value),promo=$('editPlanPromo').value==='true',name=$('editPlanName').value.trim(),desc=$('editPlanDesc').value.trim(),enabled=$('editPlanStatus').value==='Active',capacity=promo?Number($('editPlanMaxSlots').value||0):null,starts=$('editPlanStarts').value,ends=$('editPlanEnds').value;if(!name||!Number.isFinite(rate)||rate<0||rate>100||!Number.isInteger(term)||term<1||term>3650){say('Check plan name, rate (0–100), and term.');return}if(promo&&(!capacity||!ends||new Date(ends)<=new Date())){say('Promotional plans need capacity and a future closing date.');return}const body={name,description:desc,rate,termDays:term,enabled,promotional:promo,capacity,startsAt:promo&&starts?new Date(starts).toISOString():null,endsAt:promo&&ends?new Date(ends).toISOString():null,minAmount:p.minAmount||0,maxAmount:p.maxAmount||null};try{if(id.startsWith('new:'))await api('/api/admin/plans',{method:'POST',body:JSON.stringify({...body,code:p.code})});else await api('/api/admin/plans/'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify(body)});await loadAdminPlans();say('Plan saved to the database.')}catch(e){say('Could not save plan: '+e.message)}};
@@ -1240,7 +1251,7 @@ bootstrapTradax();
  const $=id=>document.getElementById(id);
  const api=async(url,opt={})=>{const r=await fetch(url,{credentials:'same-origin',headers:{'Accept':'application/json','Content-Type':'application/json',...(opt.headers||{})},...opt});let d={};try{d=await r.json()}catch{}if(!r.ok)throw new Error(d.error||('HTTP '+r.status));return d};
  const say=m=>typeof window.toast==='function'?window.toast(m):alert(m);
- const planFrom=p=>({id:String(p.id),code:p.code,name:p.name,desc:p.description||'',rate:Number(p.display_rate),term:Number(p.term_days),status:p.enabled?'Active':'Inactive',promotional:!!p.promotional,maxSlots:Number(p.capacity||0),claimed:0,startsAt:p.starts_at||'',endsAt:p.ends_at||'',minAmount:Number(p.min_amount||0),maxAmount:p.max_amount==null?'':Number(p.max_amount)});
+ const planFrom=p=>({id:String(p.id),code:p.code,name:p.name,desc:p.description||'',rate:Number(p.display_rate),term:Number(p.term_days),status:p.enabled?'Active':'Inactive',promotional:!!p.promotional,maxSlots:Number(p.capacity||0),claimed:Number(p.claimed_count||0),startsAt:p.starts_at||'',endsAt:p.ends_at||'',minAmount:Number(p.min_amount||0),maxAmount:p.max_amount==null?'':Number(p.max_amount)});
  let adminPlansReady=false;
  async function refreshPlansFromServer(){const d=await api('/api/plans');state.plans=(d.plans||[]).map(planFrom);renderPlans();}
  async function refreshAdminPlans(){const d=await api('/api/admin/plans');state.plans=(d.plans||[]).map(planFrom);adminPlansReady=true;refreshPlanAdmin();}
@@ -1426,6 +1437,101 @@ async function secureFundReserve(){
  if(!confirm('Confirm this amount has already been received and verified externally?'))return;
  try{await saApi('/api/admin/reserve/fund',{method:'POST',body:JSON.stringify({amount,reference})});document.getElementById('saReserveAmount').value='';document.getElementById('saReserveReference').value='';await loadSecureAdminOverview();saStatus('Reserve record updated.')}catch(e){saStatus('Reserve update failed: '+e.message,true)}
 }
+</script>
+
+
+<script id="tradax-withdrawal-server-flow">
+(function(){
+  const byId=id=>document.getElementById(id);
+  const apiCall=async(url,options={})=>{
+    const response=await fetch(url,{credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json',...(options.headers||{})},...options});
+    let data={};try{data=await response.json()}catch(_){}
+    if(!response.ok)throw new Error(data.error||'request_failed');
+    return data;
+  };
+  const notify=message=>{if(typeof window.toast==='function')window.toast(message);else if(typeof window.toastMsg==='function')window.toastMsg(message);else alert(message)};
+  let setupData={pinConfigured:false,destinations:[]};
+  const methodOptions=()=>String((typeof state!=='undefined'?state.settings?.payoutMethods:undefined)||'GCash,Maya,Bank transfer').split(',').map(x=>x.trim()).filter(Boolean);
+  function setupMarkup(){
+    const box=byId('withdrawSetupForm');if(!box)return;
+    box.innerHTML='<div class="light-card"><h3>Secure withdrawal setup</h3><p class="muted small">Your PIN and payout destinations are saved to your TRADAX account.</p>'+
+      '<label class="field">New withdrawal PIN<input id="serverNewPin" type="password" inputmode="numeric" maxlength="8" placeholder="4–8 digits"></label>'+
+      '<label class="field">Confirm withdrawal PIN<input id="serverConfirmPin" type="password" inputmode="numeric" maxlength="8" placeholder="Confirm PIN"></label>'+
+      '<button type="button" class="btn btn-primary btn-block" id="serverSavePin">Save PIN</button><hr>'+
+      '<label class="field">Payout method<select id="serverDestMethod">'+methodOptions().map(x=>'<option>'+String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</option>').join('')+'</select></label>'+
+      '<label class="field">Account holder name<input id="serverDestName" maxlength="100" placeholder="Account holder name"></label>'+
+      '<label class="field">Account number / payout details<textarea id="serverDestDetails" maxlength="180" placeholder="GCash/Maya number or bank account details"></textarea></label>'+
+      '<button type="button" class="btn btn-outline btn-block" id="serverSaveDestination">Save payout destination</button></div>';
+    byId('serverSavePin').onclick=savePin;
+    byId('serverSaveDestination').onclick=saveDestination;
+  }
+  function renderSavedDestinations(){
+    const select=byId('withdrawDestinationSelect');if(!select)return;
+    select.innerHTML=setupData.destinations.map(d=>{
+      const title=[d.method,d.account_name,d.account_details].filter(Boolean).join(' · ');
+      return '<option value="'+Number(d.id)+'">'+title.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</option>';
+    }).join('');
+  }
+  async function refreshSetup(){
+    setupData=await apiCall('/api/withdrawal-setup');
+    if(byId('pinStatus'))byId('pinStatus').textContent=setupData.pinConfigured?'Configured':'Not configured';
+    if(byId('destinationStatus'))byId('destinationStatus').textContent=setupData.destinations.length?setupData.destinations.length+' saved destination(s)':'No saved destination';
+    renderSavedDestinations();
+  }
+  async function savePin(){
+    const pin=byId('serverNewPin')?.value||'',confirmPin=byId('serverConfirmPin')?.value||'';
+    try{await apiCall('/api/withdrawal-setup/pin',{method:'PUT',body:JSON.stringify({pin,confirmPin})});byId('serverNewPin').value='';byId('serverConfirmPin').value='';await refreshSetup();notify('Withdrawal PIN saved securely.');}
+    catch(e){notify('Could not save PIN: '+e.message);}
+  }
+  async function saveDestination(){
+    const method=byId('serverDestMethod')?.value||'',accountName=byId('serverDestName')?.value.trim()||'',accountDetails=byId('serverDestDetails')?.value.trim()||'';
+    try{await apiCall('/api/withdrawal-setup/destinations',{method:'POST',body:JSON.stringify({method,accountName,accountDetails})});byId('serverDestName').value='';byId('serverDestDetails').value='';await refreshSetup();notify('Payout destination saved.');}
+    catch(e){notify('Could not save payout destination: '+e.message);}
+  }
+  window.openWithdraw=async function(){
+    if(!byId('withdrawModal'))return;
+    if(byId('withdrawSetup'))byId('withdrawSetup').hidden=false;
+    if(byId('withdrawRequest'))byId('withdrawRequest').hidden=true;
+    if(byId('withdrawSetupForm'))byId('withdrawSetupForm').innerHTML='<p class="muted small">Loading saved withdrawal setup…</p>';
+    if(typeof window.openModal==='function')window.openModal('withdrawModal');
+    try{await refreshSetup();setupMarkup();await refreshSetup();}
+    catch(e){if(byId('withdrawSetupForm'))byId('withdrawSetupForm').textContent='Could not load saved payout setup: '+e.message;notify('Withdrawal setup could not be loaded. Please try again.');}
+  };
+  window.showWithdrawSetup=async function(){
+    if(byId('withdrawSetup'))byId('withdrawSetup').hidden=false;
+    if(byId('withdrawRequest'))byId('withdrawRequest').hidden=true;
+    try{await refreshSetup();setupMarkup();}catch(e){notify('Could not load setup: '+e.message);}
+  };
+  window.showWithdrawPin=function(){setupMarkup();byId('serverNewPin')?.focus();};
+  window.showWithdrawDestination=function(){setupMarkup();byId('serverDestMethod')?.focus();};
+  window.showWithdrawRequest=async function(){
+    try{
+      await refreshSetup();
+      if(!setupData.pinConfigured){notify('Please save your withdrawal PIN first.');return;}
+      if(!setupData.destinations.length){notify('Please save at least one payout destination first.');return;}
+      renderSavedDestinations();
+      if(byId('withdrawSetup'))byId('withdrawSetup').hidden=true;
+      if(byId('withdrawRequest'))byId('withdrawRequest').hidden=false;
+      const balance=Number((typeof state!=='undefined'?state.balance:0)||0);
+      if(byId('withdrawAvailable'))byId('withdrawAvailable').textContent='₱'+balance.toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
+      if(byId('withdrawLimits'))byId('withdrawLimits').textContent='Minimum: ₱'+Number((typeof state!=='undefined'?state.settings?.minWithdraw:100)||100).toLocaleString('en-PH')+' · Maximum: ₱'+Number((typeof state!=='undefined'?state.settings?.maxWithdraw:50000)||50000).toLocaleString('en-PH');
+    }catch(e){notify('Could not verify withdrawal setup: '+e.message);}
+  };
+  window.submitWithdrawal=async function(){
+    const amount=Number(byId('withdrawAmount')?.value),destinationId=Number(byId('withdrawDestinationSelect')?.value),pin=byId('withdrawPinInput')?.value||'';
+    if(!Number.isFinite(amount)||amount<=0){notify('Enter a valid withdrawal amount.');return;}
+    if(!Number.isSafeInteger(destinationId)||destinationId<1){notify('Select a saved payout destination.');return;}
+    if(!/^\d{4,8}$/.test(pin)){notify('Enter your 4–8 digit withdrawal PIN.');return;}
+    try{
+      await apiCall('/api/withdrawals',{method:'POST',body:JSON.stringify({amount,destinationId,pin})});
+      if(byId('withdrawPinInput'))byId('withdrawPinInput').value='';
+      if(typeof window.closeModal==='function')window.closeModal('withdrawModal');
+      if(typeof window.refreshMemberState==='function')await window.refreshMemberState();
+      else if(typeof window.loadMemberData==='function')await window.loadMemberData();
+      notify('Withdrawal request submitted. Funds are held pending admin review.');
+    }catch(e){notify('Withdrawal failed: '+e.message);}
+  };
+})();
 </script>
 
 </body>

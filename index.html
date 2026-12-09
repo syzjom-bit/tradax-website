@@ -575,8 +575,7 @@ These terms are a starting draft only. They must be reviewed by qualified Philip
 <div class="light-card"><div class="section-title"><h3>Withdrawal requests</h3><button class="btn btn-outline btn-sm" onclick="loadSecureAdminWithdrawals()">Refresh</button></div><div id="saWithdrawalList" class="table-wrap">Loading…</div></div>
 </div>
 <div class="admin-pane" id="secureAdmin-plans">
-<div class="light-card"><div class="section-title"><h3>Database trading plans</h3><button class="btn btn-outline btn-sm" onclick="loadSecureAdminPlans()">Refresh</button></div><div id="saPlanList" class="table-wrap">Loading…</div></div>
-<div class="light-card"><h3>Add a plan</h3><div class="field-row"><label class="field">Plan code<input id="saPlanCode" maxlength="30" placeholder="PLAN01"></label><label class="field">Plan name<input id="saPlanName" maxlength="50"></label></div>
+<div class="light-card" id="saAddPlanCard"><h3>Add a plan</h3><div class="field-row"><label class="field">Plan code<input id="saPlanCode" maxlength="30" placeholder="PLAN01"></label><label class="field">Plan name<input id="saPlanName" maxlength="50"></label></div>
 <label class="field">Description<textarea id="saPlanDescription" maxlength="240"></textarea></label>
 <div class="field-row"><label class="field">Display rate (%)<input id="saPlanRate" type="number" min="0" max="100" step="0.01"></label><label class="field">Term (days)<input id="saPlanDays" type="number" min="1" max="3650" step="1"></label></div>
 <div class="field-row"><label class="field">Minimum amount (PHP)<input id="saPlanMin" type="number" min="0" step="0.01"></label><label class="field">Maximum amount (PHP)<input id="saPlanMax" type="number" min="0" step="0.01"></label></div>
@@ -584,7 +583,10 @@ These terms are a starting draft only. They must be reviewed by qualified Philip
 <div class="field-row"><label class="field"><span><input id="saPlanPromotional" type="checkbox"> Limited-time FOMO promotion</span></label><label class="field">Capacity (blank = unlimited)<input id="saPlanCapacity" type="number" min="1" step="1" placeholder="e.g. 100"></label></div>
 <div class="field-row"><label class="field">Promotion starts<input id="saPlanStarts" type="datetime-local"></label><label class="field">Promotion ends<input id="saPlanEnds" type="datetime-local"></label></div>
 <p class="muted small">Claimed count is calculated from actual active and matured plan records. It is not manually editable.</p>
-<button class="btn btn-primary btn-block" onclick="secureCreatePlan()">Create plan</button></div>
+<button class="btn btn-primary btn-block" onclick="secureCreatePlan()">Create plan</button>
+<div class="light-card"><div class="section-title"><h3>Database trading plans</h3><button class="btn btn-outline btn-sm" onclick="loadSecureAdminPlans()">Refresh</button></div><div id="saPlanList" class="table-wrap">Loading…</div></div>
+<div class="light-card"><div class="section-title"><h3>Database trading plans</h3><button class="btn btn-outline btn-sm" onclick="loadSecureAdminPlans()">Refresh</button></div><div id="saPlanList" class="table-wrap">Loading…</div></div>
+</div>
 <div class="light-card"><div class="section-title"><h3>Member plan activations</h3><button class="btn btn-outline btn-sm" onclick="loadSecureAdminPositions()">Refresh</button></div><div id="saPositionList" class="table-wrap">Loading…</div></div>
 </div>
 <div class="admin-pane" id="secureAdmin-members">
@@ -1334,6 +1336,36 @@ window.openTradeDesk=function(){const p=(state.plans||[]).find(x=>x.status==='Ac
 
 <div class="modal-backdrop" id="saAdminModal" onclick="if(event.target===this)saCloseModal()"><div class="modal"><div class="modal-head"><h2 id="saModalTitle">Admin action</h2><button class="modal-close" type="button" onclick="saCloseModal()">×</button></div><div id="saModalBody"></div><div class="modal-actions"><button class="btn btn-outline" type="button" onclick="saCloseModal()">Cancel</button><button class="btn btn-primary" type="button" id="saModalSave">Save</button></div></div></div>
 <style>#saAdminModal .field{display:block;margin:12px 0}#saAdminModal input,#saAdminModal select,#saAdminModal textarea{width:100%;min-height:46px;border:1px solid #d8dee7;border-radius:12px;padding:11px 12px;font:inherit;background:#fff;color:#182033}#saAdminModal input[type=checkbox]{width:auto;min-height:0}#saAdminModal .field-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media(max-width:600px){#saAdminModal .field-row{grid-template-columns:1fr}#saAdminModal .modal{max-height:86dvh;overflow:auto;padding:17px}}</style>
+
+<style>
+/* Mobile-first admin plan manager: readable cards and reachable create form. */
+#secureAdmin-plans #saPlanList{min-width:0;overflow:visible}
+#secureAdmin-plans .sa-plan-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#secureAdmin-plans .sa-plan-card{min-width:0;border:1px solid #e0e5eb;border-radius:17px;padding:16px;background:#fff;color:#202638;overflow-wrap:anywhere}
+#secureAdmin-plans .sa-plan-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+#secureAdmin-plans .sa-plan-card-head strong{display:block;font-size:15px;line-height:1.35}
+#secureAdmin-plans .sa-plan-card-head small,#secureAdmin-plans .sa-plan-claims small{display:block;color:#788395;font-size:11px;line-height:1.5;margin-top:4px}
+#secureAdmin-plans .sa-plan-status{flex:0 0 auto;border-radius:30px;padding:5px 8px;font-size:10px;font-weight:800}
+#secureAdmin-plans .sa-plan-status.is-enabled{background:#e6f8f4;color:#168477}
+#secureAdmin-plans .sa-plan-status.is-disabled{background:#f1f3f6;color:#657184}
+#secureAdmin-plans .sa-plan-card>p{font-size:12px;color:#697589;line-height:1.5;margin:10px 0}
+#secureAdmin-plans .sa-plan-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#secureAdmin-plans .sa-plan-facts span{background:#f4f6f8;border-radius:10px;padding:9px}
+#secureAdmin-plans .sa-plan-facts small{display:block;color:#7c8797;font-size:10px}
+#secureAdmin-plans .sa-plan-facts b{display:block;font-size:13px;margin-top:3px}
+#secureAdmin-plans .sa-plan-claims{margin-top:10px;padding-top:10px;border-top:1px solid #e8ebef;font-size:12px}
+#secureAdmin-plans .sa-plan-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}
+#secureAdmin-plans .sa-plan-actions button{min-height:40px;white-space:normal}
+#secureAdmin-plans #saAddPlanCard{margin-bottom:16px}
+#secureAdmin-plans #saAddPlanCard .btn-block{min-height:48px}
+@media(max-width:650px){
+ #secureAdmin-plans .sa-plan-list{grid-template-columns:minmax(0,1fr);gap:11px}
+ #secureAdmin-plans .sa-plan-card{padding:14px}
+ #secureAdmin-plans .sa-plan-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #secureAdmin-plans .sa-plan-actions button{width:100%;padding:10px 7px;font-size:12px}
+ #secureAdmin-plans #saAddPlanCard{padding:16px}
+}
+</style>
 <script>
 /* Secure TRADAX admin UI: all displayed records/actions come from protected server endpoints. */
 const secureAdminState={plans:[],members:[]};
@@ -1400,8 +1432,18 @@ function saIso(id){const v=document.getElementById(id)?.value;return v?new Date(
 function saOpenModal(title,html,onSave){document.getElementById('saModalTitle').textContent=title;document.getElementById('saModalBody').innerHTML=html;const modal=document.getElementById('saAdminModal');modal.classList.add('open');document.getElementById('saModalSave').onclick=async()=>{try{await onSave();saCloseModal()}catch(e){saStatus('Action failed: '+e.message,true)}}}
 function saCloseModal(){document.getElementById('saAdminModal')?.classList.remove('open')}
 async function loadSecureAdminPlans(){
- const d=await saApi('/api/admin/plans'),rows=d.plans||[];secureAdminState.plans=rows;const el=document.getElementById('saPlanList');
- el.innerHTML=rows.length?'<table class="data-table"><thead><tr><th>PLAN</th><th>RATE / TERM</th><th>STATUS</th><th>FOMO / CLAIMED</th><th>ACTIONS</th></tr></thead><tbody>'+rows.map(x=>`<tr><td><strong>${saEsc(x.name)}</strong><br><small>${saEsc(x.code)}</small><br><small>${saEsc(x.description||'')}</small></td><td>${saEsc(x.display_rate)}%<br>${saEsc(x.term_days)} days</td><td>${x.enabled?'Enabled':'Disabled'}</td><td>${x.promotional?'Promotion':'Standard'}<br>${Number(x.claimed||0)} / ${x.capacity==null?'Unlimited':saEsc(x.capacity)}<br><small>Database activations: ${Number(x.database_claimed||0)}${x.claimed_count_override!=null?' · Verified admin total: '+Number(x.claimed_count_override):''}</small><br><small>${x.starts_at?saEsc(new Date(x.starts_at).toLocaleString()):'No start'} – ${x.ends_at?saEsc(new Date(x.ends_at).toLocaleString()):'No end'}</small></td><td><div class="inline-actions"><button class="btn btn-outline btn-sm" onclick="secureTogglePlan(${Number(x.id)},${!x.enabled})">${x.enabled?'Disable':'Enable'}</button><button class="btn btn-outline btn-sm" onclick="secureEditPlan(${Number(x.id)})">Edit</button><button class="btn btn-outline btn-sm" onclick="secureSetClaimedCount(${Number(x.id)})">Set verified count</button><button class="btn btn-danger btn-sm" onclick="secureDeletePlan(${Number(x.id)})">Delete</button></div></td></tr>`).join('')+'</tbody></table>':'<div class="empty">No plans have been created in the database.</div>';
+ const d=await saApi('/api/admin/plans'),rows=d.plans||[];
+ secureAdminState.plans=rows;
+ const el=document.getElementById('saPlanList');
+ if(!el)return;
+ el.innerHTML=rows.length?'<div class="sa-plan-list">'+rows.map(x=>`
+  <article class="sa-plan-card">
+   <div class="sa-plan-card-head"><div><strong>${saEsc(x.name)}</strong><small>${saEsc(x.code)} · ${x.promotional?'Limited-time promotion':'Standard plan'}</small></div><span class="sa-plan-status ${x.enabled?'is-enabled':'is-disabled'}">${x.enabled?'Enabled':'Disabled'}</span></div>
+   <p>${saEsc(x.description||'No description')}</p>
+   <div class="sa-plan-facts"><span><small>Rate</small><b>${saEsc(x.display_rate)}%</b></span><span><small>Term</small><b>${saEsc(x.term_days)} days</b></span><span><small>Minimum</small><b>${saMoney(x.min_amount)}</b></span><span><small>Maximum</small><b>${x.max_amount==null?'No limit':saMoney(x.max_amount)}</b></span></div>
+   <div class="sa-plan-claims"><b>Claims: ${Number(x.claimed||0)} / ${x.capacity==null?'Unlimited':saEsc(x.capacity)}</b><small>Database activations: ${Number(x.database_claimed||0)}${x.claimed_count_override!=null?' · Verified admin total: '+Number(x.claimed_count_override):''}</small><small>${x.starts_at?saEsc(new Date(x.starts_at).toLocaleString()):'No start'} – ${x.ends_at?saEsc(new Date(x.ends_at).toLocaleString()):'No end'}</small></div>
+   <div class="sa-plan-actions"><button type="button" class="btn btn-outline btn-sm" onclick="secureTogglePlan(${Number(x.id)},${!x.enabled})">${x.enabled?'Disable':'Enable'}</button><button type="button" class="btn btn-outline btn-sm" onclick="secureEditPlan(${Number(x.id)})">Edit</button><button type="button" class="btn btn-outline btn-sm" onclick="secureSetClaimedCount(${Number(x.id)})">Set verified count</button><button type="button" class="btn btn-danger btn-sm" onclick="secureDeletePlan(${Number(x.id)})">Delete</button></div>
+  </article>`).join('')+'</div>':'<div class="empty">No plans have been created. Use the Add a plan form above.</div>';
 }
 async function secureSetClaimedCount(id){
  const p=secureAdminState.plans.find(x=>Number(x.id)===Number(id));if(!p)return;

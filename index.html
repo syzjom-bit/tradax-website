@@ -340,6 +340,23 @@
 .policy-text{white-space:pre-wrap;overflow-wrap:anywhere}
 
 </style>
+
+<style id="tradax-plan-modal-fix">
+/* Mobile-safe plan and trade dialogs */
+#tradeModal.modal-backdrop,#planDetailsModal.modal-backdrop{align-items:center;padding:16px 12px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#tradeModal .modal,#planDetailsModal .modal{width:min(100%,560px);max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;padding:clamp(16px,4vw,24px);margin:auto}
+#tradeModal .dark-panel{margin:12px 0;padding:clamp(15px,4vw,22px)}
+#tradeModal .dark-panel h1{font-size:clamp(38px,11vw,52px)!important}
+#tradeModal .light-card{padding:16px;margin:12px 0}
+#tradeModal .trade-amount-row{display:grid;grid-template-columns:minmax(0,1fr) 82px;gap:10px;align-items:stretch;width:100%}
+#tradeModal .trade-amount-row .input{width:100%;min-width:0;margin:0;height:54px}
+#tradeModal .trade-amount-row button{width:100%;min-width:0;height:54px;padding:0 8px;white-space:nowrap}
+#tradeModal .projection{padding:17px;margin:13px 0}
+#tradeModal .projection-total strong{font-size:clamp(21px,6vw,28px)}
+#tradeModal .notice{font-size:12px}
+@media(max-width:420px){#tradeModal .modal-head h2,#planDetailsModal .modal-head h2{font-size:21px}#tradeModal .projection-row{font-size:12px}#tradeModal .trade-amount-row{grid-template-columns:minmax(0,1fr) 76px}}
+</style>
+
 </head>
 <body>
 <div class="app">
@@ -1388,7 +1405,7 @@ async function secureReviewWithdrawal(id,decision){
 async function loadSecureAdminPlans(){
  const d=await saApi('/api/admin/plans'),rows=d.plans||[];secureAdminState.plans=rows;
  const el=document.getElementById('saPlanList');
- el.innerHTML=rows.length?'<table class="data-table"><thead><tr><th>PLAN</th><th>RATE</th><th>TERM</th><th>PROMO CLAIMED</th><th>AVAILABLE</th><th>PROMO WINDOW</th><th>STATUS</th><th>UPDATE</th></tr></thead><tbody>'+rows.map(x=>{const cap=x.promotional&&x.capacity!==null?Number(x.capacity):null,claimed=Number(x.claimed||0),remaining=cap===null?'—':Math.max(0,cap-claimed);return `<tr><td><strong>${saEsc(x.name)}</strong><br><small>${saEsc(x.code)}</small><br><small>${saEsc(x.description||'')}</small></td><td>${saEsc(x.display_rate)}%</td><td>${saEsc(x.term_days)} days</td><td>${x.promotional?claimed+(cap===null?'':' / '+cap):'—'}</td><td>${remaining}</td><td><small>${x.promotional?saEsc(x.starts_at?new Date(x.starts_at).toLocaleString():'No start')+'<br>to '+saEsc(x.ends_at?new Date(x.ends_at).toLocaleString():'No end'):'—'}</small></td><td>${x.enabled?'Enabled':'Disabled'}</td><td><button class="btn btn-outline btn-sm" onclick="secureTogglePlan(${Number(x.id)},${!x.enabled})">${x.enabled?'Disable':'Enable'}</button> <button class="btn btn-outline btn-sm" onclick="secureEditPlan(${Number(x.id)})">Edit</button></td></tr>`}).join('')+'</tbody></table>':'<div class="empty">No plans have been created in the database.</div>';
+ el.innerHTML=rows.length?'<table class="data-table"><thead><tr><th>PLAN</th><th>RATE</th><th>TERM</th><th>STATUS</th><th>UPDATE</th></tr></thead><tbody>'+rows.map(x=>`<tr><td><strong>${saEsc(x.name)}</strong><br><small>${saEsc(x.code)}</small><br><small>${saEsc(x.description||'')}</small></td><td>${saEsc(x.display_rate)}%</td><td>${saEsc(x.term_days)} days</td><td>${x.enabled?'Enabled':'Disabled'}</td><td><button class="btn btn-outline btn-sm" onclick="secureTogglePlan(${Number(x.id)},${!x.enabled})">${x.enabled?'Disable':'Enable'}</button> <button class="btn btn-outline btn-sm" onclick="secureEditPlan(${Number(x.id)})">Edit</button></td></tr>`).join('')+'</tbody></table>':'<div class="empty">No plans have been created in the database.</div>';
 }
 async function secureCreatePlan(){
  const ids=['saPlanCode','saPlanName','saPlanDescription','saPlanRate','saPlanDays','saPlanMin','saPlanMax','saPlanEnabled'];
@@ -1396,7 +1413,7 @@ async function secureCreatePlan(){
  if(els.some(el=>!el)){saStatus('Plan form is incomplete: a required field is missing from the page.',true);return;}
  const [codeEl,nameEl,descriptionEl,rateEl,daysEl,minEl,maxEl,enabledEl]=els;
  const code=codeEl.value.trim(),name=nameEl.value.trim(),description=descriptionEl.value.trim(),rate=Number(rateEl.value),termDays=Number(daysEl.value),minAmount=Number(minEl.value||0),maxRaw=maxEl.value,enabled=enabledEl.checked;
- if(!code||!name||!Number.isFinite(rate)||rate<0||rate>100||!Number.isInteger(termDays)||termDays<1||termDays>3650){saStatus('Enter a plan code, plan name, rate from 0–100, and a valid term.',true);return;}
+ if(!code||!name||!Number.isFinite(rate)||rate<0||rate>100||!Number.isInteger(termDays)||termDays<1||termDays>3650){saStatus('Enter a plan code, plan name, rate from 0 to 100, and a valid term.',true);return;}
  if(maxRaw&&(!Number.isFinite(Number(maxRaw))||Number(maxRaw)<minAmount)){saStatus('Maximum amount must be greater than or equal to the minimum amount.',true);return;}
  try{await saApi('/api/admin/plans',{method:'POST',body:JSON.stringify({code,name,description,rate,termDays,minAmount,maxAmount:maxRaw?Number(maxRaw):null,enabled})});await loadSecureAdminPlans();await loadSecureAdminOverview();saStatus('Plan created in the database.');}
  catch(e){saStatus('Plan creation failed: '+e.message,true)}
@@ -1410,19 +1427,7 @@ async function secureEditPlan(id){
  const description=prompt('Plan description:',p.description||'');if(description===null)return;
  const rate=prompt('Display rate (%):',p.display_rate);if(rate===null)return;
  const termDays=prompt('Term in days:',p.term_days);if(termDays===null)return;
- const promotional=confirm('Enable limited-time promotional/FOMO display for this plan?');
- let capacity=null,startsAt=null,endsAt=null;
- if(promotional){
-  const cap=prompt('Total promo slots/capacity:',p.capacity??'');if(cap===null)return;capacity=Number(cap);
-  const startDefault=p.starts_at?new Date(p.starts_at).toISOString().slice(0,16):'';
-  const endDefault=p.ends_at?new Date(p.ends_at).toISOString().slice(0,16):'';
-  startsAt=prompt('Promo start date/time (YYYY-MM-DDTHH:mm, PH local time):',startDefault);if(startsAt===null)return;
-  endsAt=prompt('Promo end date/time (YYYY-MM-DDTHH:mm, PH local time):',endDefault);if(endsAt===null)return;
-  if(!Number.isInteger(capacity)||capacity<1||!endsAt||!Number.isFinite(new Date(endsAt).getTime())){saStatus('Enter a valid promo capacity and end date/time.',true);return;}
- }
- if(!name.trim()||!Number.isFinite(Number(rate))||Number(rate)<0||Number(rate)>100||!Number.isInteger(Number(termDays))||Number(termDays)<1||Number(termDays)>3650){saStatus('Check plan name, rate (0–100), and term.',true);return;}
- const body={name:name.trim(),description,rate:Number(rate),termDays:Number(termDays),promotional,capacity,startsAt:promotional&&startsAt?new Date(startsAt).toISOString():null,endsAt:promotional?new Date(endsAt).toISOString():null};
- try{await saApi('/api/admin/plans/'+id,{method:'PATCH',body:JSON.stringify(body)});await loadSecureAdminPlans();saStatus('Plan and promotional settings saved to the database.')}catch(e){saStatus('Plan update failed: '+e.message,true)}
+ try{await saApi('/api/admin/plans/'+id,{method:'PATCH',body:JSON.stringify({name,description,rate:Number(rate),termDays:Number(termDays)})});await loadSecureAdminPlans();saStatus('Plan updated in the database.')}catch(e){saStatus('Plan update failed: '+e.message,true)}
 }
 async function loadSecureAdminMembers(){
  const d=await saApi('/api/admin/members'),rows=d.members||[],el=document.getElementById('saMemberList');
@@ -1438,6 +1443,76 @@ async function secureFundReserve(){
  if(!confirm('Confirm this amount has already been received and verified externally?'))return;
  try{await saApi('/api/admin/reserve/fund',{method:'POST',body:JSON.stringify({amount,reference})});document.getElementById('saReserveAmount').value='';document.getElementById('saReserveReference').value='';await loadSecureAdminOverview();saStatus('Reserve record updated.')}catch(e){saStatus('Reserve update failed: '+e.message,true)}
 }
+</script>
+
+
+<script id="tradax-plan-modal-and-minimum-fix">
+(function(){
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ const peso=n=>'₱'+Number(n||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
+ let selectedPlan=null;
+ function getPlan(id){return (state?.plans||[]).find(p=>String(p.id)===String(id));}
+ function setTradeMin(p){const min=Math.max(0,Number(p.minAmount||0));const max=p.maxAmount==null||p.maxAmount===''?null:Number(p.maxAmount);$('tradeMinimum').textContent='MINIMUM '+peso(min);$('tradeAmount').min=String(min);$('tradeAmount').max=max===null?'':String(max);$('tradeAmount').placeholder=min?peso(min):'₱ 0.00';return min;}
+ window.openPlanPage=function(id){
+   const p=getPlan(id);if(!p){if(typeof toast==='function')toast('Plan details are unavailable. Refresh and try again.');return;}
+   if(p.status!=='Active'){if(typeof toast==='function')toast('This plan is currently unavailable.');return;}
+   selectedPlan=p;
+   $('detailTitle').textContent=p.name;
+   $('detailDescription').textContent=p.desc||'Review the plan terms before proceeding.';
+   $('detailRate').textContent=Number(p.rate||0).toLocaleString('en-PH')+'%';
+   $('detailTerm').textContent=Number(p.term||0)+' days';
+   let extra=$('detailMinimum');
+   if(!extra){extra=document.createElement('div');extra.id='detailMinimum';extra.className='notice info';$('detailDescription').insertAdjacentElement('afterend',extra);}
+   extra.textContent='Minimum amount: '+peso(p.minAmount||0)+(p.maxAmount? ' · Maximum amount: '+peso(p.maxAmount):'');
+   $('detailTradeBtn').textContent='Continue to trade amount';
+   $('detailTradeBtn').onclick=function(){closeModal('planDetailsModal');window.openTrade(p.id);};
+   openModal('planDetailsModal');
+ };
+ window.openTrade=function(id){
+   const p=getPlan(id);if(!p||p.status!=='Active'){if(typeof toast==='function')toast('This plan is currently unavailable.');return;}
+   selectedPlan=p;window.currentTradePlan=p;
+   $('tradeTitle').textContent=p.name;$('tradeDesc').textContent=p.desc||'Review the terms before activating this plan.';
+   $('tradePlanName').textContent=p.name.toUpperCase();$('tradeRateBadge').textContent=Number(p.rate||0)+'%';$('tradeRateBig').textContent=Number(p.rate||0)+'%';$('projectionPlan').textContent=p.name.toUpperCase();
+   const min=setTradeMin(p);$('tradeAmount').value='';
+   $('executeTradeBtn').textContent='Continue / Activate plan';
+   $('executeTradeBtn').disabled=true;
+   window.updateProjection();openModal('tradeModal');
+ };
+ window.updateProjection=function(){
+   const amount=Math.max(0,Number($('tradeAmount').value)||0),p=selectedPlan||window.currentTradePlan;
+   const min=p?Math.max(0,Number(p.minAmount||0)):0,max=p&&p.maxAmount!==''&&p.maxAmount!=null?Number(p.maxAmount):null;
+   const rate=p?Number(p.rate||0):0,profit=amount*rate/100;
+   $('projectionProfit').textContent='+'+peso(profit);$('projectionCapital').textContent=peso(amount);$('projectionTotal').textContent=peso(amount+profit);
+   $('executeTradeBtn').disabled=!p||amount<min||amount>Number(state.balance||0)||(max!==null&&amount>max);
+ };
+ window.setTradeMax=function(){
+   const p=selectedPlan||window.currentTradePlan;if(!p)return;
+   const maxAllowed=p.maxAmount!==''&&p.maxAmount!=null?Math.min(Number(state.balance||0),Number(p.maxAmount)):Number(state.balance||0);
+   $('tradeAmount').value=maxAllowed>0?maxAllowed.toFixed(2):'';window.updateProjection();
+ };
+ window.executeTrade=async function(){
+   const p=selectedPlan||window.currentTradePlan;if(!p)return;
+   const amount=Number($('tradeAmount').value),min=Math.max(0,Number(p.minAmount||0)),max=p.maxAmount!==''&&p.maxAmount!=null?Number(p.maxAmount):null;
+   if(!Number.isFinite(amount)||amount<min){if(typeof toast==='function')toast('Minimum amount for this plan is '+peso(min));return;}
+   if(max!==null&&amount>max){if(typeof toast==='function')toast('Maximum amount for this plan is '+peso(max));return;}
+   if(amount>Number(state.balance||0)){if(typeof toast==='function')toast('Insufficient available wallet balance.');return;}
+   const btn=$('executeTradeBtn');btn.disabled=true;btn.textContent='Processing…';
+   try{
+     const response=await fetch('/api/plans/'+encodeURIComponent(p.id)+'/activate',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({amount})});
+     let data={};try{data=await response.json()}catch{}
+     if(!response.ok)throw new Error(data.error||'plan_activation_failed');
+     const [wallet,positions]=await Promise.all([fetch('/api/wallet',{credentials:'same-origin'}).then(r=>r.json()),fetch('/api/positions',{credentials:'same-origin'}).then(r=>r.json())]);
+     state.balance=Number(wallet.available||0);state.locked=Number(wallet.locked||0);state.trades=(positions.positions||[]).map(x=>({id:String(x.id),planId:String(x.plan_id),plan:x.name,amount:Number(x.principal),profit:Number(x.reward_paid||0),status:x.status==='active'?'Active':'Completed',createdAt:new Date(x.created_at).getTime(),maturesAt:x.matures_at}));
+     if(typeof renderWallet==='function')renderWallet();if(typeof renderTradeHistory==='function')renderTradeHistory();if(typeof renderPortfolio==='function')renderPortfolio();
+     closeModal('tradeModal');if(typeof toast==='function')toast('Plan activated successfully.');if(typeof go==='function')go('myTrade');
+   }catch(e){if(typeof toast==='function')toast('Activation failed: '+e.message);}
+   finally{btn.textContent='Continue / Activate plan';window.updateProjection();}
+ };
+ document.addEventListener('DOMContentLoaded',()=>{
+   const row=$('tradeAmount')?.closest('.copy-row');if(row)row.classList.add('trade-amount-row');
+ });
+})();
 </script>
 
 </body>

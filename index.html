@@ -339,22 +339,6 @@
 .faq-entry p{font-size:13px;line-height:1.65;color:#687487;margin:10px 0 2px;white-space:pre-wrap}
 .policy-text{white-space:pre-wrap;overflow-wrap:anywhere}
 
-
-/* Member management panel */
-#secureMemberModal{z-index:120;overflow-y:auto}
-#secureMemberModal .modal{width:min(100%,760px);max-height:88dvh}
-.member-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0 18px}
-.member-summary-grid>div{background:#f4f6f9;border:1px solid #e1e6ed;border-radius:13px;padding:12px;min-width:0}
-.member-summary-grid small{display:block;color:#778193;font-size:10px;font-weight:800;letter-spacing:.08em}
-.member-summary-grid strong{display:block;margin-top:5px;overflow-wrap:anywhere}
-.member-action-section{border-top:1px solid #e7ebf0;padding:14px 0}
-.member-action-section h3{margin:0 0 7px;font-size:16px}
-.member-action-section p{color:#778193;line-height:1.5;margin:5px 0 10px}
-.member-action-row{display:flex;gap:8px;flex-wrap:wrap}
-.member-action-row input,.member-action-row select{flex:1 1 180px;min-width:0;border:1px solid #dce2e9;border-radius:11px;padding:11px;color:#202638;background:#fff}
-.member-position{padding:10px 12px;border:1px solid #e3e8ee;border-radius:11px;margin:7px 0;color:#202638}
-@media(max-width:560px){#secureMemberModal{padding:8px}#secureMemberModal .modal{padding:16px;border-radius:19px;max-height:92dvh}.member-action-row>*{flex:1 1 100%}.member-summary-grid{grid-template-columns:1fr 1fr}}
-
 </style>
 </head>
 <body>
@@ -1322,8 +1306,8 @@ bootstrapTradax();
  async function loadAdminMembers(){let pane=$('pane-requests');if(!pane)return;let card=$('serverAdminMembers');if(!card){card=document.createElement('div');card.className='light-card';card.id='serverAdminMembers';card.innerHTML='<h3>Members</h3><div id="serverAdminMembersTable" class="empty">Loading members…</div>';pane.appendChild(card);}try{const d=await req('/api/admin/members'),rows=d.members||[];$('serverAdminMembersTable').innerHTML=rows.length?'<div class="table-wrap"><table class="data-table"><thead><tr><th>MEMBER</th><th>EMAIL</th><th>STATUS</th><th>AVAILABLE</th><th>LOCKED</th><th>JOINED</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+safeMember(x.display_name)+'</td><td>'+safeMember(x.email)+'</td><td>'+safeMember(x.status)+'</td><td>'+pesoMember(x.available)+'</td><td>'+pesoMember(x.locked)+'</td><td>'+safeMember(new Date(x.created_at).toLocaleDateString())+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">No members yet.</div>';}catch(e){$('serverAdminMembersTable').textContent='Could not load members: '+e.message;}}
  function safeMember(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
  function pesoMember(v){return '₱'+Number(v||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});}
- const previousGo=window.go;window.go=function(id){if(typeof previousGo==='function')previousGo(id);if(id==='admin'&&window.TRADAX_USER?.role==='admin'){loadReferralReward().catch(e=>console.error(e));}};
- document.addEventListener('DOMContentLoaded',()=>{if(window.TRADAX_USER?.role==='admin'){loadReferralReward().catch(()=>{});}});
+ const previousGo=window.go;window.go=function(id){if(typeof previousGo==='function')previousGo(id);if(id==='admin'&&window.TRADAX_USER?.role==='admin'){loadReferralReward().catch(e=>console.error(e));loadAdminMembers();}};
+ document.addEventListener('DOMContentLoaded',()=>{if(window.TRADAX_USER?.role==='admin'){loadReferralReward().catch(()=>{});loadAdminMembers();}});
 })();
 </script>
 
@@ -1404,7 +1388,7 @@ async function secureReviewWithdrawal(id,decision){
 async function loadSecureAdminPlans(){
  const d=await saApi('/api/admin/plans'),rows=d.plans||[];secureAdminState.plans=rows;
  const el=document.getElementById('saPlanList');
- el.innerHTML=rows.length?'<table class="data-table"><thead><tr><th>PLAN</th><th>RATE</th><th>TERM</th><th>STATUS</th><th>UPDATE</th></tr></thead><tbody>'+rows.map(x=>`<tr><td><strong>${saEsc(x.name)}</strong><br><small>${saEsc(x.code)}</small><br><small>${saEsc(x.description||'')}</small></td><td>${saEsc(x.display_rate)}%</td><td>${saEsc(x.term_days)} days</td><td>${x.enabled?'Enabled':'Disabled'}</td><td><button class="btn btn-outline btn-sm" onclick="secureTogglePlan(${Number(x.id)},${!x.enabled})">${x.enabled?'Disable':'Enable'}</button> <button class="btn btn-outline btn-sm" onclick="secureEditPlan(${Number(x.id)})">Edit</button></td></tr>`).join('')+'</tbody></table>':'<div class="empty">No plans have been created in the database.</div>';
+ el.innerHTML=rows.length?'<table class="data-table"><thead><tr><th>PLAN</th><th>RATE</th><th>TERM</th><th>PROMO CLAIMED</th><th>AVAILABLE</th><th>PROMO WINDOW</th><th>STATUS</th><th>UPDATE</th></tr></thead><tbody>'+rows.map(x=>{const cap=x.promotional&&x.capacity!==null?Number(x.capacity):null,claimed=Number(x.claimed||0),remaining=cap===null?'—':Math.max(0,cap-claimed);return `<tr><td><strong>${saEsc(x.name)}</strong><br><small>${saEsc(x.code)}</small><br><small>${saEsc(x.description||'')}</small></td><td>${saEsc(x.display_rate)}%</td><td>${saEsc(x.term_days)} days</td><td>${x.promotional?claimed+(cap===null?'':' / '+cap):'—'}</td><td>${remaining}</td><td><small>${x.promotional?saEsc(x.starts_at?new Date(x.starts_at).toLocaleString():'No start')+'<br>to '+saEsc(x.ends_at?new Date(x.ends_at).toLocaleString():'No end'):'—'}</small></td><td>${x.enabled?'Enabled':'Disabled'}</td><td><button class="btn btn-outline btn-sm" onclick="secureTogglePlan(${Number(x.id)},${!x.enabled})">${x.enabled?'Disable':'Enable'}</button> <button class="btn btn-outline btn-sm" onclick="secureEditPlan(${Number(x.id)})">Edit</button></td></tr>`}).join('')+'</tbody></table>':'<div class="empty">No plans have been created in the database.</div>';
 }
 async function secureCreatePlan(){
  const ids=['saPlanCode','saPlanName','saPlanDescription','saPlanRate','saPlanDays','saPlanMin','saPlanMax','saPlanEnabled'];
@@ -1412,7 +1396,7 @@ async function secureCreatePlan(){
  if(els.some(el=>!el)){saStatus('Plan form is incomplete: a required field is missing from the page.',true);return;}
  const [codeEl,nameEl,descriptionEl,rateEl,daysEl,minEl,maxEl,enabledEl]=els;
  const code=codeEl.value.trim(),name=nameEl.value.trim(),description=descriptionEl.value.trim(),rate=Number(rateEl.value),termDays=Number(daysEl.value),minAmount=Number(minEl.value||0),maxRaw=maxEl.value,enabled=enabledEl.checked;
- if(!code||!name||!Number.isFinite(rate)||rate<0||rate>100||!Number.isInteger(termDays)||termDays<1||termDays>3650){saStatus('Enter a plan code, plan name, rate from 0 to 100, and a valid term.',true);return;}
+ if(!code||!name||!Number.isFinite(rate)||rate<0||rate>100||!Number.isInteger(termDays)||termDays<1||termDays>3650){saStatus('Enter a plan code, plan name, rate from 0–100, and a valid term.',true);return;}
  if(maxRaw&&(!Number.isFinite(Number(maxRaw))||Number(maxRaw)<minAmount)){saStatus('Maximum amount must be greater than or equal to the minimum amount.',true);return;}
  try{await saApi('/api/admin/plans',{method:'POST',body:JSON.stringify({code,name,description,rate,termDays,minAmount,maxAmount:maxRaw?Number(maxRaw):null,enabled})});await loadSecureAdminPlans();await loadSecureAdminOverview();saStatus('Plan created in the database.');}
  catch(e){saStatus('Plan creation failed: '+e.message,true)}
@@ -1426,47 +1410,23 @@ async function secureEditPlan(id){
  const description=prompt('Plan description:',p.description||'');if(description===null)return;
  const rate=prompt('Display rate (%):',p.display_rate);if(rate===null)return;
  const termDays=prompt('Term in days:',p.term_days);if(termDays===null)return;
- try{await saApi('/api/admin/plans/'+id,{method:'PATCH',body:JSON.stringify({name,description,rate:Number(rate),termDays:Number(termDays)})});await loadSecureAdminPlans();saStatus('Plan updated in the database.')}catch(e){saStatus('Plan update failed: '+e.message,true)}
+ const promotional=confirm('Enable limited-time promotional/FOMO display for this plan?');
+ let capacity=null,startsAt=null,endsAt=null;
+ if(promotional){
+  const cap=prompt('Total promo slots/capacity:',p.capacity??'');if(cap===null)return;capacity=Number(cap);
+  const startDefault=p.starts_at?new Date(p.starts_at).toISOString().slice(0,16):'';
+  const endDefault=p.ends_at?new Date(p.ends_at).toISOString().slice(0,16):'';
+  startsAt=prompt('Promo start date/time (YYYY-MM-DDTHH:mm, PH local time):',startDefault);if(startsAt===null)return;
+  endsAt=prompt('Promo end date/time (YYYY-MM-DDTHH:mm, PH local time):',endDefault);if(endsAt===null)return;
+  if(!Number.isInteger(capacity)||capacity<1||!endsAt||!Number.isFinite(new Date(endsAt).getTime())){saStatus('Enter a valid promo capacity and end date/time.',true);return;}
+ }
+ if(!name.trim()||!Number.isFinite(Number(rate))||Number(rate)<0||Number(rate)>100||!Number.isInteger(Number(termDays))||Number(termDays)<1||Number(termDays)>3650){saStatus('Check plan name, rate (0–100), and term.',true);return;}
+ const body={name:name.trim(),description,rate:Number(rate),termDays:Number(termDays),promotional,capacity,startsAt:promotional&&startsAt?new Date(startsAt).toISOString():null,endsAt:promotional?new Date(endsAt).toISOString():null};
+ try{await saApi('/api/admin/plans/'+id,{method:'PATCH',body:JSON.stringify(body)});await loadSecureAdminPlans();saStatus('Plan and promotional settings saved to the database.')}catch(e){saStatus('Plan update failed: '+e.message,true)}
 }
 async function loadSecureAdminMembers(){
  const d=await saApi('/api/admin/members'),rows=d.members||[],el=document.getElementById('saMemberList');
- el.innerHTML=rows.length?'<table class="data-table"><thead><tr><th>MEMBER</th><th>STATUS</th><th>AVAILABLE / GIFT BALANCE</th><th>LOCKED</th><th>WITHDRAWALS</th><th>JOINED</th><th>ACTION</th></tr></thead><tbody>'+rows.map(x=>`<tr><td>${saEsc(x.display_name)}<br><small>${saEsc(x.email)}</small><br><small>#${saEsc(x.id)}</small></td><td>${saEsc(x.status)}</td><td>${saMoney(x.available)}</td><td>${saMoney(x.locked)}</td><td>${x.withdrawals_restricted?'Restricted':'Allowed'}</td><td><small>${x.created_at?saEsc(new Date(x.created_at).toLocaleDateString()):'—'}</small></td><td><button class="btn btn-primary btn-sm" onclick="openSecureMember(${Number(x.id)})">Manage</button></td></tr>`).join('')+'</tbody></table>':'<div class="empty">No members found.</div>';
-}
-function closeSecureMemberModal(){document.getElementById('secureMemberModal')?.remove()}
-async function openSecureMember(id){
- try{
-  const d=await saApi('/api/admin/members/'+id),m=d.member;
-  closeSecureMemberModal();
-  const modal=document.createElement('div');modal.id='secureMemberModal';modal.className='modal-backdrop open';
-  const positions=(d.positions||[]).map(p=>`<div class="member-position"><strong>${saEsc(p.name)}</strong> · ${saEsc(p.status)}${p.is_gift?' · GIFT':''}<br><small>Principal ${saMoney(p.principal)} · Rate ${saEsc(p.rate_percent)}% · Matures ${p.matures_at?saEsc(new Date(p.matures_at).toLocaleString()):'—'} · Reward credited ${saMoney(p.reward_paid)}</small></div>`).join('')||'<div class="empty">No plan positions recorded.</div>';
-  const planOptions=(d.plans||[]).filter(p=>p.enabled).map(p=>`<option value="${Number(p.id)}">${saEsc(p.name)} · ${saEsc(p.term_days)} days · ${saEsc(p.display_rate)}%</option>`).join('');
-  modal.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Member management"><div class="modal-head"><h2>Manage Member</h2><button class="modal-close" onclick="closeSecureMemberModal()">×</button></div><p class="modal-sub">${saEsc(m.display_name)} · ${saEsc(m.email)} · #${saEsc(m.id)}</p><div class="member-summary-grid"><div><small>STATUS</small><strong>${saEsc(m.status)}</strong></div><div><small>AVAILABLE / GIFT BALANCE</small><strong>${saMoney(m.available)}</strong></div><div><small>LOCKED BALANCE</small><strong>${saMoney(m.locked)}</strong></div><div><small>WITHDRAWALS</small><strong>${m.withdrawals_restricted?'RESTRICTED':'ALLOWED'}</strong></div></div><section class="member-action-section"><h3>Balance adjustment</h3><p class="small">Adjust available balance only. Every change is recorded in the admin audit log and wallet ledger. Locked funds remain linked to positions.</p><div class="member-action-row"><input id="smBalanceDelta" type="number" step="0.01" placeholder="Amount (+ credit / − debit)"><input id="smBalanceReason" type="text" placeholder="Reason"><button class="btn btn-primary" onclick="secureAdjustMemberBalance(${Number(id)})">Save balance</button></div></section><section class="member-action-section"><h3>Gift a trading plan</h3><p class="small">The gifted principal is recorded as locked plan capital. Existing maturity processing applies; any reward is only paid when verified reserve is sufficient.</p><div class="member-action-row"><select id="smGiftPlan">${planOptions||'<option value="">No enabled plans</option>'}</select><input id="smGiftAmount" type="number" min="0.01" step="0.01" placeholder="Gift principal"><input id="smGiftUntil" type="datetime-local"><button class="btn btn-primary" onclick="secureGiftMemberPlan(${Number(id)})" ${planOptions?'':'disabled'}>Gift plan</button></div></section><section class="member-action-section"><h3>Plan positions</h3>${positions}</section><section class="member-action-section"><h3>Account controls</h3><div class="inline-actions"><button class="btn btn-outline" onclick="secureSetMemberStatus(${Number(id)},'${m.status==='suspended'?'active':'suspended'}')">${m.status==='suspended'?'Unban / Activate':'Ban / Suspend'}</button><button class="btn btn-outline" onclick="secureToggleMemberWithdrawal(${Number(id)},${!m.withdrawals_restricted})">${m.withdrawals_restricted?'Allow withdrawals':'Restrict withdrawals'}</button><button class="btn btn-danger" onclick="secureSetMemberStatus(${Number(id)},'closed')">Delete / Close access</button></div><p class="small">Delete / Close access is a reversible access closure (status: closed). Financial and audit records are retained to protect transaction history.</p></section><div class="modal-actions"><button class="btn btn-outline" onclick="closeSecureMemberModal()">Close</button></div></div>`;
-  document.body.appendChild(modal);
-  modal.addEventListener('click',e=>{if(e.target===modal)closeSecureMemberModal()});
- }catch(e){saStatus('Could not open member details: '+e.message,true)}
-}
-async function secureAdjustMemberBalance(id){
- const delta=Number(document.getElementById('smBalanceDelta')?.value),reason=document.getElementById('smBalanceReason')?.value||'Admin balance adjustment';
- if(!Number.isFinite(delta)||delta===0){saStatus('Enter a positive credit or negative debit amount.',true);return}
- if(!confirm((delta>0?'Credit ':'Debit ')+saMoney(Math.abs(delta))+' '+(delta>0?'to':'from')+' this member’s available balance?'))return;
- try{await saApi('/api/admin/members/'+id+'/balance',{method:'PATCH',body:JSON.stringify({delta,reason})});await loadSecureAdminMembers();await openSecureMember(id);saStatus('Member balance adjusted and logged.')}catch(e){saStatus('Balance adjustment failed: '+e.message,true)}
-}
-async function secureGiftMemberPlan(id){
- const planId=Number(document.getElementById('smGiftPlan')?.value),amount=Number(document.getElementById('smGiftAmount')?.value),activeUntil=document.getElementById('smGiftUntil')?.value;
- if(!planId||!Number.isFinite(amount)||amount<=0||!activeUntil){saStatus('Choose an enabled plan, enter the gift amount and set its expiration.',true);return}
- if(!confirm('Gift '+saMoney(amount)+' plan principal to this member until '+new Date(activeUntil).toLocaleString()+'?'))return;
- try{await saApi('/api/admin/members/'+id+'/gift-plan',{method:'POST',body:JSON.stringify({planId,amount,activeUntil:new Date(activeUntil).toISOString()})});await loadSecureAdminMembers();await openSecureMember(id);saStatus('Gift plan created. Maturity follows the existing reserve-backed process.')}catch(e){saStatus('Gift plan failed: '+e.message,true)}
-}
-async function secureSetMemberStatus(id,status){
- const msg=status==='suspended'?'Ban / suspend this member and revoke their sessions?':status==='closed'?'Close this member account? Existing financial records will be retained.':'Restore this member account access?';
- if(!confirm(msg))return;
- try{await saApi('/api/admin/members/'+id+'/status',{method:'PATCH',body:JSON.stringify({status})});await loadSecureAdminMembers();closeSecureMemberModal();saStatus('Member status updated: '+status+'.')}catch(e){saStatus('Member status update failed: '+e.message,true)}
-}
-async function secureToggleMemberWithdrawal(id,restricted){
- const reason=restricted?(prompt('Reason for restricting withdrawals:','Admin restriction')||'Admin restriction'):'';
- if(restricted&&!confirm('Restrict this member from submitting new withdrawal requests?'))return;
- if(!restricted&&!confirm('Allow this member to submit withdrawal requests again?'))return;
- try{await saApi('/api/admin/members/'+id+'/withdrawal-restriction',{method:'PATCH',body:JSON.stringify({restricted,reason})});await loadSecureAdminMembers();await openSecureMember(id);saStatus('Withdrawal permission updated.')}catch(e){saStatus('Withdrawal restriction update failed: '+e.message,true)}
+ el.innerHTML=rows.length?'<table class="data-table"><thead><tr><th>MEMBER</th><th>STATUS</th><th>AVAILABLE</th><th>LOCKED</th><th>JOINED</th></tr></thead><tbody>'+rows.map(x=>`<tr><td>${saEsc(x.display_name)}<br><small>${saEsc(x.email)}</small><br><small>#${saEsc(x.id)}</small></td><td>${saEsc(x.status)}</td><td>${saMoney(x.available)}</td><td>${saMoney(x.locked)}</td><td><small>${x.created_at?saEsc(new Date(x.created_at).toLocaleDateString()):'—'}</small></td></tr>`).join('')+'</tbody></table>':'<div class="empty">No members found.</div>';
 }
 async function loadSecureAdminSettings(){const d=await saApi('/api/admin/settings/referral');document.getElementById('saReferralReward').value=Number(d.reward||0)}
 async function secureSaveReferralReward(){

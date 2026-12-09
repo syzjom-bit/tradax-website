@@ -396,21 +396,19 @@
   <p class="campaign-foot" id="campaignFoot">See campaign terms for details.</p><button class="btn btn-primary btn-sm" style="margin-top:10px" onclick="go('plans')">EXPLORE PLANS</button>
 </section>
 <div class="grid-2" style="margin:12px 0 20px"><div class="metric"><small>ACTIVE POSITIONS</small><strong id="platformActiveCount">0</strong></div><div class="metric"><small>AVAILABLE PROMO SLOTS</small><strong id="platformPromoSlots">—</strong></div></div>
-<section class="vip-insights" aria-label="VIP portfolio overview">
- <div class="vip-insights-head"><div><span class="eyebrow">MEMBER OVERVIEW</span><h2>VIP Portfolio</h2><p>Summary from your account records</p></div><button class="btn btn-outline btn-sm" type="button" onclick="go('walletPage')">View wallet</button></div>
- <div class="vip-metric-grid">
-  <div class="vip-metric"><small>ACTIVE CAPITAL</small><strong id="homeActiveCapital">₱0.00</strong></div>
-  <div class="vip-metric"><small>PROJECTED PROFIT*</small><strong id="homeProjectedProfit">₱0.00</strong></div>
-  <div class="vip-metric"><small>COMPLETED POSITIONS</small><strong id="homeCompletedPositions">0</strong></div>
-  <div class="vip-metric"><small>REALIZED REWARDS</small><strong id="homeRealizedRewards">₱0.00</strong></div>
- </div>
- <p class="vip-insights-note">*Projection only. Not a guaranteed return. Realized rewards reflect recorded credits only.</p>
-</section>
-<section class="home-activity-card" aria-label="Recent account activity">
- <div class="vip-insights-head"><div><span class="eyebrow">ACCOUNT RECORDS</span><h2>Recent Activity</h2><p>Latest entries from your wallet ledger</p></div><button class="btn btn-outline btn-sm" type="button" onclick="go('transactions')">View all</button></div>
+<section class="home-activity-card" aria-label="Account records preview">
+ <div class="vip-insights-head"><div><span class="eyebrow">ACCOUNT RECORDS</span><h2>Recent Activity</h2><p>Latest 3 verified wallet entries</p></div><button class="btn btn-outline btn-sm" type="button" onclick="go('transactions')">View all</button></div>
  <div id="homeActivity" class="empty">Loading verified account activity…</div>
 </section>
 <div class="section-title"><h2>Trading Plans</h2><span>Swipe to explore →</span></div><div class="plan-grid" id="homePlans"></div>
+<section class="vip-insights" aria-label="VIP portfolio summary">
+ <div class="vip-insights-head"><div><span class="eyebrow">MEMBER OVERVIEW</span><h2>VIP Portfolio</h2><p>Quick summary of your active positions</p></div><button class="btn btn-outline btn-sm" type="button" onclick="go('walletPage')">View all</button></div>
+ <div class="vip-metric-grid">
+  <div class="vip-metric"><small>ACTIVE CAPITAL</small><strong id="homeActiveCapital">₱0.00</strong></div>
+  <div class="vip-metric"><small>PROJECTED PROFIT*</small><strong id="homeProjectedProfit">₱0.00</strong></div>
+ </div>
+ <p class="vip-insights-note">*Projection only. Not a guaranteed return. Full portfolio details are available in View all.</p>
+</section>
 <div class="light-card" id="giftedPlanSummary" hidden></div>
 
 <div class="grid-2"><div class="metric"><small>ACTIVE TRADES</small><strong id="activeTradeCount">0</strong></div><div class="metric"><small>TOTAL REFERRALS</small><strong id="refCount">0</strong></div></div>
@@ -750,7 +748,7 @@ function updateCampaignTimer(){
 }
 function renderHomeActivity(){
  const el=$("homeActivity");if(!el)return;
- const rows=[...(state.transactions||[])].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,5);
+ const rows=[...(state.transactions||[])].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,3);
  if(!rows.length){el.className="empty";el.textContent="No verified wallet activity has been recorded yet.";return}
  el.className="activity-list";
  el.innerHTML=rows.map(t=>`<div class="activity-item"><div><strong>${esc(t.type||"Wallet entry")}</strong><small>${esc(t.id||"—")} · ${t.createdAt?new Date(t.createdAt).toLocaleString():"Date unavailable"}</small></div><div class="activity-amount">${money(t.amount)}<small>${esc(t.status||"Recorded")}</small></div></div>`).join("");

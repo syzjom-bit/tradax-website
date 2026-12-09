@@ -384,7 +384,7 @@
 <button class="quick" onclick="openDeposit()"><span class="quick-icon"><svg class="line-icon" viewBox="0 0 24 24"><path d="M12 3v13"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg></span><span>Deposit</span></button>
 <button class="quick" onclick="openWithdraw()"><span class="quick-icon"><svg class="line-icon" viewBox="0 0 24 24"><path d="M12 21V8"/><path d="m7 13 5-5 5 5"/><path d="M5 3h14"/></svg></span><span>Withdraw</span></button>
 <button class="quick" onclick="go('referral')"><span class="quick-icon"><svg class="line-icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg></span><span>Invite</span></button>
-<button class="quick" onclick="openTradingDesk()"><span class="quick-icon"><svg class="line-icon" viewBox="0 0 24 24"><path d="M4 19V5M10 19V9M16 19V3M22 19V7"/><path d="M2 19h21"/></svg></span><span>Trade</span></button>
+<button class="quick" id="quickTradeButton" type="button" aria-label="Trade" onclick="openTradingDesk()"><span class="quick-icon"><svg class="line-icon" viewBox="0 0 24 24"><path d="M4 19V5M10 19V9M16 19V3M22 19V7"/><path d="M2 19h21"/></svg></span><span>Trade</span></button>
 </div>
 <section class="campaign-card" id="campaignCard" hidden aria-live="polite">
   <div class="campaign-kicker">TRADAX UPDATE</div>
@@ -660,7 +660,7 @@ These terms are a starting draft only. They must be reviewed by qualified Philip
 <div class="modal-head"><h2 id="tradeTitle">Execute Trade</h2><button class="modal-close" onclick="closeModal('tradeModal')">×</button></div><p class="modal-sub" id="tradeDesc"></p><div class="dark-panel"><div class="projection-head"><strong id="tradePlanName">SWING TRADE</strong><span class="pill" style="background:#62d3d01c;color:#8be5e2;border-color:#62d3d044" id="tradeRateBadge">0%</span></div><h1 id="tradeRateBig" style="color:var(--teal);font-size:48px;margin:20px 0 3px">0%</h1><p>Illustrative profit at maturity · capital included</p></div>
 <div class="light-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>Trade amount</b><span class="muted small" id="tradeMinimum">MINIMUM ₱100</span></div><div class="copy-row"><input class="input" type="number" id="tradeAmount" min="1" step=".01" placeholder="₱ 0.00" oninput="updateProjection()"><button class="btn btn-outline" onclick="setTradeMax()">MAX</button></div><p class="muted small">Funds are taken from your available account wallet balance.</p></div>
 <div class="projection"><div class="projection-head"><strong>▦ LIVE PROJECTION</strong><span class="pill" id="projectionPlan">SWING TRADE</span></div><div class="projection-row"><span>Illustrative profit at maturity</span><strong id="projectionProfit">+₱0.00</strong></div><div class="projection-row"><span>Capital return</span><strong id="projectionCapital">₱0.00</strong></div><div class="projection-total"><small style="color:#8e9aaf;letter-spacing:2px">EXPECTED AFTER MATURITY</small><div class="projection-row"><span>Capital + illustrative profit</span><strong id="projectionTotal">₱0.00</strong></div></div></div>
-<div class="notice">Illustrative projection only. Actual outcomes may differ and losses are possible. Review the plan terms before activating.</div><button class="btn btn-primary btn-block" id="executeTradeBtn" onclick="executeTrade()">↗ Execute position</button>
+<p class="muted small trade-risk-note">Illustrative projections are not guaranteed. Losses are possible.</p><button class="btn btn-primary btn-block" id="executeTradeBtn" onclick="executeTrade()">Continue / Activate plan</button>
 </div></div>
 
 <!-- Plan details -->
@@ -808,6 +808,7 @@ function showNotifications(){const count=state.deposits.filter(x=>x.status==="Pe
 let currentPlanDetailId=null,planTradeTab="Active";
 function getPlanStats(p){const rows=state.trades.filter(t=>t.planId===p.id),active=rows.filter(t=>t.status==="Active"),done=rows.filter(t=>t.status==="Completed");return{rows,active,done,capital:active.reduce((s,t)=>s+Number(t.amount||0),0),projected:active.reduce((s,t)=>s+Number(t.profit||0),0),earned:done.reduce((s,t)=>s+Number(t.profit||0),0)}}
 function planPromoState(p){if(!p.promotional)return null;const now=Date.now(),start=p.startsAt?new Date(p.startsAt).getTime():0,end=p.endsAt?new Date(p.endsAt).getTime():0,max=Math.max(0,Number(p.maxSlots||0)),claimed=Math.max(0,Number(p.claimed||0)),remaining=max?Math.max(0,max-claimed):null;let status="LIVE";if(start&&now<start)status="UPCOMING";else if(end&&now>=end)status="CLOSED";else if(max&&remaining===0)status="SOLD OUT";return{status,remaining,max,claimed,end,start,live:status==="LIVE"}}
+function isPlanAvailable(p){if(!p||p.status!=="Active")return false;const promo=planPromoState(p);return !promo||promo.live}
 function renderPlans(){
  const visible=state.plans.filter(p=>p.status==="Active");
  const cards=visible.map(p=>{
@@ -834,16 +835,54 @@ function renderPlans(){
  const slots=visible.filter(p=>p.promotional&&planPromoState(p)?.live).reduce((n,p)=>n+(planPromoState(p).remaining??0),0);
  if($("platformActiveCount"))$("platformActiveCount").textContent=String(state.trades.filter(t=>t.status==="Active").length);
  if($("platformPromoSlots"))$("platformPromoSlots").textContent=String(slots);
+ const tradeButton=$("quickTradeButton"),hasAvailablePlans=visible.some(isPlanAvailable);
+ if(tradeButton){tradeButton.disabled=!hasAvailablePlans;tradeButton.setAttribute("aria-disabled",String(!hasAvailablePlans));tradeButton.title=hasAvailablePlans?"Open available trading plans":"No trading plans are currently available";}
  updatePromoCountdowns();
 }
 function updatePromoCountdowns(){document.querySelectorAll('[data-promo-countdown]').forEach(el=>{const p=state.plans.find(x=>x.id===el.dataset.promoCountdown),end=p?.endsAt?new Date(p.endsAt).getTime():0,left=end-Date.now();if(!end){el.textContent="Limited time";return}if(left<=0){el.textContent="Closed";return}const d=Math.floor(left/86400000),h=Math.floor(left%86400000/3600000),m=Math.floor(left%3600000/60000);el.textContent="Closes in "+(d?d+"d ":"")+h+"h "+m+"m"})}
 function openPlanPage(id){if(!state.plans.some(p=>p.id===id))return;currentPlanDetailId=id;planTradeTab="Active";go("planDetailPage")}
 function setPlanTradeTab(tab){planTradeTab=tab==="Completed"?"Completed":"Active";renderPlanDetail()}
 function renderPlanDetail(){if(!currentPlanDetailId)return;const p=state.plans.find(x=>x.id===currentPlanDetailId);if(!p){go("home");return}const s=getPlanStats(p);$("planDetailName").textContent=p.name;$("planDetailSubtitle").textContent=Number(p.rate)+"% illustrative return · "+Number(p.term)+"-day term";$("planDetailActiveCount").textContent=s.active.length+" ACTIVE";$("planDetailCapital").textContent=money(s.capital);$("planDetailProjected").textContent=money(s.projected);$("planDetailEarned").textContent=money(s.earned);$("planTabActiveCount").textContent=s.active.length;$("planTabCompletedCount").textContent=s.done.length;$("planTabActive").classList.toggle("active",planTradeTab==="Active");$("planTabCompleted").classList.toggle("active",planTradeTab==="Completed");$("planTabActive").setAttribute("aria-selected",String(planTradeTab==="Active"));$("planTabCompleted").setAttribute("aria-selected",String(planTradeTab==="Completed"));const rows=planTradeTab==="Active"?s.active:s.done;const target=$("planTradeList");if(!rows.length){const label=planTradeTab==="Active"?"active":"completed";target.innerHTML=`<div class="plan-trade-empty"><svg class="empty-lock line-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><h3>No ${label} ${esc(p.name)} trades</h3><p>${planTradeTab==="Active"?"Start a position to see its progress here.":"Completed positions appear here after maturity."}</p>${planTradeTab==="Active"?'<button class="btn btn-primary" onclick="openTradingDesk()">Open trading desk</button>':""}</div>`;return}target.innerHTML=rows.map(t=>`<div class="plan-trade-record"><div><strong>${esc(t.id)}</strong><small>${esc(t.status)} · ${new Date(t.createdAt).toLocaleDateString()}</small></div><div class="record-value">${money(t.amount)}<small>${planTradeTab==="Active"?"Projected "+money(t.profit):"Earned "+money(t.profit)}</small></div></div>`).join("")}
-function openTradingDesk(){renderTradeDesk();openModal("tradeDeskModal")}
-function renderTradeDesk(){ $("deskAvailableBalance").textContent=money(state.balance);const firstActive=state.plans.find(p=>p.status==="Active")?.id;$("tradeDeskStrategies").innerHTML=state.plans.map(p=>`<button type="button" class="desk-strategy ${p.id===firstActive?"selected":""}" onclick="selectDeskStrategy('${esc(p.id)}')" ${p.status!=="Active"?"disabled":""}><span class="desk-strategy-top"><span>${esc(p.name).toUpperCase()}</span><span class="desk-strategy-check">${p.status==="Active"?(p.id===firstActive?"✓":"○"):"—"}</span></span><strong class="desk-strategy-rate">${Number(p.rate)}%</strong><span class="desk-strategy-desc">${esc(p.desc)} · ${Number(p.term)}-day term</span></button>`).join("")}
-function selectDeskStrategy(id){closeModal("tradeDeskModal");openTrade(id)}
-function openTrade(id){const p=state.plans.find(x=>x.id===id);if(!p||p.status!=="Active"){toast("This plan is currently inactive.");return}currentTradePlan=p;$("tradeTitle").textContent=p.name;$("tradeDesc").textContent=p.desc;$("tradePlanName").textContent=p.name.toUpperCase();$("tradeRateBadge").textContent=p.rate+"%";$("tradeRateBig").textContent=p.rate+"%";$("tradeMinimum").textContent="MINIMUM "+money(state.settings.minTrade);$("projectionPlan").textContent=p.name.toUpperCase();$("tradeAmount").value="";updateProjection();openModal("tradeModal")}
+
+async function openTradingDesk(){
+ try{
+  if(typeof window.refreshPlanAvailability==="function")await window.refreshPlanAvailability();
+  renderPlans();
+  if(!state.plans.some(isPlanAvailable)){toast("No trading plans are currently available.");return;}
+  renderTradeDesk();openModal("tradeDeskModal");
+ }catch(e){toast("Could not verify plan availability. Please refresh and try again.");}
+}
+function renderTradeDesk(){
+ $("deskAvailableBalance").textContent=money(state.balance);
+ const available=state.plans.filter(isPlanAvailable),firstActive=available[0]?.id,list=$("tradeDeskStrategies");
+ list.innerHTML="";
+ if(!available.length){list.textContent="No trading plans are currently available.";return;}
+ available.forEach(function(p){
+  const button=document.createElement("button");button.type="button";
+  button.className="desk-strategy"+(p.id===firstActive?" selected":"");
+  button.addEventListener("click",function(){selectDeskStrategy(p.id);});
+  const top=document.createElement("span");top.className="desk-strategy-top";
+  const name=document.createElement("span");name.textContent=String(p.name||"").toUpperCase();
+  const check=document.createElement("span");check.className="desk-strategy-check";check.textContent=p.id===firstActive?"✓":"○";
+  top.append(name,check);
+  const rate=document.createElement("strong");rate.className="desk-strategy-rate";rate.textContent=Number(p.rate)+"%";
+  const desc=document.createElement("span");desc.className="desk-strategy-desc";desc.textContent=(p.desc||"")+" · "+Number(p.term)+"-day term";
+  button.append(top,rate,desc);list.appendChild(button);
+ });
+}
+function selectDeskStrategy(id){
+ const p=state.plans.find(x=>x.id===String(id));
+ if(!isPlanAvailable(p)){closeModal("tradeDeskModal");renderPlans();toast("This plan is sold out or no longer available.");return;}
+ closeModal("tradeDeskModal");openTrade(id);
+}
+function openTrade(id){
+ const p=state.plans.find(x=>x.id===String(id));
+ if(!isPlanAvailable(p)){toast("This plan is sold out or no longer available.");return;}
+ currentTradePlan=p;$("tradeTitle").textContent=p.name;$("tradeDesc").textContent=p.desc;
+ $("tradePlanName").textContent=p.name.toUpperCase();$("tradeRateBadge").textContent=p.rate+"%";
+ $("tradeRateBig").textContent=p.rate+"%";$("tradeMinimum").textContent="MINIMUM "+money(state.settings.minTrade);
+ $("projectionPlan").textContent=p.name.toUpperCase();$("tradeAmount").value="";updateProjection();openModal("tradeModal");
+}
 function updateProjection(){const amount=Math.max(0,Number($("tradeAmount").value)||0),rate=currentTradePlan?Number(currentTradePlan.rate):0,profit=amount*rate/100;$("projectionProfit").textContent="+"+money(profit);$("projectionCapital").textContent=money(amount);$("projectionTotal").textContent=money(amount+profit);$("executeTradeBtn").disabled=amount<state.settings.minTrade||amount>state.balance}
 function setTradeMax(){$("tradeAmount").value=state.balance.toFixed(2);updateProjection()}
 function executeTrade(){if(!currentTradePlan)return;const amount=Number($("tradeAmount").value);if(!Number.isFinite(amount)||amount<state.settings.minTrade){toast("Minimum trade amount is "+money(state.settings.minTrade));return}if(amount>state.balance){toast("Insufficient available account balance.");return}const now=Date.now(),id="TR-"+now.toString(36).toUpperCase();state.balance-=amount;state.locked+=amount;state.trades.unshift({id,planId:currentTradePlan.id,plan:currentTradePlan.name,amount,rate:Number(currentTradePlan.rate),term:Number(currentTradePlan.term),profit:amount*Number(currentTradePlan.rate)/100,status:"Active",createdAt:now,maturesAt:now+Number(currentTradePlan.term)*86400000});state.transactions.unshift({id,type:"Trade opened",amount,status:"Active",createdAt:now});save();closeModal("tradeModal");toast("Demo trade created: "+id)}
@@ -1301,6 +1340,7 @@ bootstrapTradax();
  const planFrom=p=>({id:String(p.id),code:p.code,name:p.name,desc:p.description||'',rate:Number(p.display_rate),term:Number(p.term_days),status:p.enabled?'Active':'Inactive',promotional:!!p.promotional,maxSlots:Number(p.capacity||0),claimed:Number(p.claimed||0),startsAt:p.starts_at||'',endsAt:p.ends_at||'',minAmount:Number(p.min_amount||0),maxAmount:p.max_amount==null?'':Number(p.max_amount)});
  let adminPlansReady=false;
  async function refreshPlansFromServer(){const d=await api('/api/plans');state.plans=(d.plans||[]).map(planFrom);renderPlans();}
+ window.refreshPlanAvailability=async function(){await refreshPlansFromServer();return state.plans.some(isPlanAvailable);};
  async function refreshAdminPlans(){const d=await api('/api/admin/plans');state.plans=(d.plans||[]).map(planFrom);adminPlansReady=true;refreshPlanAdmin();}
  window.newPlan=function(){const sel=$('editPlanSelect');if(!sel){say('The legacy plan editor is not present. Use the database Plan Manager below.');return;}const code='PLAN-'+crypto.randomUUID().replace(/-/g,'').slice(0,10).toUpperCase();state.plans.push({id:'new:'+code,code,name:'New plan',desc:'',rate:0,term:7,status:'Inactive',promotional:false,maxSlots:0,claimed:0,startsAt:'',endsAt:'',minAmount:0,maxAmount:''});refreshPlanAdmin();sel.value='new:'+code;loadPlanEditor();};
  window.savePlan=async function(){
@@ -1539,7 +1579,7 @@ async function secureFundReserve(){
  function setTradeMin(p){const min=Math.max(0,Number(p.minAmount||0));const max=p.maxAmount==null||p.maxAmount===''?null:Number(p.maxAmount);$('tradeMinimum').textContent='MINIMUM '+peso(min);$('tradeAmount').min=String(min);$('tradeAmount').max=max===null?'':String(max);$('tradeAmount').placeholder=min?peso(min):'₱ 0.00';return min;}
  window.openPlanPage=function(id){
    const p=getPlan(id);if(!p){if(typeof toast==='function')toast('Plan details are unavailable. Refresh and try again.');return;}
-   if(p.status!=='Active'){if(typeof toast==='function')toast('This plan is currently unavailable.');return;}
+   if(!isPlanAvailable(p)){if(typeof toast==='function')toast('This plan is sold out or no longer available.');return;}
    selectedPlan=p;
    $('detailTitle').textContent=p.name;
    $('detailDescription').textContent=p.desc||'Review the plan terms before proceeding.';
@@ -1553,7 +1593,7 @@ async function secureFundReserve(){
    openModal('planDetailsModal');
  };
  window.openTrade=function(id){
-   const p=getPlan(id);if(!p||p.status!=='Active'){if(typeof toast==='function')toast('This plan is currently unavailable.');return;}
+   const p=getPlan(id);if(!isPlanAvailable(p)){if(typeof toast==='function')toast('This plan is sold out or no longer available.');return;}
    selectedPlan=p;window.currentTradePlan=p;
    $('tradeTitle').textContent=p.name;$('tradeDesc').textContent=p.desc||'Review the terms before activating this plan.';
    $('tradePlanName').textContent=p.name.toUpperCase();$('tradeRateBadge').textContent=Number(p.rate||0)+'%';$('tradeRateBig').textContent=Number(p.rate||0)+'%';$('projectionPlan').textContent=p.name.toUpperCase();
@@ -1576,6 +1616,7 @@ async function secureFundReserve(){
  };
  window.executeTrade=async function(){
    const p=selectedPlan||window.currentTradePlan;if(!p)return;
+   if(!isPlanAvailable(p)){closeModal('tradeModal');if(typeof toast==='function')toast('This plan is sold out or no longer available.');if(typeof window.refreshPlanAvailability==='function')window.refreshPlanAvailability();return;}
    const amount=Number($('tradeAmount').value),min=Math.max(0,Number(p.minAmount||0)),max=p.maxAmount!==''&&p.maxAmount!=null?Number(p.maxAmount):null;
    if(!Number.isFinite(amount)||amount<min){if(typeof toast==='function')toast('Minimum amount for this plan is '+peso(min));return;}
    if(max!==null&&amount>max){if(typeof toast==='function')toast('Maximum amount for this plan is '+peso(max));return;}

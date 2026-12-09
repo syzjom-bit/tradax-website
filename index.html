@@ -809,9 +809,19 @@ let currentPlanDetailId=null,planTradeTab="Active";
 function getPlanStats(p){const rows=state.trades.filter(t=>t.planId===p.id),active=rows.filter(t=>t.status==="Active"),done=rows.filter(t=>t.status==="Completed");return{rows,active,done,capital:active.reduce((s,t)=>s+Number(t.amount||0),0),projected:active.reduce((s,t)=>s+Number(t.profit||0),0),earned:done.reduce((s,t)=>s+Number(t.profit||0),0)}}
 function planPromoState(p){if(!p.promotional)return null;const now=Date.now(),start=p.startsAt?new Date(p.startsAt).getTime():0,end=p.endsAt?new Date(p.endsAt).getTime():0,max=Math.max(0,Number(p.maxSlots||0)),claimed=Math.max(0,Number(p.claimed||0)),remaining=max?Math.max(0,max-claimed):null;let status="LIVE";if(start&&now<start)status="UPCOMING";else if(end&&now>=end)status="CLOSED";else if(max&&remaining===0)status="SOLD OUT";return{status,remaining,max,claimed,end,start,live:status==="LIVE"}}
 function isPlanAvailable(p){if(!p||p.status!=="Active")return false;const promo=planPromoState(p);return !promo||promo.live}
+function sortPlansForMembers(plans){
+ return [...plans].sort((a,b)=>{
+  const rank=p=>isPlanAvailable(p)?0:(planPromoState(p)?.status==="SOLD OUT"?1:2);
+  const priority=rank(a)-rank(b);if(priority)return priority;
+  const at=a.createdAt?new Date(a.createdAt).getTime():Number(a.id);
+  const bt=b.createdAt?new Date(b.createdAt).getTime():Number(b.id);
+  if(Number.isFinite(at)&&Number.isFinite(bt)&&at!==bt)return bt-at;
+  return state.plans.indexOf(b)-state.plans.indexOf(a);
+ });
+}
 function renderMyTradeMenu(){
  const target=$("myTradeAvailablePlans");if(!target)return;
- const available=state.plans.filter(isPlanAvailable);
+ const available=sortPlansForMembers(state.plans.filter(isPlanAvailable));
  target.innerHTML="";
  available.forEach(p=>{
   const button=document.createElement("button");button.type="button";button.className="menu-item";
@@ -824,7 +834,7 @@ function renderMyTradeMenu(){
  target.hidden=available.length===0;
 }
 function renderPlans(){
- const visible=state.plans.filter(p=>p.status==="Active");
+ const visible=sortPlansForMembers(state.plans.filter(p=>p.status==="Active"));
  const cards=visible.map(p=>{
   const st=getPlanStats(p),promo=planPromoState(p);
   if(promo){
@@ -869,7 +879,7 @@ async function openTradingDesk(){
 }
 function renderTradeDesk(){
  $("deskAvailableBalance").textContent=money(state.balance);
- const available=state.plans.filter(isPlanAvailable),firstActive=available[0]?.id,list=$("tradeDeskStrategies");
+ const available=sortPlansForMembers(state.plans.filter(isPlanAvailable)),firstActive=available[0]?.id,list=$("tradeDeskStrategies");
  list.innerHTML="";
  if(!available.length){list.textContent="No trading plans are currently available.";return;}
  available.forEach(function(p){
